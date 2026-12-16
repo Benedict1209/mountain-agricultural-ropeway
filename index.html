@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Mountain Agricultural Goods Ropeway — Interactive Prototype</title>
+    <meta
+      name="description"
+      content="Interactive 3D kinematic prototype of a single-span reversible bicable agricultural goods ropeway."
+    />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M2 26 L12 9 L19 20 L23 14 L30 26 Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="8" cy="16" r="1.7" fill="currentColor" />
+            <circle cx="24" cy="18" r="1.7" fill="currentColor" />
+            <path d="M8 16 L24 18" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" />
+          </svg>
+          <div class="brand-text">
+            <h1>Mountain Agricultural Goods Ropeway</h1>
+            <p>Single-span reversible bicable · interactive kinematic prototype</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="live-pill" id="live-pill"><span class="dot"></span><span id="live-text">LIVE</span></div>
+
+          <div class="segmented" role="group" aria-label="Visual mode">
+            <button id="mode-realistic" class="seg active" type="button">Realistic</button>
+            <button id="mode-technical" class="seg" type="button">Technical</button>
+            <button id="mode-principle" class="seg" type="button">Principle</button>
+            <button id="mode-dimensions" class="seg" type="button">Dimensions</button>
+          </div>
+
+          <button id="btn-bom" class="icon-btn" type="button" title="Preliminary bill of materials">BOM</button>
+          <button id="btn-quality" class="icon-btn" type="button" title="Toggle render quality">Quality: High</button>
+          <button id="btn-notes" class="icon-btn" type="button" title="Prototype notes and assumptions">Notes</button>
+          <button id="btn-fullscreen" class="icon-btn" type="button" title="Fullscreen (F)">Fullscreen</button>
+        </div>
+      </header>
+
+      <main id="stage">
+        <div id="viewport"></div>
+        <div id="labels"></div>
+        <div id="scene-fallback" hidden>
+          <p>WebGL is unavailable in this browser, so the 3D scene cannot be displayed.</p>
+        </div>
+
+        <div id="loading">
+          <div class="loading-inner">
+            <div class="loading-mark">
+              <span></span><span></span><span></span>
+            </div>
+            <p>Building the mountain site and ropeway…</p>
+          </div>
+        </div>
+
+        <aside id="left-panel" class="panel">
+          <section class="panel-section">
+            <h2>Drive control</h2>
+            <div class="btn-row">
+              <button id="btn-start" class="ctrl" type="button">Start</button>
+              <button id="btn-up" class="ctrl primary" type="button">Uphill ▲</button>
+              <button id="btn-down" class="ctrl primary" type="button">Downhill ▼</button>
+              <button id="btn-stop" class="ctrl" type="button">Stop</button>
+            </div>
+            <button id="btn-estop" class="ctrl estop" type="button">
+              <span class="estop-ring"></span> Emergency stop
+            </button>
+            <div class="btn-row three">
+              <button id="btn-reset" class="ctrl ghost" type="button" title="Clear the E-stop latch without moving the carrier">Safety reset</button>
+              <button id="btn-home" class="ctrl ghost" type="button" title="Controlled travel back to the lower terminal">Return to home</button>
+              <button id="btn-reset-demo" class="ctrl ghost" type="button" title="Restore the complete demo state">Reset demo</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2>Assembly tools <span class="hint">teaching aids</span></h2>
+            <label class="slider-row" for="explode-range">
+              <span>Exploded view</span>
+              <input id="explode-range" type="range" min="0" max="100" value="0" />
+              <span id="explode-value" class="mono">0%</span>
+            </label>
+            <div class="btn-row two">
+              <button id="btn-isolate" class="ctrl ghost" type="button" aria-pressed="false">Isolate (hide mountain)</button>
+              <button id="btn-principle-run" class="ctrl ghost" type="button">Run principle tour</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2>Speed preset <span class="hint">time scaling only</span></h2>
+            <div class="segmented full" id="speed-group" role="group" aria-label="Speed preset">
+              <button class="seg" data-speed="0.5" type="button">0.5×</button>
+              <button class="seg active" data-speed="1" type="button">1×</button>
+              <button class="seg" data-speed="2" type="button">2×</button>
+              <button class="seg" data-speed="4" type="button">4×</button>
+            </div>
+            <button id="btn-auto" class="ctrl toggle" type="button" aria-pressed="false">
+              <span class="toggle-indicator"></span> Auto demonstration
+            </button>
+          </section>
+
+          <section class="panel-section">
+            <h2>Machine state</h2>
+            <dl class="readout">
+              <div><dt>State</dt><dd id="ro-state">Idle</dd></div>
+              <div><dt>Direction</dt><dd id="ro-direction">Stationary</dd></div>
+              <div><dt>Terminal</dt><dd id="ro-terminal">At lower terminal</dd></div>
+              <div><dt>Brake</dt><dd id="ro-brake" class="ok">Applied</dd></div>
+            </dl>
+            <p id="ro-message" class="message">Ready. Carrier parked at the lower terminal.</p>
+          </section>
+
+          <section class="panel-section">
+            <h2>Carrier position</h2>
+            <div class="position-row">
+              <span id="ro-position-m">0.00 m</span>
+              <span id="ro-position-ft">0.0 ft</span>
+            </div>
+            <div class="progress"><div id="ro-progress" class="progress-fill"></div></div>
+            <div class="position-ends"><span>Lower</span><span id="ro-progress-pct">0%</span><span>Upper</span></div>
+          </section>
+
+          <section class="panel-section telemetry">
+            <h2>Simulated telemetry</h2>
+            <dl class="readout compact">
+              <div><dt>Line speed</dt><dd id="ro-speed">0.00 m/s</dd></div>
+              <div><dt>Line speed</dt><dd id="ro-speed-fpm">0 ft/min</dd></div>
+              <div><dt>Bull wheel</dt><dd id="ro-bull-rpm">0.0 rpm</dd></div>
+              <div><dt>Motor shaft</dt><dd id="ro-motor-rpm">0 rpm</dd></div>
+              <div><dt>Trips</dt><dd id="ro-trips">0</dd></div>
+            </dl>
+            <p class="micro">Kinematic figures derived from simulated motion, not hardware ratings.</p>
+          </section>
+        </aside>
+
+        <aside id="right-panel" class="panel">
+          <section class="panel-section">
+            <h2>Camera views <span class="hint">keys 1–0</span></h2>
+            <div class="view-grid" id="view-grid">
+              <button class="view" data-preset="overview" type="button">Overview</button>
+              <button class="view" data-preset="mountain" type="button">Mountain</button>
+              <button class="view" data-preset="lower" type="button">Lower station</button>
+              <button class="view" data-preset="upper" type="button">Upper station</button>
+              <button class="view" data-preset="motor" type="button">Motor / gearbox</button>
+              <button class="view" data-preset="bull" type="button">Bull wheel</button>
+              <button class="view" data-preset="guides" type="button">Guide sheaves</button>
+              <button class="view" data-preset="trolley" type="button">Trolley / hanger</button>
+              <button class="view" data-preset="follow" type="button">Follow carrier</button>
+              <button class="view" data-preset="top" type="button">Top / site plan</button>
+              <button class="view" data-preset="isometric" type="button">Isometric</button>
+              <button class="view" data-preset="front" type="button">Front elevation</button>
+              <button class="view" data-preset="side" type="button">Side elevation</button>
+              <button class="view" data-preset="return" type="button">Return wheel</button>
+              <button class="view" data-preset="cargo" type="button">Cargo close-up</button>
+              <button class="view" data-preset="terminations" type="button">Terminations</button>
+            </div>
+            <div class="btn-row two">
+              <button id="btn-reset-view" class="ctrl ghost" type="button">Reset view</button>
+              <button id="btn-orbit" class="ctrl ghost" type="button">Orbit: on</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2>Working principle <span class="hint">guided tour</span></h2>
+            <div class="principle-step">
+              <span class="step-count" id="principle-count">Step 0 of 8</span>
+              <strong id="principle-title">Not started</strong>
+              <p id="principle-caption">Switch to Principle mode or press Next to walk through how the line moves produce uphill and back.</p>
+            </div>
+            <div class="btn-row three">
+              <button id="principle-prev" class="ctrl ghost" type="button" disabled>◀ Prev</button>
+              <button id="principle-next" class="ctrl primary" type="button">Next ▶</button>
+              <button id="principle-exit" class="ctrl ghost" type="button" disabled>Exit</button>
+            </div>
+            <ol class="step-dots" id="principle-dots" aria-label="Working principle steps"></ol>
+          </section>
+
+          <section class="panel-section">
+            <h2>Component directory <span class="hint" id="dir-count">38 parts</span></h2>
+            <div class="dir-tools">
+              <input
+                id="dir-search"
+                class="dir-search"
+                type="search"
+                placeholder="Search name, material, function…"
+                autocomplete="off"
+                aria-label="Search components"
+              />
+              <select id="dir-category" class="dir-select" aria-label="Filter by category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <ul class="component-list" id="component-list"></ul>
+          </section>
+
+          <section class="panel-section info-card" id="info-card">
+            <header class="info-head">
+              <h3 id="info-name">Select a component</h3>
+              <p class="info-category" id="info-category">—</p>
+              <p class="status-row"><span id="info-status" class="status-chip">—</span><span id="info-class" class="tag-line"></span></p>
+            </header>
+            <p class="info-purpose" id="info-purpose">
+              Click any machine part or terrain feature in the scene, or pick one from the directory, to read what it does in this prototype.
+            </p>
+            <dl class="spec" id="info-spec"></dl>
+            <p class="info-note" id="info-note"></p>
+            <div class="btn-row two">
+              <button id="info-focus" class="ctrl ghost small" type="button" hidden>Focus in 3D</button>
+              <button id="info-clear" class="ctrl ghost small" type="button" hidden>Clear selection</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer id="bottombar">
+        <p class="disclaimer">
+          <strong>Illustrative kinematic prototype only.</strong> Goods-only. Not certified, not for real hardware, and not for passenger use.
+        </p>
+        <div class="footer-right">
+          <span class="legend"><i class="swatch track"></i> Fixed track rope</span>
+          <span class="legend"><i class="swatch haul"></i> Moving haul rope</span>
+          <span class="legend dim">1 unit = 1 m · displays ft / m</span>
+          <button id="btn-notes-2" class="link-btn" type="button">Assumptions &amp; budget</button>
+        </div>
+      </footer>
+    </div>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-head">
+          <div>
+            <h2 id="modal-title">Prototype notes, assumptions &amp; disclosure</h2>
+            <p>Everything below is part of the deliverable record, not marketing copy.</p>
+          </div>
+          <button class="icon-btn" data-close type="button" aria-label="Close">✕</button>
+        </header>
+        <div class="modal-body">
+          <h3>Scope</h3>
+          <p>
+            This is an interactive digital prototype of a single-span, reversible bicable material ropeway intended to carry
+            agricultural produce between a lower collection terminal and an upper hillside terminal. It demonstrates
+            kinematics, layout and presentation only. It is not a design for construction.
+          </p>
+
+          <h3>Parameter classification used throughout</h3>
+          <ul class="class-list">
+            <li><span class="tag upr">UPR</span> Fixed user requirement.</li>
+            <li><span class="tag upa">UPA</span> User-provided value, approximate.</li>
+            <li><span class="tag unc">UNC</span> Unconfirmed — deliberately unresolved.</li>
+            <li><span class="tag ill">ILL</span> Illustrative digital assumption for the scene.</li>
+            <li><span class="tag eng">ENG</span> Engineering calculation required before any real build.</li>
+            <li><span class="tag pval">PVAL</span> Professional validation required.</li>
+          </ul>
+
+          <h3>Site and geometry</h3>
+          <dl class="facts">
+            <div><dt>Site radius</dt><dd>≈ 100 ft / 30.48 m (site boundary, not the ropeway span)</dd></div>
+            <div><dt>Wheel-centre span</dt><dd>14.60 m horizontal · 2.45 m rise · 14.80 m along the incline (≈ 47.9 ft)</dd></div>
+            <div><dt>Mountain height</dt><dd>≈ 3.35 m (≈ 11.0 ft) before local ridges, inside the stated 10–15 ft range</dd></div>
+            <div><dt>Lower terminal</dt><dd>0.90 m deck (≈ 3.0 ft), inside the stated 3–4 ft range</dd></div>
+            <div><dt>Waypoint / lower terminal</dt><dd>Illustrative only; no survey, geotech or access data supplied</dd></div>
+          </dl>
+
+          <h3 class="warn">Unresolved width discrepancy</h3>
+          <p class="warn-text">
+            The brief also referenced a mountain width of 10–15 ft (3.05–4.57 m). The illustrative base footprint is
+            ≈ 6.7 × 5.9 m so the hill reads as natural terrain rather than a cone. This discrepancy is <strong>not hidden
+            and not resolved</strong>. It is flagged here and in <code>BUILD_REPORT.md</code>.
+          </p>
+
+          <h3>Deliberately undefined engineering values</h3>
+          <p>
+            Payload capacity, carrier dead weight, motor power and torque, brake holding torque, gearbox rating, track and
+            haul rope tensions, foundation loads, tower/footing design, slope stability, wind load and rope certification are
+            all <code>null</code> in the parameter registry. No value has been invented anywhere in the prototype or its
+            documentation. These require a qualified engineer and supplier data.
+          </p>
+
+          <h3>Budget allocation</h3>
+          <p>
+            INR 9–10 lakh allocated to this ropeway, with a target of INR 9.5 lakh, inside a combined INR 15 lakh programme
+            budget. The prototype does not price hardware, and no figure here is a quotation.
+          </p>
+
+          <h3>Haul-loop engineering correction</h3>
+          <p>
+            The source plan shows two guide sheaves with an estimated 19° wrap on a straight carrier leg. Geometrically, a
+            straight lane tangent to two equal wheels at the same offset cannot wrap an intermediate sheave. This prototype
+            therefore places both guide/deflection sheaves on the <em>return</em> (unloaded) haul-rope leg, where they develop
+            measurable wrap, and solves the closed loop numerically. Wrap angles are reported live in the test suite, not
+            copied from the plan.
+          </p>
+
+          <h3>Controls</h3>
+          <ul class="key-list">
+            <li><kbd>1</kbd>–<kbd>0</kbd> camera presets</li>
+            <li><kbd>U</kbd> / <kbd>D</kbd> uphill / downhill, <kbd>Space</kbd> stop</li>
+            <li><kbd>E</kbd> emergency stop, <kbd>R</kbd> reset, <kbd>A</kbd> auto demo</li>
+            <li><kbd>F</kbd> fullscreen, <kbd>T</kbd> technical mode</li>
+            <li>Drag to orbit · wheel to zoom · right-drag or two-finger to pan</li>
+          </ul>
+
+          <h3>Rendering</h3>
+          <p>
+            Three.js with procedural geometry and canvas-generated textures. No external assets, CDNs, backends or network
+            calls at runtime; the production build runs offline. Quality defaults to High and can be reduced for weaker GPUs.
+          </p>
+        </div>
+        <footer class="modal-foot">
+          <span>Illustrative prototype · not certified · goods only</span>
+          <button class="ctrl small" data-close type="button">Close</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="bom-modal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bom-title">
+        <header class="modal-head">
+          <div>
+            <h2 id="bom-title">Preliminary bill of materials — INR 9–10 lakh framework</h2>
+            <p>Planning-level allowances only. Not quotations, not rate analysis, not commitments.</p>
+          </div>
+          <button class="icon-btn" data-close type="button" aria-label="Close">✕</button>
+        </header>
+        <div class="modal-body">
+          <div class="bom-summary" id="bom-summary"></div>
+          <div id="bom-rows"></div>
+          <h3>How to read this table</h3>
+          <p>
+            Each line is a budget envelope inside the brief's INR 9–10 lakh project allocation with an INR 9.5 lakh balanced
+            target, itself inside the INR 15 lakh combined programme. Low / target / high reflect uncertainty in quantities
+            and rates before survey, design and tendering. Every category carries its own status note; nothing here is a
+            supplier price.
+          </p>
+        </div>
+        <footer class="modal-foot">
+          <span>Illustrative prototype · preliminary allowances · not a quotation</span>
+          <button class="ctrl small" data-close type="button">Close</button>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

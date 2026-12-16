@@ -1,0 +1,89 @@
+initial                    phase=IDLE dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  brake=true estop=false auto=none  mode=realistic  hud="Idle"
+  shot docs\screenshots\01-overview-idle.png
+
+> Invalid command guard
+downhill at lower stop (ignored) phase=IDLE dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  brake=true estop=false auto=none  mode=realistic  hud="Idle"
+  invalid command ignored: true  message: "Carrier is already at the lower terminal."
+
+> Start
+after Start (real loop)    phase=ACCEL_UP dir=up s=0.011/12.01 m  v=0.07 m/s  bullAngle=0.04 rad  hudRpm=2.4 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
+  shot docs\screenshots\02-uphill-running.png
+uphill +4.5s sim           phase=MOVING_UP dir=up s=1.425/12.01 m  v=0.30 m/s  bullAngle=4.75 rad  hudRpm=9.5 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Running uphill"
+rope flow {"before":{"haulOffset":0.0022305175510524237,"trackHasMap":true,"trackOffset":0},"running":{"sim":{"bullAngle":4.749958333333336,"returnAngle":4.749958333333336,"guideAngle":8.906171875000004,"motorAngle":94.99916666666672},"wheelAxes":{"bull-wheel":[-0.1655,0.9862,0],"return-wheel":[-0.1655,0.9862,0],"guide-sheave-a":[-0.1655,0.9862,0],"guide-sheave-b":[-0.1655,0.9862,0]},"trolleyS":[-7.88,2.515,0.3],"hangerRotZ":-0.1496,"haulOffset":0.045204759164875624}}
+  shot docs\screenshots\03-uphill-mid.png
+
+> 4x speed, run to auto-stop
+4x selected                phase=ACCEL_UP dir=up s=1.591/12.01 m  v=0.33 m/s  bullAngle=5.30 rad  hudRpm=10.3 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
+4x +4s sim                 phase=MOVING_UP dir=up s=4.980/12.01 m  v=1.20 m/s  bullAngle=16.60 rad  hudRpm=38.2 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Running uphill"
+upper arrival              phase=UPPER_ARRIVAL dir=none s=12.007/12.01 m  v=0.00 m/s  bullAngle=40.02 rad  hudRpm=0.0 rpm  trips=1  brake=true estop=false auto=none  mode=realistic  hud="Upper terminal arrival"
+  shot docs\screenshots\04-upper-arrival.png
+  stopped exactly at travel end: true  trips: 1  brake: true  hud: Upper terminal arrival
+
+> Downhill
+lower arrival              phase=LOWER_ARRIVAL dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=80.05 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Lower terminal arrival"
+  shot docs\screenshots\05-lower-return.png
+  stopped exactly at lower end: true  trips: 2  brake: true  hud: Lower terminal arrival
+
+> E-stop latching
+uphill again               phase=ACCEL_UP dir=up s=0.878/12.01 m  v=0.66 m/s  bullAngle=82.97 rad  hudRpm=21.1 rpm  trips=2  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
+after E-stop settled       phase=ESTOP dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=true auto=none  mode=realistic  hud="Emergency stop"
+Uphill+Start while latched phase=ESTOP dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=true auto=none  mode=realistic  hud="Emergency stop"
+  shot docs\screenshots\06-estop.png
+  e-stop latching holds: true  settled at s= 0.988  estop HUD: Emergency stop
+
+> Reset
+after Reset                phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  reset cleared latch: true
+
+> Component inspector
+  inspector card: {"name":"Bull wheel (drive sheave)","category":"Drive · ILL","preset":"bull","focusHidden":false,"active":1}  ok: true
+  shot docs\screenshots\06b-inspector-bull-wheel.png
+
+> Presets + modes
+preset: Mountain           phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-mountain.png
+preset: Lower station      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-lower-station.png
+preset: Upper station      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-upper-station.png
+preset: Motor / gearbox    phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-motor-gearbox.png
+preset: Bull wheel         phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-bull-wheel.png
+preset: Guide sheaves      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-guide-sheaves.png
+preset: Trolley / hanger   phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-trolley-hanger.png
+preset: Follow carrier     phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-follow-carrier.png
+preset: Top / site plan    phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+  shot docs\screenshots\07-preset-top-site-plan.png
+preset: Overview           phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+
+> Keyboard shortcuts
+  T toggled mode: technical -> realistic | key 3 preset: {"preset":"lower","active":"lower"}  ok: true
+
+> Orbit / zoom input
+  orbit drag moved camera: true  zoom changed distance: true  pan moved target: true
+  cam before: {"pos":[-14.2,6.9,22],"target":[-2.4,1.75,0.2],"dist":25.318,"preset":"overview"} 
+  after drag: {"pos":[-22.172,3.297,15.938],"target":[-2.4,1.75,0.2],"dist":25.318,"preset":"overview"} 
+  after zoom: {"pos":[-20.909,2.09,11.407],"target":[-2.4,1.75,0.2],"dist":21.64,"preset":"overview"} 
+  after pan:  {"pos":[-21.496,2.32,10.307],"target":[-2.059,1.98,0.801],"dist":21.64,"preset":"overview"}
+  shot docs\screenshots\07-preset-orbit-drag.png
+
+> Technical mode
+technical                  phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=technical  hud="Stopped"
+  shot docs\screenshots\08-technical.png
+
+> Auto demo
+auto demo +8s sim          phase=MOVING_UP dir=up s=7.828/12.01 m  v=1.20 m/s  bullAngle=106.14 rad  hudRpm=38.2 rpm  trips=2  brake=false estop=false auto=toUpper  mode=realistic  hud="Running uphill"
+auto demo +53s sim         phase=MOVING_DOWN dir=down s=7.663/12.01 m  v=-1.20 m/s  bullAngle=214.61 rad  hudRpm=38.2 rpm  trips=5  brake=false estop=false auto=toLower  mode=realistic  hud="Running downhill"
+  shot docs\screenshots\09-auto-demo.png
+auto demo switched off     phase=DECEL_DOWN dir=down s=7.064/12.01 m  v=-1.18 m/s  bullAngle=216.61 rad  hudRpm=37.4 rpm  trips=5  brake=false estop=false auto=none  mode=realistic  hud="Braking downhill"
+  auto demo progressed: toUpper -> toLower  trips: 2 -> 5  off: none
+
+> Notes modal
+  modal open: true
+  shot docs\screenshots\10-notes.png
+
+console lines: 0
