@@ -6,12 +6,14 @@ edit the registry instead and re-run the generator.*
 ## 1. Purpose and scope
 
 This report documents every component in the centralised engineering registry that drives the
-Phase 2 prototype: the searchable component directory, the 3D inspector, the working-principle
+Phase 2 / Phase 3B prototype: the searchable component directory, the 3D inspector, the working-principle
 tour and the preliminary bill of materials. For each entry it records what the component is,
 what it does, how it works, why the concept was chosen, what is still undefined and what must be
-validated before any real build.
+validated before any real build. Phase 3B entries cover the spoked grooved/flanged bull and
+return wheels, eight guide wheels and eight individual fixed guide-wheel support assemblies
+(stakeholder terminology: "transformer").
 
-**Registry size:** 41 components across
+**Registry size:** 57 components across
 7 discipline categories (Civil & site, Platforms & structure, Rope system, Drive train, Return & guidance, Carrier, Electrical & safety).
 
 **Status of this document:** illustrative prototype documentation. Nothing here is a certified
@@ -64,25 +66,41 @@ foundation loads and similar values remain deliberately undefined (see
 | 20 | [`drive-shaft`](#drive-shaft) Drive output shaft and flange | Drive train | mechanical | ILL / ENG | Modelled in 3D |
 | 21 | [`bearings`](#bearings) Sealed rolling bearings | Drive train | mechanical | ILL / ENG | Modelled in 3D |
 | 22 | [`bearing-housings`](#bearing-housings) Bearing housings and caps | Drive train | mechanical | ILL / ENG | Modelled in 3D |
-| 23 | [`bull-wheel`](#bull-wheel) Drive bull wheel (traction sheave) | Drive train | mechanical | ILL / ENG | Modelled in 3D |
-| 24 | [`return-wheel`](#return-wheel) Return wheel (upper sheave) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 25 | [`guide-sheave-a`](#guide-sheave-a) Guide sheave A (lower return-leg deflection) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 26 | [`guide-sheave-b`](#guide-sheave-b) Guide sheave B (return-leg alignment) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 27 | [`trolley-wheels`](#trolley-wheels) Grooved / flanged trolley wheels (illustrative enlarged) | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 28 | [`trolley-frame`](#trolley-frame) Trolley frame and axle brackets | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 29 | [`haul-grip`](#haul-grip) Haul-rope grip (clamp) | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 30 | [`retention`](#retention) Trolley retention placeholder (under-rope keeper) | Carrier | carrier | ILL / UNC / ENG | Schematic 3D only |
-| 31 | [`hanger`](#hanger) Hanger assembly and gravity pivot | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 32 | [`cargo-basket`](#cargo-basket) Agricultural cargo basket | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 33 | [`cargo-straps`](#cargo-straps) Cargo securing straps and tie-downs | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 34 | [`control-panel`](#control-panel) Electrical control panel and operator station | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
-| 35 | [`maintenance-path`](#maintenance-path) Maintenance and porter path | Civil & site | civil | ILL | Modelled in 3D |
-| 36 | [`terrace-crops`](#terrace-crops) Terrace crops and cultivated beds | Civil & site | civil | ILL | Modelled in 3D |
-| 37 | [`limit-switches`](#limit-switches) Travel limit switches and over-travel stops | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
-| 38 | [`overspeed-protection`](#overspeed-protection) Simulated overspeed protection (speed supervision) | Electrical & safety | safety | ILL / UNC / ENG / PVAL | Not separately modelled |
-| 39 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
-| 40 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
-| 41 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
+| 23 | [`bull-wheel`](#bull-wheel) Drive bull wheel — grooved rim & rope groove | Drive train | mechanical | ILL / ENG | Modelled in 3D |
+| 24 | [`bull-flanges`](#bull-flanges) Drive bull wheel — retaining flange rings | Drive train | mechanical | ILL / ENG | Modelled in 3D |
+| 25 | [`bull-spokes`](#bull-spokes) Drive bull wheel — radial spokes | Drive train | mechanical | ILL | Modelled in 3D |
+| 26 | [`bull-hub-shaft`](#bull-hub-shaft) Drive bull wheel — hub & through shaft | Drive train | mechanical | ILL / ENG | Modelled in 3D |
+| 27 | [`bull-support-frame`](#bull-support-frame) Drive bull-wheel fixed support frame & bearing brackets | Drive train | structural | ILL / ENG | Modelled in 3D |
+| 28 | [`bull-section-model`](#bull-section-model) Bull-wheel cross-section display model | Drive train | mechanical | ILL | Modelled in 3D |
+| 29 | [`return-wheel`](#return-wheel) Passive return wheel — grooved rim & rope groove | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 30 | [`return-flanges`](#return-flanges) Return wheel — retaining flange rings | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 31 | [`return-spokes`](#return-spokes) Return wheel — radial spokes | Return & guidance | mechanical | ILL | Modelled in 3D |
+| 32 | [`return-hub-shaft`](#return-hub-shaft) Return wheel — hub & shaft | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 33 | [`return-support-frame`](#return-support-frame) Return-wheel fixed support frame & bearing brackets | Return & guidance | structural | ILL / ENG | Modelled in 3D |
+| 34 | [`guide-D-A1`](#guide-D-A1) Downhill routing guide wheel D-A1 (over) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 35 | [`guide-D-A2`](#guide-D-A2) Downhill routing guide wheel D-A2 (under) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 36 | [`guide-D-B1`](#guide-D-B1) Downhill routing guide wheel D-B1 (over) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 37 | [`guide-D-B2`](#guide-D-B2) Downhill routing guide wheel D-B2 (under) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 38 | [`guide-U-A1`](#guide-U-A1) Uphill straight support roller U-A1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 39 | [`guide-U-A2`](#guide-U-A2) Uphill straight support roller U-A2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 40 | [`guide-U-B1`](#guide-U-B1) Uphill straight support roller U-B1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 41 | [`guide-U-B2`](#guide-U-B2) Uphill straight support roller U-B2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 42 | [`guide-support-assemblies`](#guide-support-assemblies) Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Return & guidance | structural | ILL / ENG | Modelled in 3D |
+| 43 | [`trolley-wheels`](#trolley-wheels) Grooved / flanged trolley wheels (illustrative enlarged) | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 44 | [`trolley-frame`](#trolley-frame) Trolley frame and axle brackets | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 45 | [`haul-grip`](#haul-grip) Haul-rope grip (clamp) | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 46 | [`retention`](#retention) Trolley retention placeholder (under-rope keeper) | Carrier | carrier | ILL / UNC / ENG | Schematic 3D only |
+| 47 | [`hanger`](#hanger) Hanger assembly and gravity pivot | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 48 | [`cargo-basket`](#cargo-basket) Agricultural cargo basket | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 49 | [`cargo-straps`](#cargo-straps) Cargo securing straps and tie-downs | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 50 | [`control-panel`](#control-panel) Electrical control panel and operator station | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
+| 51 | [`maintenance-path`](#maintenance-path) Maintenance and porter path | Civil & site | civil | ILL | Modelled in 3D |
+| 52 | [`terrace-crops`](#terrace-crops) Terrace crops and cultivated beds | Civil & site | civil | ILL | Modelled in 3D |
+| 53 | [`limit-switches`](#limit-switches) Travel limit switches and over-travel stops | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
+| 54 | [`overspeed-protection`](#overspeed-protection) Simulated overspeed protection (speed supervision) | Electrical & safety | safety | ILL / UNC / ENG / PVAL | Not separately modelled |
+| 55 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
+| 56 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
+| 57 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
 
 ## 5. Component detail
 
@@ -269,7 +287,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `deck`, `upper-deck`, `deck-grating` |
-| Quantity | Lower deck ≈ 3.6 × 2.4 m at 0.90 m; upper deck ≈ 2.8 × 2.4 m at 3.00 m (illustrative) |
+| Quantity | Lower deck ≈ 3.6 × 2.4 m at 0.92 m; upper deck ≈ 3.2 × 2.4 m at 3.10 m (illustrative) |
 
 **Function.** Provides safe, level working surfaces for staging produce and servicing the drive and return wheels.
 
@@ -296,7 +314,7 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | structural — ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `leg`, `brace`, `guide-post`, `return-pedestal`, `return-bearing`, `support-beam`, `guide-base`, `wheel-pedestal`, `anchor-post` |
+| Scene selectors | `leg`, `brace`, `support-beam`, `anchor-post` |
 | Quantity | Illustrative lower deck legs/braces, guide posts, upper return column and anchor posts |
 
 **Function.** Carries deck, wheel, shaft and anchor loads and holds wheels in correct alignment.
@@ -385,7 +403,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG / PVAL |
 | 3D status | Modelled in 3D |
 | Scene selectors | `track-rope`, `track-rope-b` |
-| Quantity | 2 parallel track ropes at ±0.45 m lane offset (illustrative), diameter 24 mm, common free-span sag; saddle-to-saddle length ≈ 17.1 m each (scene values only) |
+| Quantity | 2 parallel track ropes at ±0.55 m lane offset (illustrative), diameter 24 mm, common free-span sag; saddle-to-saddle length ≈ 17.1 m each (scene values only) |
 
 **Function.** Each rope supports one cart’s trolley wheels, hanger and produce basket and provides that cart’s fixed running surface.
 
@@ -414,15 +432,15 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG / PVAL |
 | 3D status | Modelled in 3D |
 | Scene selectors | `haul-rope` |
-| Quantity | 1 closed haul loop, computed illustrative length ≈ 32.57 m and diameter 12 mm (scene value only) |
+| Quantity | 1 closed haul loop, computed illustrative length ≈ 33.15 m and diameter 12 mm (scene value only); bull wrap ≈ 194.1°, return wrap 180.0°, routing-guide wraps ≈ −35.7° / +28.1° / +23.2° / −29.6° |
 
 **Function.** Transmits drive force to both cart grips: Cart A clamps the carry leg at lane A and Cart B clamps the return leg at lane B, so they move in opposite directions.
 
-**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and opposite-sense guide sheaves redirect the legs, and each cart grips its own leg at its own lane.
+**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and four mixed-sense routing guide wheels redirect the legs, the four uphill support rollers carry the straight spans with zero wrap, and each cart grips its own leg at its own lane.
 
 **Why this concept.** A galvanised 6×36 IWRC rope is flexible over the guide sheaves, widely available and repairable, making it a practical candidate for a small slow-speed drive.
 
-**Specification status.** Loop length, piece topology and wrap angles are computed from the illustrative layout and unit-tested. Rope diameter, tension and drive friction are provisional.
+**Specification status.** Loop length, piece topology and wrap angles are computed from the illustrative layout and unit-tested. Rope diameter, tension and drive friction are provisional. The over/under downhill routing is conceptual and follows the stakeholder sketch pending engineering validation.
 
 **Budget allowance.** ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary)
 
@@ -558,7 +576,7 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | rope — ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary) |
 | Classification | ILL / ENG / PVAL |
 | 3D status | Schematic 3D only |
-| Scene selectors | `tensioning-assembly`, `tension-carriage`, `tension-weight` |
+| Scene selectors | `tensioning-assembly`, `tension-rail`, `tension-carriage`, `tension-carriage-body`, `tension-weight`, `tension-cable` |
 | Quantity | 1 tensioning carriage assembly at the upper return station (schematic) |
 
 **Function.** Maintains haul-rope tension as the rope stretches and during load changes, preventing slack and loss of bull-wheel grip.
@@ -762,8 +780,8 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `shaft-bearing`, `sheave-bearing`, `trolley-bearing` |
-| Quantity | Illustrative bearings in drive shaft, return/bull wheels, guide sheaves and trolley rollers |
+| Scene selectors | `trolley-bearing`, `support-bull-bearing-lower`, `support-bull-bearing-upper`, `support-return-bearing-lower`, `support-return-bearing-upper`, `support-D-A1-bearing-lower`, `support-D-A1-bearing-upper`, `support-D-A2-bearing-lower`, `support-D-A2-bearing-upper`, `support-D-B1-bearing-lower`, `support-D-B1-bearing-upper`, `support-D-B2-bearing-lower`, `support-D-B2-bearing-upper`, `support-U-A1-bearing-lower`, `support-U-A1-bearing-upper`, `support-U-A2-bearing-lower`, `support-U-A2-bearing-upper`, `support-U-B1-bearing-lower`, `support-U-B1-bearing-upper`, `support-U-B2-bearing-lower`, `support-U-B2-bearing-upper` |
+| Quantity | Illustrative bearings in drive shaft, both bull-wheel bearings, both return-wheel bearings, two per guide-wheel support assembly (16) and trolley rollers |
 
 **Function.** Supports rotating shafts and wheels with low friction while locating them axially and radially.
 
@@ -791,12 +809,12 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `bearing-housing`, `bearing-cap`, `plummer-block` |
-| Quantity | Illustrative housings for drive shaft, sheaves and trolley rollers |
+| Scene selectors | `support-bull-bearing-cap`, `support-return-bearing-cap`, `support-D-A1-bearing-cap`, `support-D-A2-bearing-cap`, `support-D-B1-bearing-cap`, `support-D-B2-bearing-cap`, `support-U-A1-bearing-cap`, `support-U-A2-bearing-cap`, `support-U-B1-bearing-cap`, `support-U-B2-bearing-cap` |
+| Quantity | Two bearing housings per bull/return wheel and per guide-wheel support assembly (illustrative, 20 total) plus trolley roller bearings |
 
-**Function.** Locates and protects the bearing, carries loads into the frame and keeps lubricant in / contaminants out.
+**Function.** Locates and protects the bearing, carries loads into the fixed support frame and keeps lubricant in / contaminants out.
 
-**Principle of operation.** A split or flanged housing clamps the bearing outer ring; its base bolts transfer radial and axial reactions into the pedestal.
+**Principle of operation.** A split or flanged housing clamps the bearing outer ring; its flange bolts transfer radial and axial reactions into the pedestal or portal yoke.
 
 **Why this concept.** Standard housed bearings simplify assembly, alignment and replacement compared with custom bored housings.
 
@@ -811,7 +829,7 @@ foundation loads and similar values remain deliberately undefined (see
 - Bearing fit / tolerance specification
 - Sealing arrangement and paint system
 
-#### bull-wheel — Drive bull wheel (traction sheave)
+#### bull-wheel — Drive bull wheel — grooved rim & rope groove
 
 | Field | Value |
 | --- | --- |
@@ -819,30 +837,172 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `bull-wheel` |
-| Quantity | 1 drive bull wheel (illustrative enlarged pitch radius 0.45 m, 155.2° computed wrap) |
+| Scene selectors | `bull-rim` |
+| Quantity | 1 drive bull wheel rim (illustrative pitch radius 0.55 m, 194.1° computed wrap; spoke count and proportions are scene assumptions) |
 
-**Function.** Drives the haul rope by friction and sets the rope speed from its rotational speed.
+**Function.** Drives the haul rope by friction and sets the rope speed from its rotational speed; the groove seats the 12 mm rope at the pitch radius.
 
-**Principle of operation.** Rope wrap around the grooved rim produces friction (capstan effect); rotating the wheel pulls the carry leg and feeds the return leg at the same rope speed.
+**Principle of operation.** The rope wraps 194.1° around the rim; groove contact produces capstan friction so rotating the wheel pulls the carry leg and feeds the return leg at the same rope speed. The groove bottom sits one rope radius below the pitch radius so the rope seats without intersecting the wheel.
 
-**Why this concept.** A dedicated grooved steel bull wheel with a suitable lining gives a durable, replaceable friction surface and suits the compact vertical-shaft layout.
+**Why this concept.** A dedicated spoked steel bull wheel with a machined groove gives a durable, inspectable traction surface and suits the inclined-shaft drive layout.
 
-**Specification status.** Radius and width are scene values. Traction, groove pressure and fatigue are undefined.
+**Specification status.** Radius, width, flange height and spoke count are illustrative scene values, not manufacturing dimensions. Traction, groove pressure and fatigue are undefined.
 
 **Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
 
 **Validation still required.**
-- Traction / friction and slip margin with selected lining
+- Traction / friction and slip margin with selected groove treatment
 - Rope pressure and groove geometry check
 - Wheel, hub and key stress/fatigue analysis
-- Balancing and guard design
+- Balancing, non-destructive testing and guard design
+
+#### bull-flanges — Drive bull wheel — retaining flange rings
+
+| Field | Value |
+| --- | --- |
+| Discipline | Drive train |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `bull-flange-near`, `bull-flange-far`, `bull-flange-bolt` |
+| Quantity | 2 flange rings with retaining bolts per bull wheel (illustrative) |
+
+**Function.** Guide the haul rope laterally on the rim and keep it seated over the groove during normal running.
+
+**Principle of operation.** The raised shoulders constrain lateral rope movement as the rope enters and leaves the wrap; bolts fix each ring to the rim face for replacement.
+
+**Why this concept.** Separate bolted flange rings are replaceable wear parts and make the two flanges individually visible for inspection.
+
+**Specification status.** Flange height, ring thickness and bolt count are illustrative scene assumptions, not a derailment-prevention design.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Flange stress and bolt loading
+- Rope-to-groove clearance and misalignment tolerance
+- Derailment risk assessment and monitoring concept
+
+#### bull-spokes — Drive bull wheel — radial spokes
+
+| Field | Value |
+| --- | --- |
+| Discipline | Drive train |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL |
+| 3D status | Modelled in 3D |
+| Scene selectors | `bull-spoke` |
+| Quantity | 8 spokes per bull wheel (illustrative spoke count, scene assumption — not a manufacturing dimension) |
+
+**Function.** Transfers torque and radial load between the hub and the rim while keeping the wheel light enough to read as an industrial spoked wheel.
+
+**Principle of operation.** Torque applied at the hub passes through the spokes as bending and shear into the rim; the open gaps keep the spokes and rim visibly separate.
+
+**Why this concept.** A spoked wheel matches the stakeholder sketch and makes rotation clearly visible; the spoke count is a visual assumption pending mechanical design.
+
+**Specification status.** Spoke count, taper and thickness are presentation assumptions only.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Spoke bending / shear stress and fatigue analysis
+- Rim-to-spoke and hub-to-spoke junction design
+- Modal / vibration check
+- Guarding of rotating spokes
+
+#### bull-hub-shaft — Drive bull wheel — hub & through shaft
+
+| Field | Value |
+| --- | --- |
+| Discipline | Drive train |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `bull-hub`, `bull-hub-barrel`, `bull-hub-boss`, `bull-hub-cap`, `bull-hub-bolt`, `bull-shaft` |
+| Quantity | 1 hub and through shaft per drive bull wheel (illustrative) |
+
+**Function.** Connects the wheel to the drive shaft, transmits torque and carries radial/axial loads into the two support bearings.
+
+**Principle of operation.** Torque passes from the inclined gearbox output flange into the shaft and hub (keyed or clamped), then out through the spokes to the rim; the bearings locate the shaft at both ends.
+
+**Why this concept.** A through shaft with two bearing housings and a bolted hub gives a clear, inspectable load path and avoids a cantilevered wheel.
+
+**Specification status.** Hub, shaft and cap dimensions are illustrative; stress, fit and key design are pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Shaft torsion/bending and critical-speed check
+- Key / fit design and fatigue
+- Hub bolt and cap design
+- Corrosion protection and seal arrangement
+
+#### bull-support-frame — Drive bull-wheel fixed support frame & bearing brackets
+
+| Field | Value |
+| --- | --- |
+| Discipline | Drive train |
+| BOM group | structural — ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `support-bull-static`, `support-bull-yoke-beam`, `support-bull-upper-bearing-saddle` |
+| Quantity | 1 fixed portal support frame per bull wheel (illustrative) |
+
+**Function.** Holds both bull-wheel bearings and the shaft in alignment, transfers wheel and rope loads into the deck and drive plinth, and keeps the rotating wheel clear of the deck.
+
+**Principle of operation.** The cross-beam and side posts form a stiff portal around the wheel; the upper bearing hangs from the beam while the lower bearing is carried by the gearbox/bearing cheeks. Base plates spread loads into the deck.
+
+**Why this concept.** A bolted portal frame is fabricable, inspectable and keeps the bearings accessible without hiding the spokes.
+
+**Specification status.** Member sizes, plate thicknesses and anchor design are illustrative only.
+
+**Budget allowance.** ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — fabrication drawings and steel rate analysis pending.
+
+**Validation still required.**
+- Frame strength, stiffness and bolt loading
+- Bearing alignment tolerance
+- Anchor / base plate design
+- Access and guarding review
+
+#### bull-section-model — Bull-wheel cross-section display model
+
+| Field | Value |
+| --- | --- |
+| Discipline | Drive train |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL |
+| 3D status | Modelled in 3D |
+| Scene selectors | `bull-section-model` |
+| Quantity | 1 display section model (2× scale) beside the lower terminal |
+
+**Function.** Lets the viewer inspect how the rope sits in the groove at the pitch radius without hiding it inside the wheel.
+
+**Principle of operation.** The slice is taken through the wheel centre plane and mounted beside the lower terminal; the rope section is centred at pitch radius with its surface on the groove bottom.
+
+**Why this concept.** A dedicated section model makes the groove and flange geometry testable and visible from the bullSection camera preset.
+
+**Specification status.** Illustrative display geometry only; not a manufacturing section and not to scale for fabrication.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Cross-check display profile against final wheel drawing
+- Confirm rope groove clearance with selected rope
 
 ### 5.5 Return & guidance
 
-#### return-wheel — Return wheel (upper sheave)
+#### return-wheel — Passive return wheel — grooved rim & rope groove
 
 | Field | Value |
 | --- | --- |
@@ -850,16 +1010,16 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `return-wheel` |
-| Quantity | 1 return wheel (illustrative enlarged pitch radius 0.45 m, 180.0° computed wrap) |
+| Scene selectors | `return-rim` |
+| Quantity | 1 passive return wheel rim (illustrative pitch radius 0.55 m, 180.0° computed wrap; no motor) |
 
-**Function.** Redirects the closed haul rope at the upper terminal and optionally mounts on the tensioning carriage.
+**Function.** Redirects the closed haul rope through a computed 180° wrap at the upper terminal with no drive motor; it rotates passively with the rope.
 
-**Principle of operation.** The rope wraps almost half the sheave; the sheave rotates at rope speed with negligible slip when bearing friction is low.
+**Principle of operation.** The rope wraps half the rim; groove friction and bearing-low resistance let the wheel rotate at rope speed. It is mounted in its own fixed support frame at the upper station, with a schematic tensioning carriage shown nearby.
 
-**Why this concept.** An equal-radius return wheel keeps the loop symmetrical and allows the same rope-speed relationship as the bull wheel; it can be adapted to a tensioning carriage.
+**Why this concept.** An equal-radius return wheel keeps the loop symmetrical and gives the same rope-speed relationship as the bull wheel without a second drive.
 
-**Specification status.** Radius and position illustrative. Bearing loads, shaft and tension carriage interface pending.
+**Specification status.** Radius, width and flange proportions are illustrative. Bearing loads, shaft and tension carriage interface pending.
 
 **Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
 
@@ -871,7 +1031,7 @@ foundation loads and similar values remain deliberately undefined (see
 - Tension-carriage interface and alignment
 - Guard and maintenance access
 
-#### guide-sheave-a — Guide sheave A (lower return-leg deflection)
+#### return-flanges — Return wheel — retaining flange rings
 
 | Field | Value |
 | --- | --- |
@@ -879,28 +1039,56 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `guide-sheave-a` |
-| Quantity | 1 guide sheave A at rope-frame (u = 0.50 m, v = 0.55 m), illustrative radius 0.16 m |
+| Scene selectors | `return-flange-near`, `return-flange-far`, `return-flange-bolt` |
+| Quantity | 2 flange rings with retaining bolts per return wheel (illustrative) |
 
-**Function.** Deflects the return leg around the lower station so the unloaded rope clears the deck and stays in its lane.
+**Function.** Guides the haul rope laterally over the return wheel during the 180° wrap.
 
-**Principle of operation.** The sheave redirects the moving rope through a computed wrap angle (≈57.4° CCW) while spinning at rope speed (radius ratio 0.45/0.16 = 2.8125× bull-wheel speed).
+**Principle of operation.** Raised shoulders keep the rope over the groove; bolts fix each ring to the rim face for replacement.
 
-**Why this concept.** A smaller sheave is sufficient for the low-wrap deflection duty and keeps the lower station compact, while still giving a measurable, testable wrap.
+**Why this concept.** Bolted rings are replaceable and make the rope guidance visible from the return preset.
 
-**Specification status.** Scene geometry illustrative; wrap computed numerically. Bearing, shaft and rope-fatigue design pending.
+**Specification status.** Illustrative scene geometry only; not a derailment-prevention design.
 
 **Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
 
 **Validation still required.**
-- Computed wrap / geometry check (already unit-tested)
-- Shaft and bearing load calculation
-- Rope D:d ratio and bending-fatigue check
-- Guard and post stiffness check
+- Flange stress and bolt loading
+- Rope-to-groove clearance and misalignment tolerance
+- Derailment risk assessment
 
-#### guide-sheave-b — Guide sheave B (return-leg alignment)
+#### return-spokes — Return wheel — radial spokes
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL |
+| 3D status | Modelled in 3D |
+| Scene selectors | `return-spoke` |
+| Quantity | 8 spokes per return wheel (illustrative scene assumption) |
+
+**Function.** Carries the rim and rope loads into the hub and makes passive rotation visible.
+
+**Principle of operation.** Radial and tangential rim loads pass through the spokes to the hub and shaft; open gaps keep the wheel visibly spoked.
+
+**Why this concept.** Matches the bull wheel and stakeholder sketch; spoke count is an illustrative assumption.
+
+**Specification status.** Spoke count, taper and thickness are presentation assumptions only.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Spoke stress and fatigue analysis
+- Junction design
+- Modal check
+- Guarding of rotating spokes
+
+#### return-hub-shaft — Return wheel — hub & shaft
 
 | Field | Value |
 | --- | --- |
@@ -908,26 +1096,317 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `guide-sheave-b` |
-| Quantity | 1 guide sheave B at rope-frame (u = 1.00 m, v = 0.61 m), illustrative radius 0.16 m |
+| Scene selectors | `return-hub`, `return-hub-barrel`, `return-hub-boss`, `return-hub-cap`, `return-hub-bolt`, `return-shaft` |
+| Quantity | 1 hub and through shaft per return wheel (illustrative) |
 
-**Function.** Completes the return-leg alignment back toward guide A / the bull wheel and develops a computed wrap of ≈32.6° CW.
+**Function.** Supports the passive return wheel on its shaft and transmits rope loads to the fixed support bearings.
 
-**Principle of operation.** Guide B has the opposite wrap sense to guide A and rotates clockwise with rope travel; its exact tangent geometry is solved with the rest of the closed loop.
+**Principle of operation.** The rope wrap loads the rim; the hub and shaft carry that load into the two bearing housings while the shaft rotates freely with the wheel.
 
-**Why this concept.** Using two similar guide sheaves keeps the return leg clear of the deck and makes the loop geometry explicit and testable.
+**Why this concept.** A through shaft in two bearings keeps the return wheel aligned and lets it rotate passively without a drive connection.
 
-**Specification status.** Scene geometry illustrative; wrap computed numerically. Shaft, bearing and fatigue design pending.
+**Specification status.** Illustrative geometry only; stress, fit and bearing design pending.
 
 **Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
 
 **Validation still required.**
-- Computed wrap / geometry check (already unit-tested)
+- Shaft and hub stress check
+- Bearing load and life
+- Fit / seal design
+- Corrosion protection
+
+#### return-support-frame — Return-wheel fixed support frame & bearing brackets
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | structural — ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `support-return-static` |
+| Quantity | 1 fixed support frame per return wheel (illustrative) |
+
+**Function.** Holds the return wheel shaft in alignment and transfers its loads into the upper deck and pier.
+
+**Principle of operation.** Lower pedestal column and upper portal beam support the two bearing housings; base plates and anchor bolts spread loads into the deck.
+
+**Why this concept.** A self-contained fixed frame is independent of the schematic tensioning carriage and keeps the return wheel inspectable.
+
+**Specification status.** Member sizes and connections are illustrative only.
+
+**Budget allowance.** ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — fabrication drawings and steel rate analysis pending.
+
+**Validation still required.**
+- Frame strength, stiffness and anchor design
+- Bearing alignment tolerance
+- Tensioning interface review
+- Access and guarding
+
+#### guide-D-A1 — Downhill routing guide wheel D-A1 (over)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-A1-wheel` |
+| Quantity | 1 routing guide wheel D-A1 (downhill, lane A, over, wrap ≈ −35.7°) |
+
+**Function.** First lane-A routing wheel: guides the moving haul rope over the top (+v side) and turns it down toward D-A2 before the long uphill carry lane.
+
+**Principle of operation.** The rope wraps ≈35.7° clockwise (sense −1) over the wheel rim; the wheel spins independently at rope speed / radius (0.55/0.14 ≈ 3.93× bull-wheel speed).
+
+**Why this concept.** A grooved/flanged routing wheel gives a defined, inspectable bend in the over/under downhill route from the stakeholder sketch without wrapping the stationary track rope.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically from the closed loop. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check and contact pressure
 - Shaft and bearing load calculation
-- Rope D:d ratio and fatigue check
-- Alignment and guard check
+- Over/under routing clearance validation against the sketch
+- Guard and support stiffness
+
+#### guide-D-A2 — Downhill routing guide wheel D-A2 (under)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-A2-wheel` |
+| Quantity | 1 routing guide wheel D-A2 (downhill, lane A, under, wrap ≈ +28.1°) |
+
+**Function.** Second lane-A routing wheel: receives the rope from D-A1, carries it under the wheel (−v side) and exits exactly tangent onto the straight uphill carry lane at v = −0.55 m.
+
+**Principle of operation.** The rope wraps ≈28.1° counter-clockwise (sense +1) under the rim; the wheel spins independently at rope speed / radius.
+
+**Why this concept.** Completes the over/under lane-A route while guaranteeing a straight tangent exit into the long carry span.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check
+- Shaft and bearing load calculation
+- Over/under routing clearance validation
+- Guard and support stiffness
+
+#### guide-D-B1 — Downhill routing guide wheel D-B1 (over)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-B1-wheel` |
+| Quantity | 1 routing guide wheel D-B1 (downhill, lane B, over, wrap ≈ +23.2°) |
+
+**Function.** First lane-B routing wheel on the return leg: receives the rope from the straight downhill lane and carries it over the +v side toward D-B2.
+
+**Principle of operation.** The rope wraps ≈23.2° counter-clockwise (sense +1) over the rim; the wheel spins independently at rope speed / radius.
+
+**Why this concept.** Mirrors the lane-A over/under routing on the return lane so both lanes follow the sketch concept.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check
+- Shaft and bearing load calculation
+- Over/under routing clearance validation
+- Guard and support stiffness
+
+#### guide-D-B2 — Downhill routing guide wheel D-B2 (under)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-B2-wheel` |
+| Quantity | 1 routing guide wheel D-B2 (downhill, lane B, under, wrap ≈ −29.6°) |
+
+**Function.** Second lane-B routing wheel: carries the rope under the wheel and returns it to the drive bull wheel.
+
+**Principle of operation.** The rope wraps ≈29.6° clockwise (sense −1) under the rim; the wheel spins independently at rope speed / radius.
+
+**Why this concept.** Completes the lane-B over/under route back to the bull wheel, matching the sketch.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check
+- Shaft and bearing load calculation
+- Over/under routing clearance validation
+- Guard and support stiffness
+
+#### guide-U-A1 — Uphill straight support roller U-A1
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-U-A1-wheel` |
+| Quantity | 1 uphill support roller U-A1 (lane A, zero wrap, tangent contact at v = −0.55 m) |
+
+**Function.** Zero-wrap tangent support roller: carries the straight uphill haul-rope span on lane A without deflecting it sideways.
+
+**Principle of operation.** The rope runs straight past the roller, touching tangentially on the lane side (+v side of the roller, at the rope line v = −0.55 m) with zero wrap; the roller spins independently at rope speed / radius.
+
+**Why this concept.** Straight-aligned outboard support rollers follow the sketch’s uphill arrangement (two supportive wheels per side) and avoid a zigzag rope route.
+
+**Specification status.** Scene geometry illustrative; tangent contact and clearance solved numerically. Manufacturing tolerances pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Roller contact load and bearing life
+- Rope contact / wear assessment for zero-wrap support
+- Alignment and clearance to track rope
+- Support stiffness
+
+#### guide-U-A2 — Uphill straight support roller U-A2
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-U-A2-wheel` |
+| Quantity | 1 uphill support roller U-A2 (lane A, zero wrap) |
+
+**Function.** Second lane-A zero-wrap support roller, spaced ≈0.52 m from U-A1 just downhill of the upper return wheel.
+
+**Principle of operation.** Straight rope tangent contact at v = −0.55 m with zero wrap; roller spins independently at rope speed / radius.
+
+**Why this concept.** Two support rollers per lane follow the sketch and distribute support near the upper terminal.
+
+**Specification status.** Scene geometry illustrative; tangent contact solved numerically.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Roller contact load and bearing life
+- Rope wear assessment
+- Alignment and clearance to track rope
+- Support stiffness
+
+#### guide-U-B1 — Uphill straight support roller U-B1
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-U-B1-wheel` |
+| Quantity | 1 uphill support roller U-B1 (lane B, zero wrap) |
+
+**Function.** Zero-wrap tangent support roller for the straight lane-B span near the upper terminal.
+
+**Principle of operation.** Straight rope tangent contact on the lane side (−v side of the roller, at v = +0.55 m) with zero wrap; spins independently at rope speed / radius.
+
+**Why this concept.** Gives lane B the same straight support arrangement as lane A, matching the sketch’s two supportive wheels on both sides.
+
+**Specification status.** Scene geometry illustrative; tangent contact solved numerically.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Roller contact load and bearing life
+- Rope wear assessment
+- Alignment and clearance to track rope
+- Support stiffness
+
+#### guide-U-B2 — Uphill straight support roller U-B2
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-U-B2-wheel` |
+| Quantity | 1 uphill support roller U-B2 (lane B, zero wrap) |
+
+**Function.** Second lane-B zero-wrap support roller near the upper return wheel.
+
+**Principle of operation.** Straight rope tangent contact at v = +0.55 m with zero wrap; spins independently at rope speed / radius.
+
+**Why this concept.** Completes the two-per-lane uphill support set from the sketch.
+
+**Specification status.** Scene geometry illustrative; tangent contact solved numerically.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Roller contact load and bearing life
+- Rope wear assessment
+- Alignment and clearance to track rope
+- Support stiffness
+
+#### guide-support-assemblies — Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer.
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | structural — ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `support-D-A1-static`, `support-D-A2-static`, `support-D-B1-static`, `support-D-B2-static`, `support-U-A1-static`, `support-U-A2-static`, `support-U-B1-static`, `support-U-B2-static` |
+| Quantity | 8 individual fixed support assemblies total: 4 downhill routing (D-A1, D-A2, D-B1, D-B2) + 4 uphill straight (U-A1, U-A2, U-B1, U-B2); each has 2 bearing housings, 1 shaft, 3 base plates and anchor bolts (illustrative) |
+
+**Function.** Holds each guide wheel’s shaft and bearings in a fixed position relative to the station deck while allowing only the grooved/flanged wheel to rotate freely with the haul rope.
+
+**Principle of operation.** The wheel is mounted on a shaft carried by two bearings in fixed housings: the lower housing sits on a pedestal column from the base plate, and the upper housing hangs from the portal cross-beam. The static frame carries rope contact loads in bending and shear into the deck anchor bolts. Nothing tilts, slides, hydraulically adjusts, self-balances or is powered — the support group never rotates or moves.
+
+**Why this concept.** Individual fixed supports match the stakeholder sketch (two supported wheels per side at each terminal) and give each guide wheel a clear, inspectable, replaceable mounting with no shared mechanism that could misalign neighbours.
+
+**Specification status.** Conceptual illustrative geometry only. No tilting, hydraulic, powered or self-balancing function exists or is intended. Structural capacity, stiffness, weld fatigue, anchor design and alignment tolerances are undefined.
+
+**Budget allowance.** ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — fabrication drawings and steel rate analysis pending.
+
+**Validation still required.**
+- Structural load path, stiffness and anchor-bolt design for all 8 supports
+- Weld and bracket fatigue check
+- Bearing alignment tolerance and shimming method
+- Clearance to rotating wheels, ropes and decks
+- Confirmation with stakeholder that “transformer” is terminology only and not an electrical requirement
 
 ### 5.6 Carrier
 
@@ -1291,9 +1770,9 @@ foundation loads and similar values remain deliberately undefined (see
 
 Registry component counts per BOM group:
 - civil: 6
-- structural: 2
+- structural: 5
 - safety: 4
 - rope: 7
-- mechanical: 12
+- mechanical: 25
 - carrier: 7
 - electrical: 3

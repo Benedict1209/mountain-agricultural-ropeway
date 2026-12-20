@@ -285,7 +285,7 @@ describe('working principle tour', () => {
     // Independent expectation: the eight tour steps pin these camera presets.
     expect(PRINCIPLE_STEPS.map((s) => s.preset)).toEqual([
       'motor',
-      'motor',
+      'gearbox',
       'bull',
       'guides',
       'trolley',

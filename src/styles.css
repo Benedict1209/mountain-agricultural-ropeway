@@ -526,6 +526,47 @@ body.estop .ctrl.estop {
   color: var(--dim);
 }
 
+/* ------------------------------------------------- payload / counterbalance */
+
+.payload-controls { display: grid; gap: 8px; }
+.payload-control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.payload-control output { color: #e6edf3; font-size: 11px; }
+.payload-inputs { display: flex; align-items: center; gap: 8px; }
+.payload-inputs input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.payload-inputs input[type='number'] {
+  width: 58px;
+  flex: 0 0 auto;
+  background: #12171c;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 6px;
+}
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #12171c;
+}
+.scenario-grid .seg { padding: 6px 2px; font-size: 9.5px; border-left: 1px solid var(--line-soft); }
+.scenario-grid .seg:first-child { border-left: 0; }
+.scenario-grid .seg.active { background: var(--accent-soft); color: #f0c878; box-shadow: inset 0 -2px 0 var(--accent); }
+#btn-payload-reset { margin-top: 8px; width: 100%; }
+#payload-section .readout { margin-top: 6px; }
+
 /* ---------------------------------------------------------- camera views */
 
 .view-grid {
@@ -943,6 +984,29 @@ kbd {
 .bom-excludes { margin: 4px 0; padding-left: 16px; color: var(--dim); }
 .bom-cat details summary { cursor: pointer; color: var(--dim); font-size: 10.5px; }
 .bom-status { margin: 4px 0 0; color: #d9a441; font-size: 10.5px; }
+
+.bom-delta { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bom-delta h3 { margin: 0 0 4px; font-size: 12.5px; color: #eef3f7; }
+.bom-delta h4 { margin: 12px 0 4px; font-size: 11.5px; color: #eef3f7; }
+.bom-delta-note { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+.bom-delta-scroll { overflow-x: auto; }
+.bom-delta-table { width: 100%; border-collapse: collapse; font-size: 10.5px; min-width: 620px; }
+.bom-delta-table th, .bom-delta-table td {
+  border: 1px solid var(--line);
+  padding: 5px 6px;
+  text-align: left;
+  vertical-align: top;
+  color: var(--muted);
+}
+.bom-delta-table thead th { color: var(--dim); font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; }
+.bom-delta-table tbody th { color: #eef3f7; font-weight: 600; min-width: 130px; }
+.bom-delta-table small { color: var(--dim); font-size: 9px; }
+.delta-basis { font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; margin-bottom: 2px; }
+.delta-basis.existing-allowance { color: #8fce9c; border-color: #3d6b49; }
+.delta-basis.proposed-addition-unpriced { color: #f0c878; border-color: var(--accent-line); }
+.delta-basis.affected-existing { color: #9cc8e8; border-color: #3c5c78; }
+.bom-unpriced { margin: 0 0 6px; padding-left: 16px; color: var(--muted); font-size: 10.5px; }
+.bom-unpriced li { margin-bottom: 2px; }
 
 /* ------------------------------------------------------------ responsive */
 

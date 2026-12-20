@@ -39,25 +39,41 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | 20 | `drive-shaft` Drive output shaft and flange | Medium-carbon / alloy steel shaft… | No — explicitly undefined |
 | 21 | `bearings` Sealed rolling bearings | Through-hardened bearing steel races and rolling elements with synthetic grease … | No — explicitly undefined |
 | 22 | `bearing-housings` Bearing housings and caps | Cast iron / cast steel or machined steel housing with sealed cover… | No — explicitly undefined |
-| 23 | `bull-wheel` Drive bull wheel (traction sheave) | Fabricated / cast steel sheave with machined rope groove and replaceable frictio… | No — explicitly undefined |
-| 24 | `return-wheel` Return wheel (upper sheave) | Fabricated / cast steel sheave with machined groove and sealed hub bearings… | See detail |
-| 25 | `guide-sheave-a` Guide sheave A (lower return-leg deflection) | Fabricated / cast steel grooved sheave with sealed bearings… | See detail |
-| 26 | `guide-sheave-b` Guide sheave B (return-leg alignment) | Fabricated / cast steel grooved sheave with sealed bearings… | See detail |
-| 27 | `trolley-wheels` Grooved / flanged trolley wheels (illustrative enlarged) | Hardened steel or wear-resistant cast steel wheels with sealed bearings… | No — explicitly undefined |
-| 28 | `trolley-frame` Trolley frame and axle brackets | Galvanised / painted structural steel plate and sections… | See detail |
-| 29 | `haul-grip` Haul-rope grip (clamp) | Machined / fabricated steel clamp with hardened serrated or friction jaws… | No — explicitly undefined |
-| 30 | `retention` Trolley retention placeholder (under-rope keeper) | Galvanised steel retainer plate placeholder with stainless fasteners… | See detail |
-| 31 | `hanger` Hanger assembly and gravity pivot | Galvanised steel hanger bar, forged shackles and pin… | No — explicitly undefined |
-| 32 | `cargo-basket` Agricultural cargo basket | Galvanised steel mesh / sheet basket with replaceable timber or polymer liner an… | No — explicitly undefined |
-| 33 | `cargo-straps` Cargo securing straps and tie-downs | Polyester webbing straps with steel ratchets/buckles or stainless hooks… | No — explicitly undefined |
-| 34 | `control-panel` Electrical control panel and operator station | Sheet-steel enclosure with powder coating, IP-rated door gasket, backplate and D… | See detail |
-| 35 | `maintenance-path` Maintenance and porter path | Compacted gravel / earth trail with worn edging… | No — explicitly undefined |
-| 36 | `terrace-crops` Terrace crops and cultivated beds | Representative low leafy crop clumps in worked soil beds… | No — explicitly undefined |
-| 37 | `limit-switches` Travel limit switches and over-travel stops | Industrial roller-lever / inductive proximity switch in a sealed housing with a … | No — explicitly undefined |
-| 38 | `overspeed-protection` Simulated overspeed protection (speed supervision) | Simulated speed-supervision function in the controller; no physical governor, en… | No — explicitly undefined |
-| 39 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
-| 40 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
-| 41 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
+| 23 | `bull-wheel` Drive bull wheel — grooved rim & rope groove | Fabricated / cast steel rim with machined circumferential rope groove… | No — explicitly undefined |
+| 24 | `bull-flanges` Drive bull wheel — retaining flange rings | Machined / rolled steel retaining ring with bolted fasteners… | No — explicitly undefined |
+| 25 | `bull-spokes` Drive bull wheel — radial spokes | Cast or fabricated steel spokes… | No — explicitly undefined |
+| 26 | `bull-hub-shaft` Drive bull wheel — hub & through shaft | Cast / machined steel hub with machined steel shaft, end caps and bolts… | No — explicitly undefined |
+| 27 | `bull-support-frame` Drive bull-wheel fixed support frame & bearing brackets | Galvanised / painted structural steel portal yoke, pedestal, base plates, gusset… | No — explicitly undefined |
+| 28 | `bull-section-model` Bull-wheel cross-section display model | Illustrative display model… | No — explicitly undefined |
+| 29 | `return-wheel` Passive return wheel — grooved rim & rope groove | Fabricated / cast steel rim with machined circumferential rope groove… | See detail |
+| 30 | `return-flanges` Return wheel — retaining flange rings | Machined / rolled steel retaining rings with bolted fasteners… | No — explicitly undefined |
+| 31 | `return-spokes` Return wheel — radial spokes | Cast or fabricated steel spokes… | No — explicitly undefined |
+| 32 | `return-hub-shaft` Return wheel — hub & shaft | Cast / machined steel hub with machined steel shaft, end caps and bolts… | No — explicitly undefined |
+| 33 | `return-support-frame` Return-wheel fixed support frame & bearing brackets | Galvanised / painted structural steel portal yoke, lower pedestal column, base p… | No — explicitly undefined |
+| 34 | `guide-D-A1` Downhill routing guide wheel D-A1 (over) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 35 | `guide-D-A2` Downhill routing guide wheel D-A2 (under) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 36 | `guide-D-B1` Downhill routing guide wheel D-B1 (over) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 37 | `guide-D-B2` Downhill routing guide wheel D-B2 (under) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 38 | `guide-U-A1` Uphill straight support roller U-A1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 39 | `guide-U-A2` Uphill straight support roller U-A2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 40 | `guide-U-B1` Uphill straight support roller U-B1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 41 | `guide-U-B2` Uphill straight support roller U-B2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 42 | `guide-support-assemblies` Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Galvanised / painted structural steel fixed mounting base plates, pedestal colum… | No — explicitly undefined |
+| 43 | `trolley-wheels` Grooved / flanged trolley wheels (illustrative enlarged) | Hardened steel or wear-resistant cast steel wheels with sealed bearings… | No — explicitly undefined |
+| 44 | `trolley-frame` Trolley frame and axle brackets | Galvanised / painted structural steel plate and sections… | See detail |
+| 45 | `haul-grip` Haul-rope grip (clamp) | Machined / fabricated steel clamp with hardened serrated or friction jaws… | No — explicitly undefined |
+| 46 | `retention` Trolley retention placeholder (under-rope keeper) | Galvanised steel retainer plate placeholder with stainless fasteners… | See detail |
+| 47 | `hanger` Hanger assembly and gravity pivot | Galvanised steel hanger bar, forged shackles and pin… | No — explicitly undefined |
+| 48 | `cargo-basket` Agricultural cargo basket | Galvanised steel mesh / sheet basket with replaceable timber or polymer liner an… | No — explicitly undefined |
+| 49 | `cargo-straps` Cargo securing straps and tie-downs | Polyester webbing straps with steel ratchets/buckles or stainless hooks… | No — explicitly undefined |
+| 50 | `control-panel` Electrical control panel and operator station | Sheet-steel enclosure with powder coating, IP-rated door gasket, backplate and D… | See detail |
+| 51 | `maintenance-path` Maintenance and porter path | Compacted gravel / earth trail with worn edging… | No — explicitly undefined |
+| 52 | `terrace-crops` Terrace crops and cultivated beds | Representative low leafy crop clumps in worked soil beds… | No — explicitly undefined |
+| 53 | `limit-switches` Travel limit switches and over-travel stops | Industrial roller-lever / inductive proximity switch in a sealed housing with a … | No — explicitly undefined |
+| 54 | `overspeed-protection` Simulated overspeed protection (speed supervision) | Simulated speed-supervision function in the controller; no physical governor, en… | No — explicitly undefined |
+| 55 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
+| 56 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
+| 57 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
 
 ## 3. Material detail by component
 
@@ -616,105 +632,494 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** Standard pillow-block/flanged housings are suitable for the low-speed drive and sheaves; integrated bores may be preferred where compactness or alignment demands it.
 
-### bull-wheel — Drive bull wheel (traction sheave)
+### bull-wheel — Drive bull wheel — grooved rim & rope groove
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Fabricated / cast steel sheave with machined rope groove and replaceable friction lining (candidate) |
-| Grade & standard status | Rim and hub steel grade, groove hardness and lining material not specified |
+| Candidate material / component type | Fabricated / cast steel rim with machined circumferential rope groove (candidate) |
+| Grade & standard status | Rim steel grade, groove hardness and lining material not specified |
 | Outdoor exposure | Station canopy protection is recommended; paint hub/spokes and protect the machined groove from standing water. |
-| Maintenance | Inspect groove wear, lining condition, spoke cracks, key tightness and guard fixings; check rope tracking in the groove. |
+| Maintenance | Inspect groove wear, rope seating, rim cracks, flange ring bolts, key tightness and guard fixings; check rope tracking in the groove. |
 
 **Advantages**
-- Good traction with a lined groove
-- Replaceable lining extends wheel life
+- Thick structural rim with a defined rope groove
+- Open spokes make the wheel rotation and rim condition visible
 - Robust steel construction
 
 **Disadvantages / risks**
 - Heavy and needs accurate balancing
 - Groove wear / rope mismatch reduces life
-- Requires guarding of spokes and nip points
+- Flanges alone are not a derailment-prevention device; guards and monitoring are still required
 
 **Alternatives considered**
 - **Cast-iron bull wheel** — Cheaper and easy to cast, but lower strength/toughness and risk of brittle failure if flawed.
 - **Traction sheave with interchangeable polyurethane liner** — Higher friction and lower rope wear in some duties, but liner heat/UV/aging limits need checking.
 
-**Comparison with the current concept.** A fabricated steel wheel with a replaceable lining is the preferred candidate; cast iron or polymer-lined options should be evaluated against rope pressure, wear life and certified supplier data.
+**Comparison with the current concept.** A fabricated or cast steel wheel with a machined groove is the preferred candidate; cast iron or polymer-lined options should be evaluated against rope pressure, wear life and certified supplier data.
 
-### return-wheel — Return wheel (upper sheave)
+### bull-flanges — Drive bull wheel — retaining flange rings
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Fabricated / cast steel sheave with machined groove and sealed hub bearings (candidate) |
+| Candidate material / component type | Machined / rolled steel retaining ring with bolted fasteners (candidate) |
+| Grade & standard status | Ring steel grade and fastener class not specified |
+| Outdoor exposure | Coat exposed faces and keep the groove drained; stainless or galvanised fasteners are preferred. |
+| Maintenance | Check bolt torque, flange runout and impact damage at each service; verify rope clearance in the groove. |
+
+**Advantages**
+- Replaceable without scrapping the rim
+- Clearly visible rope guidance
+- Simple bolted construction
+
+**Disadvantages / risks**
+- Flanges alone do not prevent derailment — misalignment, slack rope or foreign objects can still lift the rope
+- Bolt loosening or impact damage needs inspection
+
+**Alternatives considered**
+- **Integral cast flanges** — Fewer parts and no bolts, but damage or wear requires rim repair or replacement.
+- **Deep-groove sheave without raised flanges** — Less lateral guidance; not preferred for a reversible drive.
+
+**Comparison with the current concept.** Bolted flange rings on a grooved rim are the preferred illustrative arrangement; derailment protection must rely on alignment, tension monitoring and guarding rather than flanges alone.
+
+### bull-spokes — Drive bull wheel — radial spokes
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Cast or fabricated steel spokes (candidate) |
+| Grade & standard status | Not specified |
+| Outdoor exposure | Paint or coat and keep water from pooling at spoke roots. |
+| Maintenance | Inspect spokes and junctions for cracks, corrosion and paint damage; check spoke runout during slow rotation. |
+
+**Advantages**
+- Visible rotation and inspectable spokes
+- Lighter than a solid web plate for the same illustrative envelope
+
+**Disadvantages / risks**
+- Spoke-to-rim and spoke-to-hub junctions need fatigue design
+- Open gaps require guarding of nip points
+
+**Alternatives considered**
+- **Solid web plate wheel** — Stiffer and simpler to cast, but hides rotation and adds mass without a validated stress benefit.
+- **Fabricated box-section spokes** — Efficient and weldable, but more fabrication and weld inspection.
+
+**Comparison with the current concept.** Cast or fabricated tapered spokes are shown as an illustrative industrial arrangement; the final spoke section and junction details require stress and fatigue analysis.
+
+### bull-hub-shaft — Drive bull wheel — hub & through shaft
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Cast / machined steel hub with machined steel shaft, end caps and bolts (candidate) |
+| Grade & standard status | Hub and shaft grades, key size and fit not selected |
+| Outdoor exposure | Coat exposed steel, seal the bearings and keep water off the shaft. |
+| Maintenance | Inspect hub bolts, caps, shaft surface and key at major service; check bearing seats and alignment. |
+
+**Advantages**
+- Clear torque path from gearbox to rim
+- Two bearings share wheel and rope loads
+- Bolted caps allow bearing and hub inspection
+
+**Disadvantages / risks**
+- Shaft, key and hub fit need accurate machining
+- Fatigue at steps and keyways
+- Corrosion protection needed at the shaft
+
+**Alternatives considered**
+- **Cantilevered hub on gearbox shaft** — Fewer parts, but higher bending on gearbox bearings and harder seal replacement.
+- **Flange-mounted hub with shrink fit** — Compact and strong, but harder field disassembly.
+
+**Comparison with the current concept.** A through shaft carried in two support bearings is the clearer illustrative arrangement for inspection and load sharing; final connection detail depends on the gearbox selection.
+
+### bull-support-frame — Drive bull-wheel fixed support frame & bearing brackets
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Galvanised / painted structural steel portal yoke, pedestal, base plates, gussets and anchor bolts (candidate) |
+| Grade & standard status | IS 2062 steel concept; section sizes and bolt grades not designed |
+| Outdoor exposure | Hot-dip galvanise or use a suitable coating with stainless fasteners; keep base plates drained. |
+| Maintenance | Check anchor bolts, welds, paint and bearing housing alignment each service; clean debris from base plates. |
+
+**Advantages**
+- Keeps the wheel open and visible
+- Bolted base plates allow alignment shimming
+- Clear load path into the deck
+
+**Disadvantages / risks**
+- Frame stiffness and bolt loads need design
+- Portal posts must clear the rotating wheel and rope
+- Corrosion at base plates
+
+**Alternatives considered**
+- **Cast pedestal brackets** — Compact and rigid, but heavier and harder to align on site.
+- **Cantilever bracket from station wall** — Fewer posts, but higher bending and less stiffness.
+
+**Comparison with the current concept.** A bolted structural steel portal is the preferred illustrative support; final sections, welds and anchor design require calculation.
+
+### bull-section-model — Bull-wheel cross-section display model
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Illustrative display model (steel-coloured slab and rope section on a stand) |
+| Grade & standard status | Not applicable — visual teaching aid only |
+| Outdoor exposure | Display / teaching aid — protect from weather if kept outdoors. |
+| Maintenance | Display model only; check stand fixings and keep clean. |
+
+**Advantages**
+- Shows groove depth, flange height and rope seating clearly
+- Does not obstruct the working machine
+
+**Disadvantages / risks**
+- Not a manufacturing section drawing; dimensions are illustrative and scaled 2× for display
+
+**Alternatives considered**
+- **Clipped live wheel** — Shows the actual wheel but complicates rendering and hides the cut face.
+- **2D diagram only** — Simpler, but loses the spatial relationship to the machine.
+
+**Comparison with the current concept.** A separate scaled section model beside the lower terminal is the clearest demonstration aid and leaves the working wheel intact.
+
+### return-wheel — Passive return wheel — grooved rim & rope groove
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel rim with machined circumferential rope groove (candidate) |
 | Grade & standard status | Steel grade, rim thickness and bearing selection pending |
 | Outdoor exposure | Protected under the upper canopy; paint exterior, keep hub sealed and drain the groove area. |
-| Maintenance | Inspect groove wear, bearing play, seal condition, guard and tensioning carriage alignment; check sheave rotation freely by hand when isolated. |
+| Maintenance | Inspect groove wear, flange bolts, bearing play, seal condition, guard and tensioning carriage alignment; check sheave rotation freely by hand when isolated. |
 
 **Advantages**
 - Symmetrical geometry simplifies rope loop
-- Can integrate with tensioning carriage
-- Replaceable / standard sheave construction
+- Passive rotation — no second motor
+- Replaceable bolted flange rings and visible spokes
 
 **Disadvantages / risks**
 - Large diameter and upper-station mass
 - Bearing friction and alignment matter
-- Needs guarding and weather protection
+- Needs guarding and weather protection; flanges alone do not prevent derailment
 
 **Alternatives considered**
 - **Smaller return sheave with reduced wrap** — Lighter and cheaper, but changes the loop geometry, increases rope bend stress and may reduce wrap.
 - **Two-sheave return set** — Can reduce individual sheave size or allow tensioning, but adds cost, alignment and parts.
 
-**Comparison with the current concept.** An equal-radius return wheel is the cleanest kinematic match to the bull wheel for this concept; a smaller or split arrangement needs a new loop and rope-fatigue check.
+**Comparison with the current concept.** An equal-radius passive return wheel is the cleanest kinematic match to the bull wheel for this concept; a smaller or split arrangement needs a new loop and rope-fatigue check.
 
-### guide-sheave-a — Guide sheave A (lower return-leg deflection)
-
-| Field | Value |
-| --- | --- |
-| Candidate material / component type | Fabricated / cast steel grooved sheave with sealed bearings (candidate) |
-| Grade & standard status | Steel grade and bearing selection pending |
-| Outdoor exposure | Mounted on the galvanised deck posts under the canopy edge; sealed bearings and coated support steel required. |
-| Maintenance | Check rotation, bearing play, groove wear, guard and support bolts; listen for squeal or roughness. |
-
-**Advantages**
-- Compact and relatively light
-- Standard bearing/sheave fabrication
-- Visible, checkable deflection point
-
-**Disadvantages / risks**
-- Higher rotation speed and bend frequency than the bull wheel
-- Small radius increases rope bending stress if too small
-- Supports must be stiff to keep alignment
-
-**Alternatives considered**
-- **Larger radius guide sheave** — Lower rope bend stress and slower rotation, but takes more space and raises cost/mass.
-- **Wear-resistant guide shoe / roller** — Cheaper and simpler for a fixed guide, but sliding friction and wear are higher for a continuously moving rope.
-
-**Comparison with the current concept.** A 0.16 m grooved sheave is a workable compact candidate for the low-wrap return leg, subject to a rope D:d fatigue check; a larger sheave is safer for rope life if space allows.
-
-### guide-sheave-b — Guide sheave B (return-leg alignment)
+### return-flanges — Return wheel — retaining flange rings
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Fabricated / cast steel grooved sheave with sealed bearings (candidate) |
-| Grade & standard status | Steel grade and bearing selection pending |
-| Outdoor exposure | Same as guide A: sealed bearings, coated steel and shelter from direct rain where possible. |
-| Maintenance | Check rotation, bearing play, groove wear, guards and alignment with guide A each service. |
+| Candidate material / component type | Machined / rolled steel retaining rings with bolted fasteners (candidate) |
+| Grade & standard status | Ring steel grade and fastener class not specified |
+| Outdoor exposure | Coat exposed faces and drain the groove; use corrosion-resistant fasteners. |
+| Maintenance | Check bolt torque, runout and impact damage; verify rope clearance. |
 
 **Advantages**
-- Identical bearing/sheave parts reduce spares
-- Keeps unloaded return rope out of the working lane
-- Clear visual demonstration of sheave speed ratio
+- Replaceable wear parts
+- Visible rope guidance
+- Simple bolted construction
 
 **Disadvantages / risks**
-- More rotating parts and guards
-- Alignment between A and B is critical
-- Rope bends add fatigue cycles
+- Flanges alone are not a derailment-prevention device
+- Bolt torque and impact damage need inspection
 
 **Alternatives considered**
-- **Single guide sheave** — Fewer parts, but the closed-loop return path and clearance may be difficult to achieve cleanly.
-- **Idler rollers / fairlead** — Compact and cheap, but lower wrap capacity and higher local rope wear.
+- **Integral cast flanges** — Fewer parts, but rim repair or replacement on damage.
+- **Deep-groove sheave without raised flanges** — Less lateral guidance.
 
-**Comparison with the current concept.** Two matching guide sheaves are preferred for a clean, symmetrical return-leg route; fewer or different guides require a fresh loop geometry and clearance check.
+**Comparison with the current concept.** Bolted flange rings match the bull-wheel arrangement; derailment protection must rely on alignment, tension and guards rather than flanges alone.
+
+### return-spokes — Return wheel — radial spokes
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Cast or fabricated steel spokes (candidate) |
+| Grade & standard status | Not specified |
+| Outdoor exposure | Paint or coat and avoid water pooling at spoke roots. |
+| Maintenance | Inspect for cracks, corrosion and paint damage; check runout. |
+
+**Advantages**
+- Visible passive rotation
+- Lighter than a solid web plate for the same illustrative envelope
+
+**Disadvantages / risks**
+- Junction fatigue design required
+- Nip points need guarding
+
+**Alternatives considered**
+- **Solid web plate wheel** — Stiffer and simpler to cast, but hides rotation and adds mass.
+- **Box-section fabricated spokes** — Efficient, but more fabrication and weld inspection.
+
+**Comparison with the current concept.** Spoked construction is retained for visual consistency with the bull wheel; final spoke design requires stress and fatigue analysis.
+
+### return-hub-shaft — Return wheel — hub & shaft
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Cast / machined steel hub with machined steel shaft, end caps and bolts (candidate) |
+| Grade & standard status | Grades and fit not selected |
+| Outdoor exposure | Coat exposed steel, seal bearings and keep water off the shaft. |
+| Maintenance | Check hub bolts, bearing play, shaft and seals; confirm free rotation when isolated. |
+
+**Advantages**
+- Two bearings share load
+- No drive coupling required
+- Bolted caps allow inspection
+
+**Disadvantages / risks**
+- Bearing friction must stay low for passive rotation
+- Shaft alignment and corrosion protection needed
+
+**Alternatives considered**
+- **Stub axles each side** — Shorter shaft, but two separate axle mounts and less continuous support.
+- **Hub on a fixed axle with bearings in the hub** — Common for sheaves, but makes bearing inspection and replacement more involved.
+
+**Comparison with the current concept.** A through shaft in two support bearings is the clearer illustrative arrangement; final choice depends on bearing and tensioning detail.
+
+### return-support-frame — Return-wheel fixed support frame & bearing brackets
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Galvanised / painted structural steel portal yoke, lower pedestal column, base plates, gussets and anchor bolts (candidate) |
+| Grade & standard status | IS 2062 steel concept; sections and bolts not designed |
+| Outdoor exposure | Galvanise or coat; keep base plates drained and fasteners corrosion-resistant. |
+| Maintenance | Check anchor bolts, welds, coating and bearing alignment each service. |
+
+**Advantages**
+- Open spoked wheel remains visible
+- Self-contained and shimmable
+- No motor or actuator on the support
+
+**Disadvantages / risks**
+- Frame stiffness and anchor loads need design
+- Corrosion at deck base plates
+
+**Alternatives considered**
+- **Integral cast pedestal** — Compact, but heavier and harder to align.
+- **Carriage-mounted bearing blocks** — Integrates with tensioning, but adds sliding interfaces and complexity.
+
+**Comparison with the current concept.** A bolted steel portal frame is the preferred illustrative support; tensioning carriage integration remains a separate design task.
+
+### guide-D-A1 — Downhill routing guide wheel D-A1 (over)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel required; sheltered by the lower station canopy edge. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts; keep clear of debris. |
+
+**Advantages**
+- Defines the over/under route geometrically
+- Compact and replaceable
+- Groove/flange guidance with solved contact arc
+
+**Disadvantages / risks**
+- Higher rotational speed than the bull wheel
+- Bending fatigue and bearing life need checking
+- Conceptual routing requires engineering validation
+
+**Alternatives considered**
+- **Fixed wear shoe / roller** — Simpler, but higher sliding wear on a continuously moving rope.
+- **Larger routing sheave** — Lower rope bend stress, but more space at the lower station.
+
+**Comparison with the current concept.** A 0.14 m grooved/flanged routing wheel is an illustrative concept for the sketch’s over/under route; final diameter depends on rope fatigue and clearance checks.
+
+### guide-D-A2 — Downhill routing guide wheel D-A2 (under)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel; sheltered at the lower station. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Tangent exit straight into the carry lane
+- Compact and replaceable
+- Solved wrap and contact side
+
+**Disadvantages / risks**
+- Bending fatigue at a small radius
+- Over/under routing is conceptual pending validation
+
+**Alternatives considered**
+- **Single routing wheel** — Fewer parts, but cannot reproduce the sketch’s two-wheel over/under route.
+- **Fixed wear shoe** — Simpler, but sliding wear on a moving rope.
+
+**Comparison with the current concept.** Paired routing wheels D-A1/D-A2 are retained to match the sketch and keep the carry leg tangent; final geometry requires validation.
+
+### guide-D-B1 — Downhill routing guide wheel D-B1 (over)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel; sheltered at the lower station. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Mirrors lane A for a compact routing cluster
+- Solved wrap and contact side
+- Replaceable
+
+**Disadvantages / risks**
+- Small radius increases bending frequency
+- Conceptual routing requires validation
+
+**Alternatives considered**
+- **Larger routing sheave** — Lower rope bend stress, but more lower-station space.
+- **Fixed guide roller** — Cheaper, but higher sliding wear.
+
+**Comparison with the current concept.** Paired B-lane routing wheels complete the over/under concept; final geometry requires validation.
+
+### guide-D-B2 — Downhill routing guide wheel D-B2 (under)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel; sheltered at the lower station. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Closes the six-circle loop with straight return lane
+- Replaceable
+- Solved wrap and contact side
+
+**Disadvantages / risks**
+- Bending fatigue at small radius
+- Conceptual routing requires validation
+
+**Alternatives considered**
+- **Single routing wheel** — Fewer parts, but does not match the sketch over/under route.
+- **Fixed wear shoe** — Simpler, but sliding wear.
+
+**Comparison with the current concept.** Paired routing wheels complete the over/under concept; final geometry requires validation.
+
+### guide-U-A1 — Uphill straight support roller U-A1
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel under the upper canopy edge. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts; confirm the roller clears the track rope. |
+
+**Advantages**
+- No lateral deflection of the straight span
+- Independently rotating, replaceable roller
+- Clear of the stationary track rope (axially separated)
+
+**Disadvantages / risks**
+- Zero-wrap contact gives no lateral restraint — alignment matters
+- Small radius and high rotational speed
+- Conceptual placement pending validation
+
+**Alternatives considered**
+- **Inline sheave on the rope line** — Would deflect the rope unless wrapped, changing the solved straight span.
+- **Fixed wear saddle** — Simpler, but sliding wear on a moving rope.
+
+**Comparison with the current concept.** Outboard zero-wrap support rollers are the preferred way to show the sketch’s uphill supportive wheels without disturbing the straight solved spans.
+
+### guide-U-A2 — Uphill straight support roller U-A2
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel under the upper canopy edge. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Independent rotation and replacement
+- No zigzag deflection
+- Clear of stationary track rope
+
+**Disadvantages / risks**
+- Zero-wrap contact gives no lateral restraint
+- Small radius / high speed
+- Conceptual placement pending validation
+
+**Alternatives considered**
+- **Single roller per lane** — Fewer parts, but does not match the two-per-side sketch arrangement.
+- **Fixed wear saddle** — Simpler, but sliding wear.
+
+**Comparison with the current concept.** Two outboard support rollers per lane are retained to match the sketch; final spacing and load sharing require validation.
+
+### guide-U-B1 — Uphill straight support roller U-B1
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel under the upper canopy edge. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Symmetric with lane A
+- Independent rotation
+- No lateral deflection
+
+**Disadvantages / risks**
+- Zero-wrap contact gives no lateral restraint
+- Small radius / high speed
+- Conceptual placement pending validation
+
+**Alternatives considered**
+- **Inline sheave** — Would deflect the straight span unless wrapped.
+- **Fixed wear saddle** — Simpler, but sliding wear.
+
+**Comparison with the current concept.** Outboard zero-wrap support rollers are retained on both lanes for consistency with the sketch and the solved straight spans.
+
+### guide-U-B2 — Uphill straight support roller U-B2
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel under the upper canopy edge. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Symmetric with lane A
+- Independent rotation
+- No zigzag deflection
+
+**Disadvantages / risks**
+- Zero-wrap contact gives no lateral restraint
+- Small radius / high speed
+- Conceptual placement pending validation
+
+**Alternatives considered**
+- **Single roller per lane** — Fewer parts, but does not match the two-per-side sketch.
+- **Fixed wear saddle** — Simpler, but sliding wear.
+
+**Comparison with the current concept.** Two outboard support rollers per lane are retained to match the sketch; final spacing and load sharing require validation.
+
+### guide-support-assemblies — Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer.
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Galvanised / painted structural steel fixed mounting base plates, pedestal column, portal yoke posts and beam, knee/base gussets, bearing housings, shaft/axle, cover plates and anchor bolts (candidate) |
+| Grade & standard status | IS 2062 steel concept; section sizes, weld design and bolt grades not specified |
+| Outdoor exposure | Hot-dip galvanise or coat steelwork, use stainless or galvanised fasteners and keep base plates drained; upper-station supports sit under the canopy edge. |
+| Maintenance | Check anchor-bolt torque, weld condition, coating damage, bearing housing alignment and wheel free rotation at each service; clean debris from base plates and bearing caps. |
+
+**Advantages**
+- One independent, inspectable support per guide wheel
+- Fixed portal keeps the wheel open to view
+- Bolted base plates allow shimming and replacement
+- Static frame clearly separate from the rotating wheel
+
+**Disadvantages / risks**
+- Eight supports add structural steel, bearings and anchor points
+- Each support needs alignment and bolt-torque checks
+- Conceptual geometry only — stiffness and loads are not designed
+- Stakeholder “transformer” terminology is a naming convention, not electrical equipment
+
+**Alternatives considered**
+- **Shared continuous guide frame** — Fewer base plates, but couples all wheels to one alignment and makes individual replacement harder.
+- **Cantilever bracket from terminal structure** — Fewer posts, but higher bending and less stiffness.
+- **Powered or tilting support** — Not permitted for this concept: the supports must remain fixed and passive.
+
+**Comparison with the current concept.** Individual fixed mechanical supports are the preferred concept because they follow the sketch, keep each wheel independently replaceable and make the fixed-vs-rotating distinction explicit; final structural design is pending.
 
 ### trolley-wheels — Grooved / flanged trolley wheels (illustrative enlarged)
 

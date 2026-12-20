@@ -12,6 +12,8 @@
 | Deployment | Nothing deployed, published, pushed or committed; the workspace is not a git repository |
 
 > This report is written to be read with `docs/test-checklist.md` (item-by-item evidence) and `README.md` (operator instructions). Every number below is either measured in this workspace or explicitly marked as an illustrative parameter / unverified item.
+>
+> **Phase 3B final update (20 December 2026).** This document is the original 16 December 2026 Phase 1 build record. The Phase 3B revision (branch `phase-3b-mechanical-refinement`, all uncommitted) supersedes the Phase 1/2/3A geometry values below. Final geometry: `lowerStopU = 2.8 m`, `upperStopU = 12.854138 m`, `travelLength = 10.057050 m`, `carrierVerticalTravel = 1.653566 m`, `hangerLength = 0.325 m`, `deckLength = 4.3 m` (lower deck `uA = -1.3 … uD = 3.0`, deck elevation 0.92 m; upper deck elevation 3.10 m, `3.2 × 2.4 m`), `hangerSideOffset = 0.1 m`, `basketRigDrop = 0.087 m` (`0.052 + 0.035 m`), stop sag 0.0023 m (lower) / 0.0128 m (upper), basket floors 1.74 m (lower) / 3.40 m (upper), built lower basket floor 1.7438 m, lane offset 0.55 m / separation 1.10 m, bull/return pitch radius 0.55 m, six-circle loop length 33.14785955810443 m, 8 guide wheels on 8 individual support assemblies. Final verification: 118/118 tests, 31/31 geometry checks, 36/36 browser QA gates, 7/7 production gates, 53 PNG files, `dist/assets/index-BYNZ63-h.js` (891.38 kB, gzip 242.31 kB). Current verified record: [`PHASE_3B_FINAL_REPORT.md`](PHASE_3B_FINAL_REPORT.md). Tables in §12 below are the historical Phase 1 record.
 
 ---
 
@@ -219,22 +221,22 @@ Classifications are recorded against entries and groups in `parameters.ts` doc c
 | `mountain` | Base radii X / Y | 3.35 / 2.95 m (≈ 6.7 × 5.9 m footprint) | ILL, with **UNC** width note |
 | `mountain` | Nominal height parameter | 3.35 m (≈ 11.0 ft) | UPA/ILL (inside stated 10–15 ft) |
 | `mountain` | Upper bench elevation; centre; radii | 2.80 m; (3.55, 0.10) m; 1.95 × 1.72 m | ILL |
-| `terminal.lower` | Station X; deck height; deck length × width; bull centre Z | −11.0 m; 0.90 m (≈ 2.95 ft); 3.6 × 2.4 m; 1.62 m | ILL / UPA |
-| `terminal.upper` | Station X; deck elevation; deck length × width | 3.6 m; 3.00 m; 2.8 × 2.4 m | ILL |
+| `terminal.lower` | Station X; deck height; deck length × width; bull centre Z | −11.0 m; **0.92 m** (Phase 3B final; was 0.90 m); **4.3 × 2.4 m** (`uA = −1.3 … uD = 3.0`); **1.70 m** | ILL / UPA |
+| `terminal.upper` | Station X; deck elevation; deck length × width | 3.6 m; **3.10 m**; **3.2 × 2.4 m** | ILL |
 | `ropeway` | Wheel-centre horizontal span; rise; incline | 14.60 m (47.9 ft); 2.45 m; 9.53° | ILL / derived |
-| `ropeway` | Haul-rope lane offset (= bull / return pitch radius) | 0.30 m | ILL |
+| `ropeway` | Haul-rope lane offset (= bull / return pitch radius) | **0.55 m** (separation 1.10 m) | ILL |
 | `ropeway` | Track-rope offset above haul plane; free-span sag | 0.38 m; 0.12 m | ILL |
-| `ropeway` | Sag start U; sag end margin | 1.90 m; 0.70 m | ILL |
+| `ropeway` | Sag start U; sag end margin | **2.28 m**; 0.70 m | ILL |
 | `ropeway` | Lower / upper track-rope saddle U | −1.15 m / span + 1.15 m | ILL |
-| `ropeway` | Lower stop U; upper stop margin | 1.80 m; 1.00 m | ILL |
+| `ropeway` | Lower stop U; upper stop margin | **2.80 m**; **1.95 m** (upper stop 12.854138 m) | ILL |
 | `rope` | Track / haul rope diameters; marker period; lay period | 24 mm / 12 mm; 1.8 m; 0.09 m | ENG (illustrative sizes) / ILL |
-| `drive` | Bull wheel pitch radius; width | 0.30 m; 0.075 m | ILL |
-| `drive` | Guide sheave pitch radius; width; centres A / B | 0.16 m; 0.048 m; (u,v) = (0.60, 0.30) / (1.35, 0.40) m | ILL |
+| `drive` | Bull wheel pitch radius; width | **0.55 m**; revolved grooved rim with retaining flanges | ILL |
+| `drive` | Guide wheels | **8 wheels**: 4 downhill routing guides D-A1/D-A2/D-B1/D-B2 + 4 uphill zero-wrap rollers U-A1/U-A2/U-B1/U-B2 (r **0.14 m**, `u = 13.3041 / 13.8241`, `v = ±0.69 m`), each on its own fixed support assembly | ILL |
 | `drive` | Motor shaft radius / length / body radius; gearbox width × height; gearbox ratio | 0.085 / 0.66 / 0.17 m; 0.30 × 0.28 m; 20 : 1 | ILL (ratio visual only) |
 | `drive` | Brake disc radius × thickness; coupling radius | 0.15 × 0.022 m; 0.075 m | ILL |
-| `returnWheel` | Pitch radius; width | 0.30 m; 0.062 m | ILL |
+| `returnWheel` | Pitch radius; width | **0.55 m**; revolved grooved rim with retaining flanges | ILL |
 | `trolley` | Wheel radius; wheelbase; frame length × width × height; grip drop | 0.072 m; 0.30 m; 0.46 × 0.20 × 0.19 m; 0.38 m | ILL |
-| `carrier` | Pivot drop; hanger length; basket depth / length / width | 0.10 m; 0.26 m; 0.28 / 0.58 / 0.44 m | ILL |
+| `carrier` | Pivot drop; hanger length; hanger lateral offset; basket depth / length / width | 0.10 m; **0.325 m**; **0.1 m**; 0.28 / 0.58 / 0.44 m | ILL |
 | `carrier` | Swing clamp; damping; effective pendulum length | 5°; 0.32; 0.50 m | ILL |
 | `sim` | Nominal speed; accel; decel; emergency decel | 0.30 m/s; 0.25 m/s²; 0.25 m/s²; 2.0 m/s² | ILL |
 | `sim` | Speed scales; dwell; max frame delta; swing gain | 0.5 / 1 / 2 / 4; 1.6 s; 0.05 s; 0.55 | ILL |
@@ -252,10 +254,11 @@ Classifications are recorded against entries and groups in `parameters.ts` doc c
 ### 6.1 Working plane and wheel layout
 
 - Working plane inclined at **9.53°** (atan 2.45 / 14.60). Wheel centres horizontal span 14.60 m, rise 2.45 m, along-plane distance 14.80 m (≈ 47.9 ft between wheel centres).
-- Lower bull wheel: R = 0.30 m; upper return wheel: **R = 0.30 m**; return-leg guide sheaves: r = 0.16 m.
+- **Phase 3B final (supersedes the Phase 1 bullets that follow):** lower bull wheel and upper return wheel R = **0.55 m** with spoked, grooved rims and retaining flanges; **8 guide wheels** r = 0.14 m (4 downhill over/under routing guides + 4 uphill zero-wrap support rollers), each on its own fixed support assembly; haul-rope lanes at ±0.55 m (separation 1.10 m); track ropes at normal offset 0.38 m with 0.12 m sag starting at u = 2.28 m. Carrier travel is **10.057050 m** (`carrierVerticalTravel = 1.653566 m`) from lower stop u = **2.80 m** (stop sag 0.0023 m) to upper stop u = **12.854138 m** (stop sag 0.0128 m). Basket floors 1.74 m / 3.40 m vs decks 0.92 m / 3.10 m, including the 0.087 m basket-rig drop and 0.325 m hanger. Six-circle loop length 33.14785955810443 m.
+- *(Phase 1 historical record)* Lower bull wheel: R = 0.30 m; upper return wheel: R = 0.30 m; return-leg guide sheaves: r = 0.16 m.
 - Both haul-rope lanes sit at ±0.30 m from the machine centreline. Because each lane is offset by the wheel radius, the straight legs are exact 180° external tangents to the two wheel circles.
 - Fixed track rope is offset **0.38 m** above the haul-rope plane at lateral v = −0.30 m, so it clears the wheel rims (wheel half-width shown as 0.037 m in the check text). It is straight except for a **0.12 m cosine-bell sag** over u = 1.90 m → 14.10 m (0.70 m margin before the upper wheel centre); the sag region starts beyond the guide-sheave outer edge (u = 1.51 m).
-- Carrier travel is **12.007 m** (samples along the sagging track), from lower stop u = 1.80 m to upper stop u = 13.804 m. The lower stop is 0.10 m before the sag start and the track is straight there; the upper stop lies **inside** the sag region, where the sag has fallen to ≈ 0.0007 m (0.7 mm). Travel is therefore slightly longer than the 12.004 m u-span.
+- Carrier travel was **12.007 m** (samples along the sagging track), from lower stop u = 1.80 m to upper stop u = 13.804 m. The lower stop is 0.10 m before the sag start and the track is straight there; the upper stop lies **inside** the sag region, where the sag has fallen to ≈ 0.0007 m (0.7 mm). Travel is therefore slightly longer than the 12.004 m u-span.
 
 ### 6.2 Solved loop results (unit-tested)
 
@@ -266,15 +269,15 @@ Classifications are recorded against entries and groups in `parameters.ts` doc c
 | Guide sheave A wrap | 6.9° |
 | Guide sheave B wrap | 8.7° |
 | Total closed-loop turning | 360.0° (bull + return + guides) |
-| Haul-loop centreline length | 31.52 m |
-| Carrier travel length | 12.01 m |
+| Haul-loop centreline length | 31.52 m (Phase 1); **33.14785955810443 m** (Phase 3B final, 6-circle loop) |
+| Carrier travel length | 12.01 m (Phase 1); **10.057050 m** (Phase 3B final) |
 | Guide centre spacing | 0.76 m (needs ≥ 0.32 m) |
 | Guide A / B clearance to bull wheel | 0.67 m / 1.41 m (vs 0.46 m required) |
-| Lower stop clearance from guide B outer edge | stop u = 1.80 m vs outer edge 1.51 m |
-| Upper stop vs return wheel | stop u = 13.80 m vs return wheel 14.80 m; full margin 1.0 m from end |
-| Track-rope lane vs wheel half-width | v = −0.30 m vs 0.037 m |
-| Lower basket floor vs lower deck | 1.65 m vs 0.90 m |
-| Upper basket floor vs upper deck | 3.64 m vs 3.00 m |
+| Lower stop clearance from guide B outer edge | stop u = 1.80 m vs outer edge 1.51 m (Phase 1); **stop u = 2.80 m vs routing guide outer edge 1.97 m** (Phase 3B final) |
+| Upper stop vs return wheel | stop u = 13.80 m vs return wheel 14.80 m; full margin 1.0 m from end (Phase 1); **stop u = 12.85 m vs return wheel 14.80 m, first support roller inner edge 13.13 m** (Phase 3B final) |
+| Track-rope lane vs wheel half-width | v = −0.30 m vs 0.037 m (Phase 1; Phase 3B final: v = ±0.55 m, normal offset 0.380 m clears the 0.072 m axial wheel stack by 0.308 m) |
+| Lower basket floor vs lower deck | 1.65 m vs 0.90 m (Phase 1); **1.74 m vs 0.92 m** (Phase 3B final; built cart floor 1.7438 m) |
+| Upper basket floor vs upper deck | 3.64 m vs 3.00 m (Phase 1); **3.40 m vs 3.10 m** (Phase 3B final) |
 
 ### 6.3 Documented corrections to printed plan figures
 
@@ -334,7 +337,7 @@ All assemblies are procedural Three.js geometry built in `src/scene/ropeway.ts` 
 
 - Nominal line speed: **0.30 m/s**; acceleration and service deceleration **0.25 m/s²**; emergency deceleration **2.0 m/s²**; dwell **1.6 s**; per-frame simulation delta clamped to **0.05 s**.
 - Speed presets **0.5× / 1× / 2× / 4×** are time-scaling only: they scale commanded line speed and hence every wheel speed, haul-rope flow and trip duration together. QA confirmed 1.20 m/s at 4× (HUD 38.2 rpm bull / 764 rpm motor).
-- Trapezoidal speed profile with terminal-approach speed capping so the carrier arrives exactly at the stop (no over-travel; travel is clamped to 12.01 m).
+- Trapezoidal speed profile with terminal-approach speed capping so the carrier arrives exactly at the stop (no over-travel; travel is clamped to **10.057050 m** in the Phase 3B final build; it was 12.01 m in Phase 1).
 - **Start:** arms the drive and selects direction from position — uphill if the carrier is in the lower half of travel, otherwise downhill. **Uphill / Downhill** buttons override direction; if moving the opposite way, speed decelerates to zero **before** the new direction begins (unit-tested). Commands that make no sense (e.g. Downhill at the lower stop) leave the state unchanged and show an explanatory HUD message (“Carrier is already at the lower terminal.”).
 - **Stop:** service deceleration to zero, brake applied, state `STOPPED`.
 - **Emergency stop:** from any running state, decelerates at 2.0 m/s² to zero, applies the brake and **latches** `ESTOP`. While latched, Start/Uphill/Downhill/Stop/Auto are disabled in the HUD and ignored by the controller. **Reset / acknowledge** is enabled only while latched; it clears the latch and returns to `STOPPED` with the brake applied, **keeping the carrier where it stopped** (see §17 for the checklist deviation note).
@@ -717,21 +720,21 @@ The prototype is **complete for its stated purpose as an illustrative, goods-onl
 
 ---
 
-# PHASE 2 ADDENDUM � engineering layer, verification and delivery
+# PHASE 2 ADDENDUM � engineering layer, verification and delivery
 
 ## P2.1 What Phase 2 added
 
 | Area | Delivered |
 | --- | --- |
-| Engineering registry | `src/engineering/registry.ts` � 40 components � full metadata (function, principle, justification, material, grade, advantages/disadvantages, alternatives, comparison, maintenance, outdoor, quantity, spec status, budget text derived from `bom.ts`, validation checklist) |
-| Preliminary BOM | `src/engineering/bom.ts` � 10 categories, low/target/high, totals **9.00 / 9.50 / 10.00 lakh** inside the INR 9�10 lakh framework (target 9.5), exposed through a BOM browser modal |
+| Engineering registry | `src/engineering/registry.ts` � 40 components � full metadata (function, principle, justification, material, grade, advantages/disadvantages, alternatives, comparison, maintenance, outdoor, quantity, spec status, budget text derived from `bom.ts`, validation checklist) |
+| Preliminary BOM | `src/engineering/bom.ts` � 10 categories, low/target/high, totals **9.00 / 9.50 / 10.00 lakh** inside the INR 9�10 lakh framework (target 9.5), exposed through a BOM browser modal |
 | Component directory | live search across whole entries + discipline filter + result count |
 | Inspector | 16-row rich card incl. material explanation, budget allowance/status and validation list; focus-in-3D and clear-selection |
 | 3D selection | registry `sceneSelectors` tagged at build time (`userData.component`), raycast pick ? highlight (cloned materials, restored on clear) ? inspector |
 | New scene parts | VFD enclosure, operator console with latching E-stop (both terminals), travel limit switches with over-travel stops, earthing strip/electrode/pit, machine guards (drive, bull, guides, return), tensioning carriage, rope sockets/turnbuckles, drainage channel/grate, hanger shackle/yoke detail |
 | Working Principle | guided 8-step tour (motor ? gearbox ? bull wheel ? haul rope ? trolley ? cargo ? arrival ? reverse) with camera pinning, multi-component highlight, captions, manual stepping and auto-run |
-| Modes | Realistic / Technical / **Principle** / **Dimensions** + exploded slider (0�100 %, exact restore) + isolate toggle |
-| Camera presets | 16 total (added Isometric, Front, Side, Return wheel, Cargo close-up, Terminations); keys `1`�`0` unchanged |
+| Modes | Realistic / Technical / **Principle** / **Dimensions** + exploded slider (0�100 %, exact restore) + isolate toggle |
+| Camera presets | 16 total (added Isometric, Front, Side, Return wheel, Cargo close-up, Terminations); keys `1`�`0` unchanged |
 | Controls | Safety reset vs Return to home vs Reset demo, with distinct, unit-tested semantics |
 | Tests | +22 in `tests/phase2.test.ts` ? **50 total** |
 | Docs | component report, material report, BOM doc (all generated from source), calculation requirements, 58-question viva pack, updated checklist/cue sheet/README |
@@ -740,12 +743,12 @@ The prototype is **complete for its stated purpose as an illustrative, goods-onl
 
 | File | Size | SHA-256 (first 16) |
 | --- | --- | --- |
-| `dist/index.html` | 19,365 B | `09ACC24BF228BB1D�` |
-| `dist/assets/index-BV1F3-l4.js` | 790,766 B (gzip � 213.8 kB) | � |
-| `dist/assets/index-Ds0AMMUk.css` | 20,140 B (gzip � 5.1 kB) | � |
-| `dist/favicon.svg` | 549 B | � |
+| `dist/index.html` | 19,365 B | `09ACC24BF228BB1D�` |
+| `dist/assets/index-BV1F3-l4.js` | 790,766 B (gzip � 213.8 kB) | � |
+| `dist/assets/index-Ds0AMMUk.css` | 20,140 B (gzip � 5.1 kB) | � |
+| `dist/favicon.svg` | 549 B | � |
 
-Commands: `npm run typecheck` ? 0 errors � `npm run test` ? 50/50 � `npm run build` ? success.
+Commands: `npm run typecheck` ? 0 errors � `npm run test` ? 50/50 � `npm run build` ? success.
 
 ## P2.3 Real-browser QA (final run, headless Edge + SwiftShader, `scripts/qa-cdp.mjs`)
 
@@ -757,7 +760,7 @@ Commands: `npm run typecheck` ? 0 errors � `npm run test` ? 50/50 � `npm run bui
   (`emergency`?2, `copper`?2, `limit switch`?4, category filter, restore 40), BOM browser
   (10 categories, ?9.00/9.50/10.00 L, framework verdict ?), principle tour (step 1 ? step 8 ?
   exit), dimensions mode, exploded 60 % ? exact restore, isolate toggle, six new presets,
-  Return to home (7.67 ? 0.000 m), Reset demo (IDLE, trips 0, speed 1�).
+  Return to home (7.67 ? 0.000 m), Reset demo (IDLE, trips 0, speed 1�).
 - **27 screenshots** + `report.json` in `docs/screenshots/`.
 
 ## P2.4 Documentation set
@@ -767,9 +770,9 @@ Commands: `npm run typecheck` ? 0 errors � `npm run test` ? 50/50 � `npm run bui
 | `docs/ENGINEERING_COMPONENT_REPORT.md` | generated from registry (67,689 B) |
 | `docs/MATERIAL_SELECTION_REPORT.md` | generated from registry (65,539 B) |
 | `docs/BILL_OF_MATERIALS.md` | generated from `bom.ts` (9,826 B) |
-| `docs/ENGINEERING_CALCULATION_REQUIREMENTS.md` | 13 undefined values + calculation packages A�H |
+| `docs/ENGINEERING_CALCULATION_REQUIREMENTS.md` | 13 undefined values + calculation packages A�H |
 | `docs/VIVA_QUESTIONS_AND_ANSWERS.md` | 58 Q&A |
-| `docs/test-checklist.md` | �6 Phase 2 verification appended |
+| `docs/test-checklist.md` | �6 Phase 2 verification appended |
 | `docs/presentation-script.md` | Phase 2 cue addendum appended |
 | `README.md` | Phase 2 controls + engineering-layer sections added |
 | `DEPLOYMENT_REPORT.md` | written after the Vercel deployment (root) |

@@ -12,6 +12,13 @@ Every line is subject to engineering review, site verification, quantity surveyi
 competitive tendering. The prototype does not price hardware against vendor data — no vendor
 prices, no certifications and no approvals appear anywhere in this document.
 
+**Phase 3B status.** The Phase 3B mechanical refinement (two spoked grooved/flanged bull-wheel
+assemblies, eight spoked guide wheels, eight individual fixed guide-wheel support assemblies,
+associated bearings/shafts/hardware, revised structural supports and guards) is **not separately
+priced**. The ₹9.00 / ₹9.50 / ₹10.00 lakh totals below remain the retained planning envelopes,
+not a fully costed Phase 3B procurement estimate. Final procurement costing is pending — see
+section 7 for the transparent Phase 3B budget-delta table and unpriced items list.
+
 ## 2. Totals against the framework
 
 | Scenario | Total | Inside INR 9–10 L? |
@@ -25,16 +32,16 @@ prices, no certifications and no approvals appear anywhere in this document.
 | # | Category | Low | Target | High | Registry components |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Civil construction | ₹2.15 L | **₹2.25 L** | ₹2.35 L | 6 |
-| 2 | Structural fabrication | ₹1.27 L | **₹1.35 L** | ₹1.43 L | 2 |
+| 2 | Structural fabrication | ₹1.27 L | **₹1.35 L** | ₹1.43 L | 5 |
 | 3 | Rope system | ₹1.03 L | **₹1.10 L** | ₹1.17 L | 7 |
-| 4 | Mechanical transmission | ₹1.08 L | **₹1.15 L** | ₹1.22 L | 12 |
+| 4 | Mechanical transmission | ₹1.08 L | **₹1.15 L** | ₹1.22 L | 25 |
 | 5 | Carrier assembly | ₹0.42 L | **₹0.45 L** | ₹0.48 L | 7 |
 | 6 | Electrical and control systems | ₹0.80 L | **₹0.85 L** | ₹0.90 L | 3 |
 | 7 | Safety equipment | ₹0.28 L | **₹0.30 L** | ₹0.32 L | 4 |
 | 8 | Installation and testing | ₹0.76 L | **₹0.80 L** | ₹0.84 L | 0 |
 | 9 | Engineering review | ₹0.53 L | **₹0.55 L** | ₹0.57 L | 0 |
 | 10 | Contingency | ₹0.68 L | **₹0.70 L** | ₹0.72 L | 0 |
-| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 41 |
+| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 57 |
 
 ## 4. Category detail
 
@@ -58,21 +65,22 @@ prices, no certifications and no approvals appear anywhere in this document.
 
 ### 2. Structural fabrication — ₹1.27 L / ₹1.35 L / ₹1.43 L
 
-**Purpose.** Fabricated steel support frames, loading platforms, anchor supports, guards and barriers.
+**Purpose.** Fabricated steel support frames, loading platforms, anchor supports, guide-wheel support assemblies, guards and barriers.
 
 **Includes**
-- Lower and upper station structural steel frames and bracing
+- Lower and upper station structural steel frames and bracing (upper deck widened for the Phase 3B guide-wheel supports)
 - Loading / unloading deck grating and platforms
-- Anchor saddles, support posts and guide-sheave pedestals
+- Anchor saddles, support posts and eight individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)
 - Safety barriers, machine guards and brackets
 
 **Excludes**
 - Concrete foundations (Civil construction)
+- Guide-wheel shafts and bearings (Mechanical transmission)
 - Mechanical drive components (Mechanical transmission)
 
 **Status.** Preliminary allowance — fabrication drawings and steel rate analysis pending
 
-**Mapped registry components (2):** `loading-platforms`, `structural-supports`
+**Mapped registry components (5):** `loading-platforms`, `structural-supports`, `bull-support-frame`, `return-support-frame`, `guide-support-assemblies`
 
 ### 3. Rope system — ₹1.03 L / ₹1.10 L / ₹1.17 L
 
@@ -94,21 +102,21 @@ prices, no certifications and no approvals appear anywhere in this document.
 
 ### 4. Mechanical transmission — ₹1.08 L / ₹1.15 L / ₹1.22 L
 
-**Purpose.** Motor, VFD, coupling, brake, gearbox, shafts, bearings, bull wheels, return wheel and guide sheaves.
+**Purpose.** Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and eight guide wheels.
 
 **Includes**
 - Three-phase motor, VFD and associated power/control cabling within the drive package
 - Coupling, spring-applied brake and helical-bevel gearbox
-- Drive shaft, bearings and bearing housings
-- Bull wheels, return wheel, guide sheaves and sheave shafts
+- Drive shaft, bull/return wheel bearings and housings, and guide-wheel bearings, shafts and housings
+- Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and eight spoked grooved/flanged guide wheels
 
 **Excludes**
 - Main electrical panel and site supply (Electrical & control systems)
-- Foundations and pedestals (Civil / Structural)
+- Guide-wheel support steelwork and foundations (Structural / Civil)
 
 **Status.** Preliminary allowance — drive sizing, torque and bearing life calculations pending
 
-**Mapped registry components (12):** `motor`, `vfd`, `coupling`, `brake`, `gearbox`, `drive-shaft`, `bearings`, `bearing-housings`, `bull-wheel`, `return-wheel`, `guide-sheave-a`, `guide-sheave-b`
+**Mapped registry components (25):** `motor`, `vfd`, `coupling`, `brake`, `gearbox`, `drive-shaft`, `bearings`, `bearing-housings`, `bull-wheel`, `bull-flanges`, `bull-spokes`, `bull-hub-shaft`, `bull-section-model`, `return-wheel`, `return-flanges`, `return-spokes`, `return-hub-shaft`, `guide-D-A1`, `guide-D-A2`, `guide-D-B1`, `guide-D-B2`, `guide-U-A1`, `guide-U-A2`, `guide-U-B1`, `guide-U-B2`
 
 ### 5. Carrier assembly — ₹0.42 L / ₹0.45 L / ₹0.48 L
 
@@ -240,13 +248,45 @@ items are implied by the dual-cart layout and carry **no price anywhere in this 
 Until these are engineered, quantified and tendered, no total here is the cost of the dual-cart
 arrangement drawn in the prototype.
 
-**Lane terminology.** The two fixed track ropes are described as *lane offset 0.45 m from the centreline (lane separation 0.90 m)*. Earlier
+**Lane terminology.** The two fixed track ropes are described as *lane offset 0.55 m from the centreline (lane separation 1.10 m)*. Earlier
 wording mixed "lane offset" and "lane separation"; this document uses offset for the
 centreline-to-rope distance and separation for the rope-to-rope distance only.
 
-## 7. Controls
+## 7. Phase 3B mechanical refinement — budget delta (unpriced)
+
+Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 8 guide wheels, 8 individual support assemblies, bearings/shafts/hardware and revised structural supports) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.
+
+| Item | Change | Quantity | Category | Budget basis | Costing status |
+| --- | --- | --- | --- | --- | --- |
+| Bull-wheel assemblies (drive + passive return) | Replaces the Phase 3A single-piece sheaves with two spoked, grooved, twin-flange wheels: revolved rim, two bolted flange rings, eight spokes, hub, through shaft, bearings/housings and fasteners | 2 assemblies (1 drive + 1 passive return) | mechanical | existing-allowance | Retained inside the Mechanical transmission allowance; revised scope is NOT separately priced and no supplier quotation exists. |
+| Guide wheels (downhill routing + uphill support rollers) | Replaces two guide sheaves with eight spoked grooved/flanged wheels: four downhill over/under routing wheels (2 per lane) and four uphill straight support rollers (2 per lane) | 8 wheels (net +6 vs Phase 3A) | mechanical | proposed-addition-unpriced | Additional wheels, flanges and grooved rims are unpriced; to be costed against the retained Mechanical transmission allowance. |
+| Individual guide-wheel mechanical support assemblies (stakeholder terminology: transformer) | New fixed supports — one per guide wheel: base plate, grout pad, anchor bolts, pedestal column, portal yoke, gussets and bearing housing brackets | 8 assemblies (4 lower + 4 upper) | structural | proposed-addition-unpriced | Additional fabricated steelwork and fixings are unpriced; to be costed against the retained Structural fabrication allowance. Purely mechanical fixed supports, not electrical transformers. |
+| Bearings, shafts and mounting hardware | Two bearings and one through shaft per guide wheel (16 guide bearings, 8 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners | Guide supports: 16 bearings, 8 shafts; bull/return: 4 bearings | mechanical | proposed-addition-unpriced | Bearing and hardware quantities are not separately priced; exact bearing type and life calculation remain pending. |
+| Revised structural supports and station decks | Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for four downhill supports and cross-section display stand; eight grouted mounting locations | 2 station decks + 8 support mounting locations | structural | proposed-addition-unpriced | Steelwork revisions are unpriced pending fabrication drawings and rate analysis. |
+| Haul rope (revised closed-loop geometry) | Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.15 m with the six-circle over/under downhill route; diameter unchanged (12 mm illustrative) | 1 loop | rope | affected-existing | Length change is small and carried inside the retained Rope system allowance; rope grade, tension and fatigue remain unverified. |
+| Machine guards and brackets (revised) | Guard concepts adapted to the spoked bull wheels, eight guide wheels and downhill routing cluster | 4 guard concepts (illustrative) | safety | affected-existing | No separate Phase 3B cost is assigned; aperture, reach and interlock requirements remain subject to risk assessment. |
+| Engineering review for Phase 3B scope | Additional checks required: bull-wheel rim/groove/flange and spoke design, eight support load paths, over/under routing clearance, guide-wheel bearing life and rope fatigue | 1 extended review scope | engineering | existing-allowance | Retained inside the Engineering review allowance; mandatory before any fabrication or procurement. |
+
+### Phase 3B components with no price assigned
+
+- Two complete spoked grooved/flanged bull-wheel assemblies (fabrication/casting, machining, balancing)
+- Eight spoked grooved/flanged guide wheels (four routing, four support)
+- Eight individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)
+- Guide-wheel bearings, shafts, seals, fasteners and spare wear parts
+- Revised upper/lower deck steelwork and eight grouted mounting locations
+- Additional guarding for the spoked bull wheels and downhill routing cluster
+- Freight, erection and alignment labour for the additional wheels and supports
+
+No supplier quotations exist for any Phase 3B item. The retained category allowances in
+section 3 are **not** evidence that the Phase 3B scope is fully funded; a procurement costing
+exercise against the revised quantities is still required.
+
+## 8. Controls
 
 - Low ≤ target ≤ high for every category (asserted in `tests/phase2.test.ts`).
 - Totals must stay within INR 9–10 lakh with a ₹9.50 L target (asserted in tests).
 - The 3D inspector's budget text is derived from this file through
   `budgetAllowanceText()` / `budgetStatusText()` — there are no hard-coded duplicates.
+- The Phase 3B delta rows, unpriced list and pending-costing note are generated from
+  `PHASE_3B_DELTA`, `PHASE_3B_UNPRICED` and `PHASE_3B_BUDGET_NOTE` in `src/engineering/bom.ts`
+  and are also rendered in the in-app BOM dialog (asserted in `tests/phase3b.test.ts`).

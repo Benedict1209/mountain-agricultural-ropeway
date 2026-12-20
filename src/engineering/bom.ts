@@ -1,11 +1,20 @@
 /**
- * Preliminary, planning-level bill-of-materials allowances for PHASE 2.
+ * Preliminary, planning-level bill-of-materials allowances for PHASE 2 / 3A / 3B.
  *
  * These figures are budget envelopes inside the brief's INR 9–10 lakh project
  * allocation (INR 9.5 lakh balanced target, within the INR 15 lakh combined
  * programme). They are NOT supplier quotations, rate analysis or commitments.
  * Every line remains subject to engineering review, site verification and
  * competitive tendering.
+ *
+ * PHASE 3B NOTE: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are
+ * retained unchanged, but the Phase 3B mechanical refinement adds scope (two
+ * spoked bull-wheel assemblies, eight guide wheels, eight individual fixed
+ * guide-wheel support assemblies, associated bearings/shafts/hardware and
+ * revised structural supports). Those additions are NOT separately priced and
+ * no supplier quotations exist. The totals are therefore retained planning
+ * envelopes, not a fully costed Phase 3B procurement estimate; final costing
+ * is pending (see PHASE_3B_DELTA and PHASE_3B_UNPRICED below).
  */
 
 export type BomCategoryId =
@@ -55,14 +64,14 @@ export const BOM_CATEGORIES: BomCategory[] = [
     id: 'structural',
     order: 2,
     name: 'Structural fabrication',
-    purpose: 'Fabricated steel support frames, loading platforms, anchor supports, guards and barriers.',
+    purpose: 'Fabricated steel support frames, loading platforms, anchor supports, guide-wheel support assemblies, guards and barriers.',
     includes: [
-      'Lower and upper station structural steel frames and bracing',
+      'Lower and upper station structural steel frames and bracing (upper deck widened for the Phase 3B guide-wheel supports)',
       'Loading / unloading deck grating and platforms',
-      'Anchor saddles, support posts and guide-sheave pedestals',
+      'Anchor saddles, support posts and eight individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)',
       'Safety barriers, machine guards and brackets',
     ],
-    excludes: ['Concrete foundations (Civil construction)', 'Mechanical drive components (Mechanical transmission)'],
+    excludes: ['Concrete foundations (Civil construction)', 'Guide-wheel shafts and bearings (Mechanical transmission)', 'Mechanical drive components (Mechanical transmission)'],
     lowLakh: 1.27,
     targetLakh: 1.35,
     highLakh: 1.43,
@@ -89,14 +98,14 @@ export const BOM_CATEGORIES: BomCategory[] = [
     id: 'mechanical',
     order: 4,
     name: 'Mechanical transmission',
-    purpose: 'Motor, VFD, coupling, brake, gearbox, shafts, bearings, bull wheels, return wheel and guide sheaves.',
+    purpose: 'Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and eight guide wheels.',
     includes: [
       'Three-phase motor, VFD and associated power/control cabling within the drive package',
       'Coupling, spring-applied brake and helical-bevel gearbox',
-      'Drive shaft, bearings and bearing housings',
-      'Bull wheels, return wheel, guide sheaves and sheave shafts',
+      'Drive shaft, bull/return wheel bearings and housings, and guide-wheel bearings, shafts and housings',
+      'Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and eight spoked grooved/flanged guide wheels',
     ],
-    excludes: ['Main electrical panel and site supply (Electrical & control systems)', 'Foundations and pedestals (Civil / Structural)'],
+    excludes: ['Main electrical panel and site supply (Electrical & control systems)', 'Guide-wheel support steelwork and foundations (Structural / Civil)'],
     lowLakh: 1.08,
     targetLakh: 1.15,
     highLakh: 1.22,
@@ -226,7 +235,7 @@ export function bomTotals(): BomTotals {
  * "lane separation" is the distance between the two ropes, i.e. twice it.
  */
 export const LANE_TERMINOLOGY =
-  'lane offset 0.45 m from the centreline (lane separation 0.90 m)';
+  'lane offset 0.55 m from the centreline (lane separation 1.10 m)';
 
 /**
  * Hardware implied by the Phase 3A dual-cart layout that is deliberately NOT
@@ -240,6 +249,130 @@ export const PHASE_3A_UNCOSTED: string[] = [
   'Duplicated upper and lower limit switches, cabling and interlocking',
   'Any station steelwork widening required by two parallel lanes',
 ];
+
+/** How a Phase 3B change sits against the retained planning allowances. */
+export type Phase3BBudgetBasis =
+  | 'existing-allowance'
+  | 'proposed-addition-unpriced'
+  | 'affected-existing';
+
+export interface Phase3BDeltaRow {
+  id: string;
+  item: string;
+  change: string;
+  quantity: string;
+  category: BomCategoryId;
+  basis: Phase3BBudgetBasis;
+  note: string;
+}
+
+/**
+ * Transparent Phase 3B budget-delta table. The planning allowances
+ * (INR 9.00 / 9.50 / 10.00 lakh) are retained unchanged, so every Phase 3B
+ * addition is shown as unpriced scope inside the retained category envelope
+ * rather than being silently absorbed or assigned an invented figure.
+ */
+export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
+  {
+    id: 'bull-wheel-assemblies',
+    item: 'Bull-wheel assemblies (drive + passive return)',
+    change:
+      'Replaces the Phase 3A single-piece sheaves with two spoked, grooved, twin-flange wheels: revolved rim, two bolted flange rings, eight spokes, hub, through shaft, bearings/housings and fasteners',
+    quantity: '2 assemblies (1 drive + 1 passive return)',
+    category: 'mechanical',
+    basis: 'existing-allowance',
+    note: 'Retained inside the Mechanical transmission allowance; revised scope is NOT separately priced and no supplier quotation exists.',
+  },
+  {
+    id: 'guide-wheels',
+    item: 'Guide wheels (downhill routing + uphill support rollers)',
+    change:
+      'Replaces two guide sheaves with eight spoked grooved/flanged wheels: four downhill over/under routing wheels (2 per lane) and four uphill straight support rollers (2 per lane)',
+    quantity: '8 wheels (net +6 vs Phase 3A)',
+    category: 'mechanical',
+    basis: 'proposed-addition-unpriced',
+    note: 'Additional wheels, flanges and grooved rims are unpriced; to be costed against the retained Mechanical transmission allowance.',
+  },
+  {
+    id: 'guide-support-assemblies',
+    item: 'Individual guide-wheel mechanical support assemblies (stakeholder terminology: transformer)',
+    change:
+      'New fixed supports — one per guide wheel: base plate, grout pad, anchor bolts, pedestal column, portal yoke, gussets and bearing housing brackets',
+    quantity: '8 assemblies (4 lower + 4 upper)',
+    category: 'structural',
+    basis: 'proposed-addition-unpriced',
+    note: 'Additional fabricated steelwork and fixings are unpriced; to be costed against the retained Structural fabrication allowance. Purely mechanical fixed supports, not electrical transformers.',
+  },
+  {
+    id: 'bearings-shafts-hardware',
+    item: 'Bearings, shafts and mounting hardware',
+    change:
+      'Two bearings and one through shaft per guide wheel (16 guide bearings, 8 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners',
+    quantity: 'Guide supports: 16 bearings, 8 shafts; bull/return: 4 bearings',
+    category: 'mechanical',
+    basis: 'proposed-addition-unpriced',
+    note: 'Bearing and hardware quantities are not separately priced; exact bearing type and life calculation remain pending.',
+  },
+  {
+    id: 'revised-structural-supports',
+    item: 'Revised structural supports and station decks',
+    change:
+      'Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for four downhill supports and cross-section display stand; eight grouted mounting locations',
+    quantity: '2 station decks + 8 support mounting locations',
+    category: 'structural',
+    basis: 'proposed-addition-unpriced',
+    note: 'Steelwork revisions are unpriced pending fabrication drawings and rate analysis.',
+  },
+  {
+    id: 'haul-rope-revised',
+    item: 'Haul rope (revised closed-loop geometry)',
+    change:
+      'Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.15 m with the six-circle over/under downhill route; diameter unchanged (12 mm illustrative)',
+    quantity: '1 loop',
+    category: 'rope',
+    basis: 'affected-existing',
+    note: 'Length change is small and carried inside the retained Rope system allowance; rope grade, tension and fatigue remain unverified.',
+  },
+  {
+    id: 'guards-revised',
+    item: 'Machine guards and brackets (revised)',
+    change:
+      'Guard concepts adapted to the spoked bull wheels, eight guide wheels and downhill routing cluster',
+    quantity: '4 guard concepts (illustrative)',
+    category: 'safety',
+    basis: 'affected-existing',
+    note: 'No separate Phase 3B cost is assigned; aperture, reach and interlock requirements remain subject to risk assessment.',
+  },
+  {
+    id: 'engineering-review-phase3b',
+    item: 'Engineering review for Phase 3B scope',
+    change:
+      'Additional checks required: bull-wheel rim/groove/flange and spoke design, eight support load paths, over/under routing clearance, guide-wheel bearing life and rope fatigue',
+    quantity: '1 extended review scope',
+    category: 'engineering',
+    basis: 'existing-allowance',
+    note: 'Retained inside the Engineering review allowance; mandatory before any fabrication or procurement.',
+  },
+];
+
+/**
+ * Phase 3B items deliberately NOT costed. The retained INR 9.00 / 9.50 /
+ * 10.00 lakh totals are planning envelopes only and must not be read as a
+ * fully costed Phase 3B procurement estimate.
+ */
+export const PHASE_3B_UNPRICED: string[] = [
+  'Two complete spoked grooved/flanged bull-wheel assemblies (fabrication/casting, machining, balancing)',
+  'Eight spoked grooved/flanged guide wheels (four routing, four support)',
+  'Eight individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)',
+  'Guide-wheel bearings, shafts, seals, fasteners and spare wear parts',
+  'Revised upper/lower deck steelwork and eight grouted mounting locations',
+  'Additional guarding for the spoked bull wheels and downhill routing cluster',
+  'Freight, erection and alignment labour for the additional wheels and supports',
+];
+
+/** Plain-language budget status shown in the BOM modal and docs. */
+export const PHASE_3B_BUDGET_NOTE =
+  'Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 8 guide wheels, 8 individual support assemblies, bearings/shafts/hardware and revised structural supports) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.';
 
 /** Format lakhs as a rupee figure without pretending to be a quotation. */
 export function formatLakh(value: number): string {

@@ -7,7 +7,14 @@ import {
   MODEL_STATUS_LABEL,
   searchEngineeringComponents,
 } from './engineering/registry';
-import { BOM_CATEGORIES, bomTotals, formatLakh } from './engineering/bom';
+import {
+  BOM_CATEGORIES,
+  PHASE_3B_BUDGET_NOTE,
+  PHASE_3B_DELTA,
+  PHASE_3B_UNPRICED,
+  bomTotals,
+  formatLakh,
+} from './engineering/bom';
 import { Viewer } from './scene/Viewer';
 import { autoStageLabel, phaseLabel } from './simulation/SimulationController';
 import { formatFeet, formatFeetPerMinute, formatM, formatSpeed } from './ui/format';
@@ -97,6 +104,25 @@ function boot(): void {
   const btnUp = $<HTMLButtonElement>('btn-up');
   const btnDown = $<HTMLButtonElement>('btn-down');
   const btnStop = $<HTMLButtonElement>('btn-stop');
+  const btnReverse = $<HTMLButtonElement>('btn-reverse');
+  const payloadARange = $<HTMLInputElement>('payload-a-range');
+  const payloadANum = $<HTMLInputElement>('payload-a-num');
+  const payloadBRange = $<HTMLInputElement>('payload-b-range');
+  const payloadBNum = $<HTMLInputElement>('payload-b-num');
+  const payloadScenarios = $('payload-scenarios');
+  const btnPayloadReset = $<HTMLButtonElement>('btn-payload-reset');
+  const cbAKg = $('cb-a-kg');
+  const cbBKg = $('cb-b-kg');
+  const cbDescending = $('cb-descending');
+  const cbAscending = $('cb-ascending');
+  const cbDiff = $('cb-diff');
+  const cbCondition = $('cb-condition');
+  const cbForce = $('cb-force');
+  const cbEnergy = $('cb-energy');
+  const cbBrake = $('cb-brake');
+  const cbSpeed = $('cb-speed');
+  const cbDrive = $('cb-drive');
+  const cbSafety = $('cb-safety');
   const btnEstop = $<HTMLButtonElement>('btn-estop');
   const btnFaultOverspeed = $<HTMLButtonElement>('btn-fault-overspeed');
   const btnReset = $<HTMLButtonElement>('btn-reset');
@@ -139,6 +165,7 @@ function boot(): void {
   const bomModal = $('bom-modal');
   const bomSummary = $('bom-summary');
   const bomRows = $('bom-rows');
+  const bomDelta = $('bom-delta');
 
   const explodeRange = $<HTMLInputElement>('explode-range');
   const explodeValue = $('explode-value');
@@ -412,6 +439,41 @@ function boot(): void {
         </details>`;
       bomRows.appendChild(section);
     }
+
+    // Transparent Phase 3B budget-delta table: retained allowances vs
+    // unpriced additions. No invented prices or supplier quotations.
+    const delta = document.createElement('section');
+    delta.className = 'bom-delta';
+    const basisLabel: Record<(typeof PHASE_3B_DELTA)[number]['basis'], string> = {
+      'existing-allowance': 'Existing allowance (retained)',
+      'proposed-addition-unpriced': 'Proposed addition — unpriced',
+      'affected-existing': 'Affected existing scope',
+    };
+    delta.innerHTML = `
+      <h3>Phase 3B mechanical refinement — budget delta</h3>
+      <p class="bom-delta-note">${PHASE_3B_BUDGET_NOTE}</p>
+      <div class="bom-delta-scroll">
+        <table class="bom-delta-table">
+          <thead>
+            <tr><th scope="col">Phase 3B item</th><th scope="col">Change</th><th scope="col">Quantity</th><th scope="col">Budget basis</th><th scope="col">Costing status</th></tr>
+          </thead>
+          <tbody>
+            ${PHASE_3B_DELTA.map(
+              (row) => `<tr>
+                <th scope="row">${row.item}</th>
+                <td>${row.change}</td>
+                <td>${row.quantity}</td>
+                <td><span class="delta-basis ${row.basis}">${basisLabel[row.basis]}</span><br><small>${row.category} allowance</small></td>
+                <td>${row.note}</td>
+              </tr>`,
+            ).join('')}
+          </tbody>
+        </table>
+      </div>
+      <h4>Deliberately unpriced Phase 3B items</h4>
+      <ul class="bom-unpriced">${PHASE_3B_UNPRICED.map((u) => `<li>${u}</li>`).join('')}</ul>
+      <p class="bom-status">Final procurement costing for the Phase 3B scope is pending. The INR 9.00 / 9.50 / 10.00 lakh totals are retained planning allowances, not a fully costed Phase 3B estimate.</p>`;
+    bomDelta.appendChild(delta);
   };
 
   btnBom.addEventListener('click', () => {
@@ -430,6 +492,7 @@ function boot(): void {
   btnUp.addEventListener('click', () => dispatch({ kind: 'uphill' }));
   btnDown.addEventListener('click', () => dispatch({ kind: 'downhill' }));
   btnStop.addEventListener('click', () => dispatch({ kind: 'stop' }));
+  btnReverse.addEventListener('click', () => dispatch({ kind: 'reverse' }));
   btnEstop.addEventListener('click', () => dispatch({ kind: 'estop' }));
   btnFaultOverspeed.addEventListener('click', () =>
     dispatch({ kind: 'injectFault', fault: 'overspeed' }),
@@ -449,6 +512,26 @@ function boot(): void {
     dispatch({ kind: 'speed', scale });
     refresh();
   });
+
+  // ------------------------------------------------- payload / counterbalance
+
+  const setPayload = (cart: 'A' | 'B', raw: number): void => {
+    const kg = Math.max(0, Math.min(200, Number.isFinite(raw) ? raw : 0));
+    dispatch({ kind: 'payload', cart, kg });
+  };
+  payloadARange.addEventListener('input', () => setPayload('A', Number(payloadARange.value)));
+  payloadANum.addEventListener('input', () => setPayload('A', Number(payloadANum.value)));
+  payloadBRange.addEventListener('input', () => setPayload('B', Number(payloadBRange.value)));
+  payloadBNum.addEventListener('input', () => setPayload('B', Number(payloadBNum.value)));
+  payloadScenarios.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-scenario]');
+    if (!btn) return;
+    const id = btn.dataset.scenario as 'nominal' | 'reduced' | 'equal' | 'heavierAscending' | 'empty';
+    dispatch({ kind: 'payloadScenario', id });
+  });
+  btnPayloadReset.addEventListener('click', () =>
+    dispatch({ kind: 'payloadScenario', id: 'nominal' }),
+  );
 
   // ---------------------------------------------------------- view input
 
@@ -932,6 +1015,51 @@ function boot(): void {
     btnEstop.classList.toggle('latched', estop);
     btnReset.disabled = !latched;
     btnHome.disabled = latched || state.s <= 1e-3;
+    btnReverse.disabled = latched;
+
+    // Payload / counterbalancing dashboard.
+    const cb = viewer.sim.counterbalance;
+    const aText = `${cb.payloadA.toFixed(0)} kg`;
+    const bText = `${cb.payloadB.toFixed(0)} kg`;
+    cbAKg.textContent = aText;
+    cbBKg.textContent = bText;
+    if (document.activeElement !== payloadARange) payloadARange.value = String(cb.payloadA);
+    if (document.activeElement !== payloadANum) payloadANum.value = String(cb.payloadA);
+    if (document.activeElement !== payloadBRange) payloadBRange.value = String(cb.payloadB);
+    if (document.activeElement !== payloadBNum) payloadBNum.value = String(cb.payloadB);
+    cbDescending.textContent = `Cart ${cb.roles.descending} · ${cb.descendingKg.toFixed(0)} kg`;
+    cbAscending.textContent = `Cart ${cb.roles.ascending} · ${cb.ascendingKg.toFixed(0)} kg`;
+    const diffSign = cb.massDifferenceKg > 0 ? '+' : cb.massDifferenceKg < 0 ? '−' : '';
+    cbDiff.textContent = `${diffSign}${Math.abs(cb.massDifferenceKg).toFixed(0)} kg (desc − asc)`;
+    cbCondition.textContent = cb.conditionLabel;
+    setStatus(cbCondition, cb.conditionLabel, cb.gravityAssisted ? 'warn' : cb.motorAssisted ? 'bad' : 'ok');
+    const forceSign = cb.netGravityForceN > 0 ? '+' : cb.netGravityForceN < 0 ? '−' : '';
+    cbForce.textContent = `${forceSign}${Math.abs(cb.netGravityForceN).toFixed(1)} N · ideal`;
+    const energySign = cb.netGravityEnergyJ > 0 ? '+' : cb.netGravityEnergyJ < 0 ? '−' : '';
+    cbEnergy.textContent = `${energySign}${(Math.abs(cb.netGravityEnergyJ) / 1000).toFixed(2)} kJ · ideal`;
+    cbBrake.textContent = cb.brakingRequired
+      ? 'Yes — regulate gravity-assisted descent'
+      : 'Hold / stop only — no net gravity drive';
+    setStatus(cbBrake, cbBrake.textContent, cb.brakingRequired ? 'warn' : '');
+    cbSpeed.textContent = `${Math.abs(state.v).toFixed(2)} m/s`;
+    cbDrive.textContent = state.brakeEngaged
+      ? 'Brake applied · stopped'
+      : Math.abs(state.v) > 0.01
+        ? 'Drive active'
+        : 'Drive enabled · starting';
+    cbSafety.textContent = estop
+      ? 'E-stop latched'
+      : overspeed
+        ? 'Overspeed latched'
+        : state.brakeEngaged
+          ? 'Normal · brake applied'
+          : 'Normal · running';
+    setStatus(cbSafety, cbSafety.textContent, estop || overspeed ? 'bad' : state.brakeEngaged ? 'ok' : 'warn');
+    for (const btn of payloadScenarios.querySelectorAll<HTMLButtonElement>('[data-scenario]')) {
+      const active = btn.dataset.scenario === state.payloadScenario;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
 
     // Speed preset highlight.
     for (const btn of speedGroup.querySelectorAll<HTMLButtonElement>('[data-speed]')) {

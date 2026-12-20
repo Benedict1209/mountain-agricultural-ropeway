@@ -18,12 +18,12 @@ export const COMPONENTS: ComponentInfo[] = [
   },
   {
     id: 'bull',
-    name: 'Bull wheel (drive sheave)',
+    name: 'Drive bull wheel (spoked, grooved)',
     category: 'Drive',
     purpose:
-      'Transfers drive torque into the haul rope. The mixed-sense loop solver gives this wheel a 155.2° wrap, so it develops friction over most of its circumference.',
+      'Lower powered terminal wheel. Transfers drive torque into the haul rope through a recessed circumferential groove between two raised retaining flanges. The mixed-sense loop solver gives this wheel a 194.1° wrap over its pitch radius.',
     note:
-      'Pitch radius 0.45 m and width 0.075 m are illustrative scene values (enlarged with the 0.45 m lane offset). The wrap is computed, not copied from the source plan, whose 218° estimate conflicts with its own coordinates.',
+      'Pitch radius 0.55 m, width 0.12 m, flange height 0.06 m and 8 spokes are illustrative scene values. The revolved rim profile seats a 12 mm haul rope on the groove bottom at pitch radius; the flanges guide the rope but are not by themselves a derailment-prevention device. Spoke count and proportions are presentation assumptions, not manufacturing dimensions.',
     preset: 'bull',
     classification: 'ILL',
   },
@@ -32,20 +32,20 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Motor, brake, coupling & gearbox',
     category: 'Drive',
     purpose:
-      'Electric motor drives through a coupling and gearbox to a vertical output shaft keyed to the bull wheel. A spring-applied brake disc holds the line when stopped.',
+      'Electric motor drives through a coupling, simulated brake disc and gearbox to an inclined output shaft and flange keyed to the bull-wheel shaft. A spring-applied brake simulation holds the line when stopped.',
     note:
-      'Motor power, torque, gearbox rating and brake holding torque are all deliberately null. This is a kinematic illustration, not a drive selection.',
+      'Motor power, torque, gearbox rating and brake holding torque are deliberately null. This is a kinematic illustration, not a drive selection.',
     preset: 'motor',
     classification: 'ENG / PVAL',
   },
   {
     id: 'guides',
-    name: 'Guide / deflection sheaves',
+    name: 'Guide wheels (4 downhill routing + 4 uphill support rollers)',
     category: 'Rope guidance',
     purpose:
-      'Two grooved sheaves deflect the unloaded return leg so it clears the deck and stays in its own lane. They spin at rope speed and develop opposite-sense wraps (guide A ≈57.4° CCW, guide B ≈32.6° CW).',
+      'Eight individual grooved/flanged guide wheels. Four sit near the lower bull wheel in an offset over/under routing per lane (D-A1 over, D-A2 under, D-B1 over, D-B2 under) with solved wraps; four sit near the upper station as straight-aligned zero-wrap support rollers (two per lane). Each spins independently at rope speed.',
     note:
-      'A straight carrier lane tangent to equal wheels cannot wrap an intermediate sheave, so both guides sit on the return leg. This is a documented correction to the source layout; see DUAL_CART_GEOMETRY_DERIVATION.md.',
+      'Guide pitch radius 0.14 m, width 0.07 m, 5 spokes. Wraps and tangency are solved from the closed haul-loop geometry. The downhill over/under arrangement follows the stakeholder sketch conceptually and requires engineering validation before manufacture.',
     preset: 'guides',
     classification: 'ILL',
   },
@@ -54,9 +54,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Moving haul rope',
     category: 'Rope',
     purpose:
-      'Continuous closed loop driven by the bull wheel. Cart A grips the carry leg at lane A and Cart B grips the return leg at lane B, so both carts move in opposite directions.',
+      'Continuous closed loop driven by the bull wheel along exact solved tangent lines and wrap arcs. Cart A grips the carry leg at lane A and Cart B grips the return leg at lane B, so both carts move in opposite directions.',
     note:
-      'Diameter 12 mm and the ≈32.57 m loop length are illustrative. Rope construction, tension and certification require engineering selection.',
+      'Diameter 12 mm and the ≈33.15 m solved loop length are illustrative. Rope construction, tension and certification require engineering selection.',
     preset: 'overview',
     classification: 'ILL / ENG',
   },
@@ -65,9 +65,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Fixed track rope',
     category: 'Rope',
     purpose:
-      'Two stationary, exactly parallel track ropes carry the carts’ enlarged grooved/flanged wheels: lane A at v = −0.45 m for Cart A and lane B at v = +0.45 m for Cart B. Both are anchored at both terminals and share the same free-span sag.',
+      'Two stationary, exactly parallel track ropes carry the carts’ enlarged grooved/flanged wheels: lane A at v = −0.55 m for Cart A and lane B at v = +0.55 m for Cart B. Both are anchored at both terminals and share the same free-span sag. They do not wrap around the drive or return wheels.',
     note:
-      'Diameter 24 mm, the 0.45 m lane spacing and the illustrative sag are scene values only. Track-rope tension and anchor loads are undefined.',
+      'Diameter 24 mm, the 0.55 m lane offset and the illustrative sag are scene values only. Track-rope tension and anchor loads are undefined.',
     preset: 'overview',
     classification: 'ILL / ENG',
   },
@@ -95,12 +95,12 @@ export const COMPONENTS: ComponentInfo[] = [
   },
   {
     id: 'upper',
-    name: 'Upper terminal & return wheel',
+    name: 'Upper terminal & passive return wheel',
     category: 'Terminal',
     purpose:
-      'Return sheave redirects the haul rope through a computed 180° wrap at the top of the line. The unloading deck sits on a cut bench with a short shelter frame.',
+      'Enlarged spoked, grooved/flanged return sheave redirects the haul rope through a computed 180° wrap at the top of the line. It has no motor and rotates only as the rope passes over it. The unloading deck sits on a cut bench with a short shelter frame.',
     note:
-      'Pitch radius 0.45 m, bench elevation 2.80 m and deck top 3.00 m are illustrative. The bench cut, retaining condition and foundations need geotechnical design.',
+      'Pitch radius 0.55 m, bench elevation 2.80 m and deck top 3.10 m are illustrative. The bench cut, retaining condition and foundations need geotechnical design. Tensioning carriage shown is schematic only.',
     preset: 'upper',
     classification: 'ILL / ENG',
   },
@@ -176,6 +176,19 @@ export const PANEL_PRESET_ORDER: CameraPresetId[] = [
   'return',
   'cargo',
   'terminations',
+  'bullSection',
+  'bullHub',
+  'uphillGuides',
+  'downhillGuides',
+  'supportAssembly',
+  'downhillRouting',
+  'uphillRouting',
+  'gearbox',
+  'tensioning',
+  'midpoint',
+  'ropeSeparation',
+  'exploded',
+  'counterbalance',
 ];
 
 /** All presets, in panel order. */
@@ -207,23 +220,23 @@ export const PRINCIPLE_STEPS: PrincipleStep[] = [
   {
     title: '2 · Gearbox transmission',
     caption:
-      'The coupling links motor to gearbox, which reduces speed and multiplies torque onto the vertical output shaft — brake disc included in the train.',
-    preset: 'motor',
+      'The coupling links motor to gearbox, which reduces speed and multiplies torque onto the inclined output shaft and flange keyed to the bull-wheel shaft — brake disc included in the train.',
+    preset: 'gearbox',
     highlight: ['coupling', 'gearbox', 'brake', 'drive-shaft'],
   },
   {
     title: '3 · Bull wheel rotation',
     caption:
-      'The output shaft turns the bull wheel; its 155.2° computed rope wrap is what lets friction drag the haul rope around the mixed-sense loop.',
+      'The output shaft turns the spoked bull wheel; its 194.1° solved rope wrap over the pitch radius lets friction drag the haul rope around the mixed-sense loop.',
     preset: 'bull',
     highlight: ['bull-wheel'],
   },
   {
     title: '4 · Haul-rope movement',
     caption:
-      'The closed haul-rope loop travels continuously — Cart A grips the carry leg at lane A while Cart B grips the return leg at lane B, so the carts move in opposite directions.',
+      'The closed haul-rope loop travels continuously over the four downhill over/under routing guides and four uphill support rollers — Cart A grips the carry leg at lane A while Cart B grips the return leg at lane B, so the carts move in opposite directions.',
     preset: 'guides',
-    highlight: ['haul-rope', 'guide-sheave-a', 'guide-sheave-b'],
+    highlight: ['haul-rope', 'guide-D-A1', 'guide-D-A2', 'guide-D-B1', 'guide-D-B2'],
   },
   {
     title: '5 · Counterbalanced cart movement',
@@ -249,7 +262,7 @@ export const PRINCIPLE_STEPS: PrincipleStep[] = [
   {
     title: '8 · Reverse transportation',
     caption:
-      'The same drive reverses: the bull wheel turns the other way, the haul rope carries Cart A back down while Cart B climbs, and simulated overspeed protection remains armed.',
+      'The same drive reverses: the bull wheel turns the other way, the haul rope carries Cart A back down while Cart B climbs, and simulated overspeed protection remains armed. The upper return wheel stays passive.',
     preset: 'lower',
     highlight: ['bull-wheel', 'haul-rope', 'trolley-frame'],
   },

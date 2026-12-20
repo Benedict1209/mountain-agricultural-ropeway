@@ -29,7 +29,7 @@
     {
       "name": "debug-overlay-opt-in",
       "ok": true,
-      "detail": "calls 854 tris 279922 shadow true map 20"
+      "detail": "calls 2718 tris 384758 shadow true map 2"
     },
     {
       "name": "debug-fault-button-visible",
@@ -62,6 +62,6 @@
     "faultVisible": true,
     "docsDebugButton": true,
     "overlay": true,
-    "overlayText": "calls 854 tris 279922 shadow true map 20"
+    "overlayText": "calls 2718 tris 384758 shadow true map 2"
   }
 }

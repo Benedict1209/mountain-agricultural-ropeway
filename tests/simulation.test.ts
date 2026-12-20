@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { params } from '../src/config/parameters';
-import { travelLength } from '../src/config/derived';
+import { guideWheels, travelLength } from '../src/config/derived';
 import { SimulationController } from '../src/simulation/SimulationController';
 
 const DT = 1 / 60;
@@ -158,6 +158,18 @@ describe('SimulationController', () => {
       sim.state.ropeTravel / params.drive.guidePitchRadius,
       9,
     );
+    // Phase 3B: each guide wheel rotates at rope travel / its pitch radius,
+    // signed by its rope-contact side (mixed senses on the downhill route).
+    for (const g of guideWheels) {
+      expect(sim.state.guideAngles[g.id]).toBeCloseTo(
+        (g.sense * sim.state.ropeTravel) / g.radius,
+        9,
+      );
+      expect(Math.abs(sim.state.guideAngles[g.id])).toBeCloseTo(
+        Math.abs(sim.state.ropeTravel) / params.drive.guidePitchRadius,
+        9,
+      );
+    }
     expect(sim.state.motorAngle).toBeCloseTo(
       sim.state.bullAngle * params.drive.gearboxRatio,
       6,

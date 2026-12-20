@@ -255,8 +255,9 @@ const flow0 = await evaluate(`(() => {
     trolleyBS: v.ropeway.trolleyB.position.toArray().map(n => Number(n.toFixed(3))),
     wheelAngleA: v.sim.state.trolleyWheelAngle,
     wheelAngleB: v.sim.state.trolleyWheelAngleB,
-    guideQuatA: v.ropeway.guideA.quaternion.toArray().map(n => Number(n.toFixed(4))),
-    guideQuatB: v.ropeway.guideB.quaternion.toArray().map(n => Number(n.toFixed(4))),
+    guideQuats: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.wheel.quaternion.toArray().map(n => Number(n.toFixed(4)))])),
+    supportQuats: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.support.quaternion.toArray().map(n => Number(n.toFixed(4)))])),
+    supportPositions: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.support.position.toArray().map(n => Number(n.toFixed(4)))])),
   };
 })()`);
 await advance(4.5);
@@ -267,22 +268,24 @@ const flow1 = await evaluate(`(() => {
   const haul = v.ropeway.group.getObjectByName('haul-rope');
   const track = v.ropeway.group.getObjectByName('track-rope');
   const trackB = v.ropeway.group.getObjectByName('track-rope-b');
-  const wheels = ['bull-wheel', 'return-wheel', 'guide-sheave-a', 'guide-sheave-b'];
+  const wheels = ['bull-wheel', 'return-wheel', ...v.ropeway.guideRigs.map(r => r.wheel.name)];
   const localY = (o) => {
     const { x, y, z, w } = o.quaternion;
     return [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)].map(n => Number(n.toFixed(4)));
   };
   return {
-    sim: { bullAngle: v.sim.state.bullAngle, returnAngle: v.sim.state.returnAngle, guideAngle: v.sim.state.guideAngle, motorAngle: v.sim.state.motorAngle },
+    sim: { bullAngle: v.sim.state.bullAngle, returnAngle: v.sim.state.returnAngle, guideAngle: v.sim.state.guideAngle, motorAngle: v.sim.state.motorAngle, ropeTravel: v.sim.state.ropeTravel },
     wheelAxes: Object.fromEntries(wheels.map(n => [n, localY(v.ropeway.group.getObjectByName(n))])),
+    guideAngles: Object.fromEntries(Object.entries(v.sim.state.guideAngles).map(([k, a]) => [k, Number(a.toFixed(4))])),
+    guideQuats: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.wheel.quaternion.toArray().map(n => Number(n.toFixed(4)))])),
+    supportQuats: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.support.quaternion.toArray().map(n => Number(n.toFixed(4)))])),
+    supportPositions: Object.fromEntries(v.ropeway.guideRigs.map(r => [r.id, r.support.position.toArray().map(n => Number(n.toFixed(4)))])),
     trolleyS: v.ropeway.trolley.position.toArray().map(n => Number(n.toFixed(3))),
     trolleyBS: v.ropeway.trolleyB.position.toArray().map(n => Number(n.toFixed(3))),
     hangerRotZ: Number(v.ropeway.hanger.rotation.z.toFixed(4)),
     hangerBRotZ: Number(v.ropeway.hangerB.rotation.z.toFixed(4)),
     wheelAngleA: v.sim.state.trolleyWheelAngle,
     wheelAngleB: v.sim.state.trolleyWheelAngleB,
-    guideQuatA: v.ropeway.guideA.quaternion.toArray().map(n => Number(n.toFixed(4))),
-    guideQuatB: v.ropeway.guideB.quaternion.toArray().map(n => Number(n.toFixed(4))),
     haulOffset: haul.material.map.offset.x,
     trackHasMap: Boolean(track.material.map),
     trackOffset: track.material.map ? track.material.map.offset.x : null,
@@ -295,6 +298,18 @@ console.log('rope flow', JSON.stringify(flow));
 const dWheelA = flow1.wheelAngleA - flow0.wheelAngleA;
 const dWheelB = flow1.wheelAngleB - flow0.wheelAngleB;
 const oppositeWheelSpin = dWheelA * dWheelB < 0;
+const guideIds = Object.keys(flow0.guideQuats);
+const guideSpun = guideIds.every((id) => flow0.guideQuats[id].join(',') !== flow1.guideQuats[id].join(','));
+const supportsStatic = guideIds.every(
+  (id) =>
+    flow0.supportQuats[id].join(',') === flow1.supportQuats[id].join(',') &&
+    flow0.supportPositions[id].join(',') === flow1.supportPositions[id].join(','),
+);
+const downhillCounterSpin =
+  flow1.guideAngles['D-A1'] * flow1.guideAngles['D-A2'] < 0 &&
+  flow1.guideAngles['D-B1'] * flow1.guideAngles['D-B2'] < 0;
+const wheelAxes = Object.values(flow1.wheelAxes);
+const axesAligned = wheelAxes.every((a) => a.every((v, i) => Math.abs(v - wheelAxes[0][i]) < 1e-3)) && Math.abs(wheelAxes[0][1]) > 0.95;
 const flowOk =
   flow0.trackHasMap === true &&
   flow0.trackBPresent === true &&
@@ -304,16 +319,16 @@ const flowOk =
   flow1.trackBHasMap === true &&
   flow0.trackOffset === flow1.trackOffset &&
   flow0.trackBOffset === flow1.trackBOffset &&
-  flow0.guideQuatA.join(',') !== flow1.guideQuatA.join(',') &&
-  flow0.guideQuatB.join(',') !== flow1.guideQuatB.join(',') &&
-  Math.hypot(...flow0.guideQuatA.map((v, i) => v - flow1.guideQuatA[i])) > 1e-4 &&
-  Math.hypot(...flow0.guideQuatB.map((v, i) => v - flow1.guideQuatB[i])) > 1e-4 &&
+  guideSpun &&
+  supportsStatic &&
+  downhillCounterSpin &&
+  axesAligned &&
   Math.hypot(...flow0.trolleyS.map((v, i) => v - flow1.trolleyS[i])) > 0.05 &&
   Math.hypot(...flow0.trolleyBS.map((v, i) => v - flow1.trolleyBS[i])) > 0.05 &&
   oppositeWheelSpin &&
   flow0.haulOffset !== flow1.haulOffset;
 console.log(
-  '  track A/B stationary, haul flowing, guides spinning:',
+  '  track A/B stationary, haul flowing, all 8 guides spinning, supports static:',
   flowOk,
   ' wheel dA/dB:',
   dWheelA.toFixed(3),
@@ -323,10 +338,10 @@ console.log(
 );
 await shot('03-uphill-mid.png');
 
-// Phase 3A: drive to the travel midpoint and inspect both carts on their
+// Phase 3A/3B: drive to the travel midpoint and inspect both carts on their
 // parallel lanes. At the midpoint both carts sit at the same station u, so the
-// straight-line distance between them is the lane separation (0.90 m).
-console.log('\n> Phase 3A: counterbalanced dual-cart kinematics');
+// straight-line distance between them is the lane separation (1.10 m).
+console.log('\n> Phase 3A/3B: counterbalanced dual-cart kinematics');
 await evaluate(`(() => {
   const v = window.ropewayViewer;
   const half = v.sim.travelLength / 2;
@@ -358,8 +373,8 @@ const dualCartOk =
   midCart.wheelCountB >= 2 &&
   midCart.retainerA &&
   midCart.retainerB &&
-  midCart.separation > 0.86 &&
-  midCart.separation < 0.94 &&
+  midCart.separation > 1.06 &&
+  midCart.separation < 1.14 &&
   midState.hudCartAStatus.includes('Uphill') &&
   midState.hudCartBStatus.includes('Downhill') &&
   midState.hudPosition === `${midState.position.toFixed(2)} m` &&
@@ -529,7 +544,7 @@ const overspeedResetOk =
 console.log('  overspeed latch cleared by Safety reset:', overspeedResetOk, ' hud:', JSON.stringify(ovReset.hudOverspeed));
 
 console.log('\n> Component inspector (engineering registry)');
-await clickLabel('Drive bull wheel (traction sheave)');
+await clickLabel('Drive bull wheel');
 await waitFrames(3);
 const inspector = await evaluate(`(() => {
   const g = (id) => document.getElementById(id);
@@ -564,6 +579,11 @@ const inspectorOk =
   inspector.highlighted === 'bull-wheel';
 console.log('  inspector card:', JSON.stringify({ name: inspector.name, category: inspector.category, status: inspector.status, rows: inspector.specRows.length, preset: inspector.preset, highlighted: inspector.highlighted }), ' ok:', inspectorOk);
 await shot('06b-inspector-bull-wheel.png');
+// Clear the inspector selection so later screenshots show true materials
+// rather than the amber selection highlight.
+await evaluate(`(() => { document.getElementById('info-clear').click(); return true; })()`);
+await waitFrames(2);
+const highlightCleared = await evaluate(`window.ropewayViewer.highlightedComponent === null && document.querySelectorAll('#component-list button.active').length === 0`);
 
 console.log('\n> Phase 2: searchable directory');
 const setSearch = (value) =>
@@ -592,8 +612,18 @@ const bom = await evaluate(`(() => ({
   cats: document.querySelectorAll('.bom-cat').length,
   summary: document.getElementById('bom-summary').textContent.replace(/\\s+/g, ' ').trim(),
   status: document.querySelectorAll('.bom-status').length,
+  deltaRows: document.querySelectorAll('.bom-delta-table tbody tr').length,
+  unpriced: document.querySelectorAll('.bom-unpriced li').length,
+  deltaNote: document.querySelector('.bom-delta-note')?.textContent ?? '',
+  deltaStatus: document.querySelector('.bom-delta .bom-status')?.textContent ?? '',
 }))()`);
-const bomOk = bom.open && bom.cats === 10 && bom.summary.includes('₹9.00 L') && bom.summary.includes('₹9.50 L') && bom.summary.includes('₹10.00 L') && bom.status >= 10;
+const bomOk =
+  bom.open && bom.cats === 10 &&
+  bom.summary.includes('₹9.00 L') && bom.summary.includes('₹9.50 L') && bom.summary.includes('₹10.00 L') &&
+  bom.status >= 10 &&
+  bom.deltaRows === 8 && bom.unpriced >= 6 &&
+  bom.deltaNote.includes('9.00 / 9.50 / 10.00') && bom.deltaNote.toLowerCase().includes('pending') &&
+  bom.deltaStatus.toLowerCase().includes('pending');
 console.log('  BOM modal:', JSON.stringify(bom), ' ok:', bomOk);
 await shot('11-bom-browser.png');
 await evaluate(`document.querySelector('#bom-modal [data-close]').click()`);
@@ -726,12 +756,337 @@ const demoResetOk =
 console.log('  reset demo:', demoResetOk, JSON.stringify({ before: { s: beforeDemoReset.position, scale: beforeDemoReset.speedScale }, after: { s: afterDemoReset.position, state: afterDemoReset.state, scale: afterDemoReset.speedScale } }));
 
 
+console.log('\n> Phase 3B: payload & counterbalancing dashboard + reversal + E-stop');
+// Reset demo above restored the initial state: idle at the lower stop with the
+// default nominal payload (Cart A ascending 150 kg, Cart B descending 200 kg).
+const readPayload = () => evaluate(`(() => {
+  const t = (id) => document.getElementById(id)?.textContent ?? null;
+  const s = window.ropewayViewer.sim.state;
+  return {
+    aKg: t('cb-a-kg'), bKg: t('cb-b-kg'), descending: t('cb-descending'), ascending: t('cb-ascending'),
+    diff: t('cb-diff'), condition: t('cb-condition'), force: t('cb-force'), energy: t('cb-energy'),
+    brake: t('cb-brake'), speed: t('cb-speed'), drive: t('cb-drive'), safety: t('cb-safety'),
+    disclaimer: t('cb-disclaimer'),
+    payloadA: s.payloadA, payloadB: s.payloadB, scenario: s.payloadScenario,
+    activeScenario: document.querySelector('#payload-scenarios [data-scenario].active')?.dataset.scenario ?? null,
+  };
+})()`);
+const payloadInitial = await readPayload();
+const payloadInitialOk =
+  payloadInitial.aKg === '150 kg' && payloadInitial.bKg === '200 kg' &&
+  payloadInitial.descending.includes('Cart B') && payloadInitial.descending.includes('200 kg') &&
+  payloadInitial.ascending.includes('Cart A') && payloadInitial.ascending.includes('150 kg') &&
+  payloadInitial.diff.includes('+50') &&
+  payloadInitial.condition.toLowerCase().includes('gravity-assisted') &&
+  payloadInitial.force.includes('+') && payloadInitial.force.includes('N') &&
+  payloadInitial.energy.includes('+') && payloadInitial.energy.includes('kJ') &&
+  payloadInitial.brake.startsWith('Yes') &&
+  payloadInitial.safety.includes('Normal') &&
+  payloadInitial.disclaimer.toLowerCase().includes('idealized') &&
+  payloadInitial.disclaimer.toLowerCase().includes('not a measured electricity saving') &&
+  payloadInitial.activeScenario === 'nominal';
+// Scroll the dashboard into view for its screenshot.
+await evaluate(`document.getElementById('payload-section').scrollIntoView({ block: 'center' })`);
+await waitFrames(2);
+await shot('36-payload-counterbalancing-dashboard.png');
+
+// Equal payload scenario: gravity terms cancel.
+await click('[data-scenario="equal"]');
+await waitFrames(3);
+const payloadEqual = await readPayload();
+const payloadEqualOk =
+  payloadEqual.payloadA === 200 && payloadEqual.payloadB === 200 &&
+  payloadEqual.diff.includes('0 kg') &&
+  payloadEqual.condition.toLowerCase().includes('balanced') &&
+  payloadEqual.force.includes('0.0 N') && payloadEqual.energy.includes('0.00 kJ') &&
+  payloadEqual.brake.toLowerCase().includes('hold') &&
+  payloadEqual.activeScenario === 'equal';
+// Heavier ascending scenario (ascending cart A gets 200, descending cart B 150).
+await click('[data-scenario="heavierAscending"]');
+await waitFrames(3);
+const payloadHeavier = await readPayload();
+const payloadHeavierOk =
+  payloadHeavier.payloadA === 200 && payloadHeavier.payloadB === 150 &&
+  payloadHeavier.descending.includes('Cart B') && payloadHeavier.descending.includes('150 kg') &&
+  payloadHeavier.ascending.includes('Cart A') && payloadHeavier.ascending.includes('200 kg') &&
+  /[−-]50/.test(payloadHeavier.diff) &&
+  payloadHeavier.condition.toLowerCase().includes('motor assistance') &&
+  /^[−-]/.test(payloadHeavier.force) && /^[−-]/.test(payloadHeavier.energy) &&
+  payloadHeavier.brake.toLowerCase().includes('hold') &&
+  payloadHeavier.activeScenario === 'heavierAscending';
+// Manual sliders/number inputs + clamping to 0..200.
+const manual = await evaluate(`(() => {
+  const set = (id, v, ev) => { const el = document.getElementById(id); el.value = String(v); el.dispatchEvent(new Event(ev, { bubbles: true })); };
+  set('payload-a-range', 0, 'input');
+  set('payload-b-num', 260, 'input');
+  const s = window.ropewayViewer.sim.state;
+  return { a: s.payloadA, b: s.payloadB, scenario: s.payloadScenario };
+})()`);
+await waitFrames(3);
+const payloadManual = await readPayload();
+const payloadManualOk =
+  manual.a === 0 && manual.b === 200 && manual.scenario === 'custom' &&
+  payloadManual.aKg === '0 kg' && payloadManual.bKg === '200 kg' &&
+  payloadManual.activeScenario === null;
+// Reset payloads button restores 200 descending / 150 ascending.
+await click('#btn-payload-reset');
+await waitFrames(3);
+const payloadReset = await readPayload();
+const payloadResetOk =
+  payloadReset.payloadA === 150 && payloadReset.payloadB === 200 &&
+  payloadReset.scenario === 'nominal' && payloadReset.activeScenario === 'nominal' &&
+  payloadReset.condition.toLowerCase().includes('gravity-assisted');
+
+// Drive uphill with the nominal payload (heavier descending B): gravity-
+// assisted condition, braking required, dashboard live speed/drive/safety.
+await click('[data-scenario="nominal"]');
+await clickLabel('Uphill');
+await advance(4);
+await waitFrames(3);
+const payloadRunning = await readPayload();
+const payloadRunningOk =
+  payloadRunning.speed !== '0.00 m/s' &&
+  payloadRunning.drive === 'Drive active' &&
+  payloadRunning.safety.includes('running') &&
+  payloadRunning.condition.toLowerCase().includes('gravity-assisted') &&
+  payloadRunning.brake.startsWith('Yes');
+
+// Controlled direction reversal through zero velocity.
+const beforeReverse = await record('before Reverse direction');
+await click('#btn-reverse');
+await advance(6);
+await waitFrames(3);
+const afterReverse = await record('after Reverse direction');
+const reversalOk =
+  beforeReverse.direction === 'up' && afterReverse.direction === 'down' &&
+  afterReverse.speed < 0 && afterReverse.position < beforeReverse.position &&
+  afterReverse.positionB > beforeReverse.positionB;
+
+// E-stop with gravity-assisted payload: emergency braking latches, commands
+// are ignored, payload edits are still accepted, reset only at rest.
+await click('#btn-estop');
+await advance(0.08);
+await waitFrames(2);
+await shot('37-estop-gravity-braking.png');
+await advance(2.5);
+await waitFrames(3);
+const gravityEstop = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const s = v.sim.state;
+  const t = (id) => document.getElementById(id)?.textContent ?? null;
+  const disabled = ['btn-start','btn-up','btn-down','btn-stop','btn-auto','btn-fault-overspeed','btn-reverse'].map(id => [id, document.getElementById(id).disabled]);
+  v.sim.dispatch({ kind: 'uphill' });
+  v.sim.dispatch({ kind: 'reverse' });
+  return { estop: s.estopLatched, state: s.phase, speed: s.v, brake: s.brakeEngaged, s: s.s, safety: t('cb-safety'), disabled };
+})()`);
+await advance(1.5);
+await waitFrames(3);
+const gravityEstopLatched = await evaluate(`(() => {
+  const s = window.ropewayViewer.sim.state;
+  const t = (id) => document.getElementById(id)?.textContent ?? null;
+  return { estop: s.estopLatched, state: s.phase, speed: s.v, s: s.s, safety: t('cb-safety') };
+})()`);
+// Payload edits are allowed while latched but must not move the line.
+await click('[data-scenario="equal"]');
+await waitFrames(3);
+const gravityEstopRest = await evaluate(`(() => {
+  const s = window.ropewayViewer.sim.state;
+  const t = (id) => document.getElementById(id)?.textContent ?? null;
+  return { estop: s.estopLatched, state: s.phase, speed: s.v, s: s.s, safety: t('cb-safety'), condition: t('cb-condition'), scenario: s.payloadScenario, a: s.payloadA, b: s.payloadB };
+})()`);
+await advance(2);
+await waitFrames(2);
+const gravityEstopFrozen = await evaluate(`(() => { const s = window.ropewayViewer.sim.state; return { estop: s.estopLatched, speed: s.v, s: s.s }; })()`);
+await clickLabel('Safety reset');
+await waitFrames(3);
+const gravityReset = await evaluate(`(() => {
+  const s = window.ropewayViewer.sim.state;
+  return { estop: s.estopLatched, state: s.phase, brake: s.brakeEngaged, speed: s.v, s: s.s, safety: document.getElementById('cb-safety')?.textContent ?? null };
+})()`);
+const gravityEstopOk =
+  gravityEstop.estop === true && gravityEstop.state === 'ESTOP' &&
+  gravityEstop.speed === 0 && gravityEstop.brake === true &&
+  gravityEstop.safety === 'E-stop latched' &&
+  gravityEstop.disabled.every(([, d]) => d === true) &&
+  gravityEstopLatched.estop === true && gravityEstopLatched.speed === 0 &&
+  gravityEstopLatched.safety === 'E-stop latched' &&
+  gravityEstopRest.estop === true && gravityEstopRest.speed === 0 &&
+  gravityEstopRest.safety === 'E-stop latched' &&
+  gravityEstopRest.scenario === 'equal' && gravityEstopRest.a === 200 && gravityEstopRest.b === 200 &&
+  gravityEstopRest.condition.toLowerCase().includes('balanced') &&
+  gravityEstopFrozen.estop === true && gravityEstopFrozen.speed === 0 &&
+  Math.abs(gravityEstopFrozen.s - gravityEstopRest.s) < 1e-9 &&
+  gravityReset.estop === false && gravityReset.state === 'STOPPED' &&
+  gravityReset.brake === true && gravityReset.speed === 0 &&
+  Math.abs(gravityReset.s - gravityEstopRest.s) < 1e-9 &&
+  gravityReset.safety.includes('Normal');
+console.log('  payload dashboard:', JSON.stringify({
+  initial: { a: payloadInitial.aKg, b: payloadInitial.bKg, condition: payloadInitial.condition },
+  equal: { diff: payloadEqual.diff, condition: payloadEqual.condition, brake: payloadEqual.brake },
+  heavier: { diff: payloadHeavier.diff, condition: payloadHeavier.condition },
+  manual, reset: { a: payloadReset.payloadA, b: payloadReset.payloadB },
+  running: { speed: payloadRunning.speed, drive: payloadRunning.drive, safety: payloadRunning.safety },
+}), ' ok:', payloadInitialOk && payloadEqualOk && payloadHeavierOk && payloadManualOk && payloadResetOk && payloadRunningOk);
+console.log('  reverse:', JSON.stringify({ before: { dir: beforeReverse.direction, s: beforeReverse.position }, after: { dir: afterReverse.direction, v: afterReverse.speed, s: afterReverse.position } }), ' ok:', reversalOk);
+console.log('  gravity-assisted E-stop:', JSON.stringify({ estop: gravityEstop.estop, frozen: gravityEstopFrozen, reset: gravityReset }), ' ok:', gravityEstopOk);
+// Restore the default nominal payload at rest for the remaining checks.
+await click('#btn-payload-reset');
+await waitFrames(2);
+
+console.log('\n> Phase 3B: mechanical assembly probes');
+const mech = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const g = v.ropeway.group;
+  const count = (re) => { let n = 0; g.traverse((o) => { if (re.test(o.name)) n++; }); return n; };
+  const rigs = v.ropeway.guideRigs.map((r) => ({
+    id: r.id, role: r.def.role, route: r.def.route, lane: r.def.lane, sense: r.def.sense,
+    wheelName: r.wheel.name, supportName: r.support.name, staticName: r.staticGroup.name,
+    label: r.support.userData.label,
+    wheelInStatic: Boolean(r.staticGroup.getObjectByName(r.wheel.name)),
+  }));
+  const supports = rigs.map((r) => {
+    const s = g.getObjectByName(r.supportName);
+    return {
+      id: r.id,
+      yoke: Boolean(s && s.getObjectByName('support-' + r.id + '-yoke-beam')),
+      lowerBearing: Boolean(s && s.getObjectByName('support-' + r.id + '-bearing-lower')),
+      upperBearing: Boolean(s && s.getObjectByName('support-' + r.id + '-bearing-upper')),
+      basePlates: s ? ['support-' + r.id + '-column-base-plate', 'support-' + r.id + '-post-a-base-plate', 'support-' + r.id + '-post-b-base-plate'].filter(n => s.getObjectByName(n)).length : 0,
+    };
+  });
+  return {
+    rigs, supports,
+    rigCount: rigs.length,
+    downhill: rigs.filter((r) => r.role === 'downhill-routing').length,
+    uphill: rigs.filter((r) => r.role === 'uphill-straight').length,
+    labelExact: rigs.every((r) => r.label === 'Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer.'),
+    oldGuidesGone: !g.getObjectByName('guide-sheave-a') && !g.getObjectByName('guide-sheave-b'),
+    bullSection: Boolean(g.getObjectByName('bull-section-model')),
+    bullSectionRope: Boolean(g.getObjectByName('bull-section-rope')),
+    bullRim: Boolean(g.getObjectByName('bull-rim')),
+    bullFlangeNear: Boolean(g.getObjectByName('bull-flange-near')),
+    bullFlangeFar: Boolean(g.getObjectByName('bull-flange-far')),
+    bullHub: Boolean(g.getObjectByName('bull-hub')),
+    bullShaft: Boolean(g.getObjectByName('bull-shaft')),
+    returnRim: Boolean(g.getObjectByName('return-rim')),
+    returnFlangeNear: Boolean(g.getObjectByName('return-flange-near')),
+    returnFlangeFar: Boolean(g.getObjectByName('return-flange-far')),
+    bullSpokes: count(/^bull-spoke$/),
+    returnSpokes: count(/^return-spoke$/),
+    guideSpokes: count(/^guide-[DUB]-[AB][12]-spoke$/),
+    guideRims: count(/^guide-[DUB]-[AB][12]-rim$/),
+    bullSectionRopeName: g.getObjectByName('bull-section-rope')?.name ?? null,
+  };
+})()`);
+const mechOk =
+  mech.rigCount === 8 && mech.downhill === 4 && mech.uphill === 4 &&
+  mech.rigs.map((r) => r.id).sort().join(',') === 'D-A1,D-A2,D-B1,D-B2,U-A1,U-A2,U-B1,U-B2' &&
+  mech.rigs.filter((r) => r.role === 'downhill-routing').every((r) => r.route === (r.id.endsWith('1') ? 'over' : 'under')) &&
+  mech.rigs.filter((r) => r.role === 'uphill-straight').every((r) => r.route === 'straight') &&
+  mech.rigs.every((r) => !r.wheelInStatic) &&
+  mech.labelExact && mech.oldGuidesGone &&
+  mech.supports.every((s) => s.yoke && s.lowerBearing && s.upperBearing && s.basePlates >= 2) &&
+  mech.bullSection && mech.bullSectionRope && mech.bullRim && mech.bullFlangeNear && mech.bullFlangeFar && mech.bullHub && mech.bullShaft &&
+  mech.returnRim && mech.returnFlangeNear && mech.returnFlangeFar &&
+  mech.bullSpokes === 8 && mech.returnSpokes === 8 && mech.guideSpokes === 40 && mech.guideRims === 8;
+console.log('  mechanical assembly:', JSON.stringify({
+  rigCount: mech.rigCount, downhill: mech.downhill, uphill: mech.uphill,
+  spokes: { bull: mech.bullSpokes, return: mech.returnSpokes, guides: mech.guideSpokes },
+  labelExact: mech.labelExact, supportsOk: mech.supports.every((s) => s.yoke && s.lowerBearing && s.upperBearing && s.basePlates >= 2),
+  bullSection: mech.bullSection, oldGuidesGone: mech.oldGuidesGone,
+}), ' ok:', mechOk);
+
+// Guide angular velocity from rope travel / pitch radius + per-side sense.
+const kinematics = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  v.sim.dispatch({ kind: 'uphill' });
+  return { before: v.sim.state.ropeTravel, supportQuats: v.ropeway.guideRigs.map(r => r.support.quaternion.toArray()), supportPos: v.ropeway.guideRigs.map(r => r.support.position.toArray()) };
+})()`);
+await advance(3);
+await waitFrames(3);
+const kinAfter = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const s = v.sim.state;
+  const R = v.ropeway.guideRigs[0].def.radius;
+  return {
+    ropeTravel: s.ropeTravel, bullAngle: s.bullAngle, returnAngle: s.returnAngle,
+    guideAngles: s.guideAngles, guideR: R,
+    bullR: v.ropeway.guideRigs[0].def.radius === R ? 0.55 : null,
+    supportQuats: v.ropeway.guideRigs.map(r => r.support.quaternion.toArray()),
+    supportPos: v.ropeway.guideRigs.map(r => r.support.position.toArray()),
+  };
+})()`);
+const kinOk = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const s = v.sim.state;
+  const R = v.ropeway.guideRigs[0].def.radius;
+  const ang = s.guideAngles;
+  const ids = Object.keys(ang);
+  const ratioOk = ids.every((id) => {
+    const def = v.ropeway.guideRigs.find(r => r.id === id).def;
+    return Math.abs(ang[id] - def.sense * s.ropeTravel / def.radius) < 1e-6;
+  });
+  const senses = {
+    overA: ang['D-A1'] < 0, underA: ang['D-A2'] > 0, overB: ang['D-B1'] > 0, underB: ang['D-B2'] < 0,
+    uphillAllNeg: ['U-A1','U-A2','U-B1','U-B2'].every(id => ang[id] < 0),
+  };
+  const bullOk = Math.abs(s.bullAngle - s.ropeTravel / 0.55) < 1e-6 && s.bullAngle !== 0;
+  const retOk = Math.abs(s.returnAngle - s.ropeTravel / 0.55) < 1e-6 && s.returnAngle !== 0;
+  return { ratioOk, senses, bullOk, retOk, ang: Object.fromEntries(Object.entries(ang).map(([k, a]) => [k, Number(a.toFixed(3))])) };
+})()`);
+const supportsStillStatic = kinematics.supportQuats.every((q, i) => q.join(',') === kinAfter.supportQuats[i].join(',')) &&
+  kinematics.supportPos.every((p, i) => p.join(',') === kinAfter.supportPos[i].join(','));
+const kinAllOk = kinOk.ratioOk && Object.values(kinOk.senses).every(Boolean) && kinOk.bullOk && kinOk.retOk && supportsStillStatic;
+console.log('  guide/bull angular velocity:', JSON.stringify({ ratioOk: kinOk.ratioOk, senses: kinOk.senses, bullOk: kinOk.bullOk, retOk: kinOk.retOk, supportsStillStatic, ang: kinOk.ang }), ' ok:', kinAllOk);
+await clickLabel('Stop');
+await advance(2);
+await waitFrames(2);
+await clickLabel('Reset demo');
+await waitFrames(2);
+
+console.log('\n> Phase 3B: dedicated camera presets + screenshots');
+const phase3bPresets = [
+  ['Bull cross-section', 'bullSection', '23-preset-bull-cross-section.png'],
+  ['Bull spokes / hub', 'bullHub', '24-preset-bull-spokes-hub.png'],
+  ['Uphill guides', 'uphillGuides', '25-preset-uphill-guides.png'],
+  ['Downhill guides', 'downhillGuides', '26-preset-downhill-guides.png'],
+  ['Support assembly', 'supportAssembly', '27-preset-support-assembly.png'],
+  ['Downhill routing', 'downhillRouting', '28-preset-downhill-routing.png'],
+  ['Uphill routing', 'uphillRouting', '29-preset-uphill-routing.png'],
+  ['Gearbox & shaft', 'gearbox', '30-preset-gearbox-shaft.png'],
+  ['Tensioning', 'tensioning', '31-preset-tensioning.png'],
+  ['Midpoint clearance', 'midpoint', '32-preset-midpoint-clearance.png'],
+  ['Track vs haul rope', 'ropeSeparation', '33-preset-track-vs-haul-rope.png'],
+  ['Exploded view', 'exploded', '34-preset-exploded-view.png'],
+  ['Counterbalancing', 'counterbalance', '35-preset-counterbalancing.png'],
+];
+const phase3bPresetResults = [];
+for (const [label, id, file] of phase3bPresets) {
+  await clickLabel(label);
+  await waitFrames(3);
+  const current = await evaluate(`window.ropewayViewer.currentPreset`);
+  await shot(file);
+  phase3bPresetResults.push({ id, current, ok: current === id });
+}
+// Lower / upper bull-wheel close-ups + downhill routing screenshots.
+await clickLabel('Bull wheel');
+await waitFrames(3);
+await shot('38-lower-bull-wheel-closeup.png');
+await clickLabel('Return wheel');
+await waitFrames(3);
+await shot('39-upper-bull-wheel-closeup.png');
+const lowerBullPreset = await evaluate(`window.ropewayViewer.currentPreset`);
+const phase3bPresetsOk = phase3bPresetResults.every((r) => r.ok) && lowerBullPreset === 'return';
+console.log('  Phase 3B presets:', phase3bPresetResults.map((r) => `${r.id}:${r.ok ? 'ok' : r.current}`).join(' '), ' ok:', phase3bPresetsOk);
+await clickLabel('Overview');
+await waitFrames(3);
+
 console.log('\n> Presets + modes');
-for (const name of ['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide sheaves', 'Trolley / hanger', 'Follow carrier', 'Top / site plan', 'Overview']) {
+for (const name of ['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley / hanger', 'Follow carrier', 'Top / site plan', 'Overview']) {
   await clickLabel(name);
   await waitFrames(3);
   await record(`preset: ${name}`);
-  if (['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide sheaves', 'Trolley / hanger', 'Follow carrier', 'Top / site plan'].includes(name)) {
+  if (['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley / hanger', 'Follow carrier', 'Top / site plan'].includes(name)) {
     await shot(`07-preset-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}.png`);
   }
 }
@@ -939,8 +1294,15 @@ for (const [width, height, shotName] of VIEWPORTS) {
   await waitFrames(2);
   await evaluate(`(() => { window.ropewayViewer.sim.dispatch({ kind: 'stop' }); return true; })()`);
   await sleep(120);
-  // Start every viewport from a known drawer state.
-  await evaluate(`(() => { document.body.classList.remove('drawer-left', 'drawer-right'); document.getElementById('btn-drawer-left').setAttribute('aria-expanded', 'false'); document.getElementById('btn-drawer-right').setAttribute('aria-expanded', 'false'); return true; })()`);
+  // Start every viewport from a known drawer/scroll state.
+  await evaluate(`(() => {
+    document.body.classList.remove('drawer-left', 'drawer-right');
+    document.getElementById('btn-drawer-left').setAttribute('aria-expanded', 'false');
+    document.getElementById('btn-drawer-right').setAttribute('aria-expanded', 'false');
+    document.getElementById('left-panel').scrollTop = 0;
+    document.getElementById('right-panel').scrollTop = 0;
+    return true;
+  })()`);
   await waitForStyle(`getComputedStyle(document.getElementById('left-panel')).visibility === 'hidden' && getComputedStyle(document.getElementById('right-panel')).visibility === 'hidden'`);
 
   const layout = await evaluate(`(() => {
@@ -1005,7 +1367,7 @@ for (const [width, height, shotName] of VIEWPORTS) {
     })()`);
     drawerOk =
       left.visible && left.inside && left.controls > 2 && left.estop && left.expanded === 'true' &&
-      right.visible && right.inside && right.presets >= 18 && right.leftClosed && right.scrollW <= layout.innerW;
+      right.visible && right.inside && right.presets >= 31 && right.leftClosed && right.scrollW <= layout.innerW;
     drawerState = { left, right };
     await evaluate(`(() => { document.body.classList.remove('drawer-left', 'drawer-right'); document.getElementById('btn-drawer-left').setAttribute('aria-expanded', 'false'); document.getElementById('btn-drawer-right').setAttribute('aria-expanded', 'false'); return true; })()`);
     await waitForStyle(`getComputedStyle(document.getElementById('left-panel')).visibility === 'hidden' && getComputedStyle(document.getElementById('right-panel')).visibility === 'hidden'`);
@@ -1085,12 +1447,18 @@ check('estop-safety-reset', afterReset.state === 'STOPPED' && afterReset.estop =
 check('overspeed-trip', overspeedOk);
 check('overspeed-active-braking', tripStep.latched === true && ovBraking.speed > 0, `v=${ovBraking.speed}`);
 check('overspeed-safety-reset', overspeedResetOk);
-check('inspector-card', inspectorOk);
+check('inspector-card', inspectorOk && highlightCleared);
 check('directory-search', directoryOk);
 check('bom-modal', bomOk);
 check('principle-tour', principleOk);
 check('assembly-tools', assemblyOk);
 check('extra-presets', extraPresetsOk);
+check('phase3b-payload-dashboard', payloadInitialOk && payloadEqualOk && payloadHeavierOk && payloadManualOk && payloadResetOk && payloadRunningOk);
+check('phase3b-reverse-direction', reversalOk);
+check('phase3b-gravity-estop', gravityEstopOk);
+check('phase3b-mechanical-assembly', mechOk);
+check('phase3b-guide-kinematics', kinAllOk);
+check('phase3b-presets', phase3bPresetsOk);
 check('return-home', homeOk);
 check('reset-demo-refused-while-moving', demoResetRefusedOk);
 check('reset-demo', demoResetOk);
@@ -1124,6 +1492,7 @@ writeFileSync(
       latchHolds,
       inspector,
       inspectorOk,
+      highlightCleared,
       invalidOk,
       keyboard: { keyModeOn, keyModeOff, keyPreset, keyboardOk },
       orbitTest,
@@ -1155,6 +1524,19 @@ writeFileSync(
         extraPresetsOk,
         homeOk,
         demoResetOk,
+      },
+      phase3b: {
+        payloadInitial, payloadInitialOk,
+        payloadEqual, payloadEqualOk,
+        payloadHeavier, payloadHeavierOk,
+        manual, payloadManual, payloadManualOk,
+        payloadReset, payloadResetOk,
+        payloadRunning, payloadRunningOk,
+        reversal: { beforeReverse, afterReverse, reversalOk },
+        gravityEstop: { gravityEstop, gravityEstopLatched, gravityEstopRest, gravityEstopFrozen, gravityReset, gravityEstopOk },
+        mech, mechOk,
+        kinOk, kinAllOk, supportsStillStatic,
+        phase3bPresetResults, phase3bPresetsOk,
       },
       consoleLines,
       gates,

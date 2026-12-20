@@ -318,9 +318,9 @@ describe('H3/M4 — grip-to-sag alignment and loop sampling', () => {
     expect(trackLocal(midU * 0.5, 'A').w).toBeLessThan(0.38);
     expect(trackLocal(midU, 'A').w).toBeLessThan(trackLocal(midU * 0.75, 'A').w);
     expect(trackLocal((midU + sagEnd) / 2, 'A').w).toBeGreaterThan(0.26);
-    // Both lanes share the same sag; lane separation stays 0.90 m at mid-span.
+    // Both lanes share the same sag; Phase 3B lane separation stays 1.10 m at mid-span.
     expect(trackLocal(midU, 'B').w).toBeCloseTo(trackLocal(midU, 'A').w, 12);
-    expect(trackLocal(midU, 'B').v - trackLocal(midU, 'A').v).toBeCloseTo(0.9, 9);
+    expect(trackLocal(midU, 'B').v - trackLocal(midU, 'A').v).toBeCloseTo(1.1, 9);
     // The cart rides the same sagged plane the grip is posed against.
     for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
       const t = trackAtS(travelLength * frac, 'A');
@@ -341,12 +341,12 @@ describe('H3/M4 — grip-to-sag alignment and loop sampling', () => {
     expect(last.s).toBeLessThan(loop.length);
   });
 
-  it('track-rope lane separation is the documented 0.900 m', () => {
+  it('track-rope lane separation is the documented 1.100 m', () => {
     const a = trackLocal(planeDistance / 2, 'A');
     const b = trackLocal(planeDistance / 2, 'B');
-    expect(b.v - a.v).toBeCloseTo(0.9, 9);
-    expect(a.v).toBeCloseTo(-0.45, 9);
-    expect(b.v).toBeCloseTo(0.45, 9);
+    expect(b.v - a.v).toBeCloseTo(1.1, 9);
+    expect(a.v).toBeCloseTo(-0.55, 9);
+    expect(b.v).toBeCloseTo(0.55, 9);
   });
 
   it('the haul-rope flow texture advances with rope travel, not against it', () => {
@@ -373,8 +373,9 @@ describe('M8 — preset order is a single source of truth', () => {
     const { DIGIT_PRESET_ORDER, PANEL_PRESET_ORDER, PRESET_ORDER } = await import(
       '../src/ui/components'
     );
-    // Independent expectation: the documented panel order.
-    expect(PANEL_PRESET_ORDER).toEqual([
+    // Independent expectation: the documented panel order (18 original views
+    // plus the 13 Phase 3B mechanical inspection views = 31).
+    const expectedOrder = [
       'overview',
       'mountain',
       'lower',
@@ -393,7 +394,22 @@ describe('M8 — preset order is a single source of truth', () => {
       'return',
       'cargo',
       'terminations',
-    ]);
+      'bullSection',
+      'bullHub',
+      'uphillGuides',
+      'downhillGuides',
+      'supportAssembly',
+      'downhillRouting',
+      'uphillRouting',
+      'gearbox',
+      'tensioning',
+      'midpoint',
+      'ropeSeparation',
+      'exploded',
+      'counterbalance',
+    ];
+    expect(PANEL_PRESET_ORDER).toEqual(expectedOrder);
+    expect(PANEL_PRESET_ORDER).toHaveLength(31);
     expect(new Set(PANEL_PRESET_ORDER).size).toBe(PANEL_PRESET_ORDER.length);
     expect(PRESET_ORDER).toBe(PANEL_PRESET_ORDER);
     expect(DIGIT_PRESET_ORDER).toEqual(PANEL_PRESET_ORDER.slice(0, 10));
@@ -404,7 +420,7 @@ describe('M8 — preset order is a single source of truth', () => {
     const grid = indexHtml.match(/<div class="view-grid" id="view-grid">([\s\S]*?)<\/div>/);
     expect(grid).not.toBeNull();
     const ids = [...(grid?.[1] ?? '').matchAll(/data-preset="([^"]+)"/g)].map((m) => m[1]);
-    // Independent expectation: the same documented 18-view order as the panel.
+    // Independent expectation: the same documented 31-view order as the panel.
     expect(ids).toEqual([
       'overview',
       'mountain',
@@ -424,6 +440,19 @@ describe('M8 — preset order is a single source of truth', () => {
       'return',
       'cargo',
       'terminations',
+      'bullSection',
+      'bullHub',
+      'uphillGuides',
+      'downhillGuides',
+      'supportAssembly',
+      'downhillRouting',
+      'uphillRouting',
+      'gearbox',
+      'tensioning',
+      'midpoint',
+      'ropeSeparation',
+      'exploded',
+      'counterbalance',
     ]);
   });
 });

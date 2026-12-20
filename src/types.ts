@@ -23,17 +23,28 @@ export type Lane = 'A' | 'B';
 
 export type FaultKind = 'overspeed';
 
+export type PayloadScenarioId =
+  | 'nominal'
+  | 'reduced'
+  | 'equal'
+  | 'heavierAscending'
+  | 'empty'
+  | 'custom';
+
 export type Command =
   | { kind: 'start' }
   | { kind: 'uphill' }
   | { kind: 'downhill' }
   | { kind: 'stop' }
+  | { kind: 'reverse' }
   | { kind: 'returnHome' }
   | { kind: 'estop' }
   | { kind: 'reset' }
   | { kind: 'resetDemo' }
   | { kind: 'speed'; scale: number }
   | { kind: 'auto'; enabled: boolean }
+  | { kind: 'payload'; cart: Lane; kg: number }
+  | { kind: 'payloadScenario'; id: Exclude<PayloadScenarioId, 'custom'> }
   | { kind: 'injectFault'; fault: FaultKind };
 
 export interface SimState {
@@ -68,8 +79,14 @@ export interface SimState {
   motorAngle: number;
   bullAngle: number;
   returnAngle: number;
-  /** CCW-positive guide sheave rotation magnitude; guide B rotates CW (-value). */
+  /** Legacy magnitude: haul-rope travel divided by guide pitch radius (CCW positive). */
   guideAngle: number;
+  /** Per-guide-wheel rotation angles keyed by guide id (radians, signed). */
+  guideAngles: Record<string, number>;
+  /** Idealized payload in cart A / cart B (kg, goods payload only). */
+  payloadA: number;
+  payloadB: number;
+  payloadScenario: PayloadScenarioId;
   trolleyWheelAngle: number;
   trolleyWheelAngleB: number;
   tripCount: number;
@@ -115,7 +132,20 @@ export type CameraPresetId =
   | 'cartB'
   | 'cargo'
   | 'terminations'
-  | 'follow';
+  | 'follow'
+  | 'bullSection'
+  | 'bullHub'
+  | 'uphillGuides'
+  | 'downhillGuides'
+  | 'supportAssembly'
+  | 'downhillRouting'
+  | 'uphillRouting'
+  | 'gearbox'
+  | 'tensioning'
+  | 'midpoint'
+  | 'ropeSeparation'
+  | 'exploded'
+  | 'counterbalance';
 
 export type VisualMode = 'realistic' | 'technical' | 'principle' | 'dimensions';
 

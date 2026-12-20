@@ -50,7 +50,7 @@ export function createMaterials(): MaterialSet {
   const rockTex = texRepeat(noiseTexture('rock', '#6d675d', 0.62, { frequency: 5, octaves: 5, grain: 0.1 }), 4, 4);
   const gravelTex = texRepeat(noiseTexture('gravel', '#9b968c', 0.4, { frequency: 14, octaves: 3, grain: 0.14 }), 8, 8);
   const concreteTex = texRepeat(noiseTexture('concrete', '#b3afa6', 0.22, { frequency: 10, octaves: 3, grain: 0.05 }), 3, 3);
-  const steelTex = texRepeat(noiseTexture('steel', '#5a646e', 0.18, { frequency: 12, octaves: 2, grain: 0.04 }), 3, 3);
+  const steelTex = texRepeat(noiseTexture('steel', '#a7b2bb', 0.2, { frequency: 12, octaves: 2, grain: 0.05 }), 3, 3);
   const galvTex = texRepeat(noiseTexture('galv', '#b6babd', 0.14, { frequency: 16, octaves: 2, grain: 0.05 }), 2, 2);
   const woodCrate = texRepeat(woodTexture('crate', '#b07a44'), 1, 1);
   const woodBasket = texRepeat(woodTexture('basket', '#c39a63'), 1, 1);
@@ -90,9 +90,9 @@ export function createMaterials(): MaterialSet {
   });
   const steel = new THREE.MeshStandardMaterial({
     map: steelTex,
-    color: 0xa2a9af,
-    roughness: 0.5,
-    metalness: 0.5,
+    color: 0xd2d8dd,
+    roughness: 0.48,
+    metalness: 0.45,
   });
   const steelDark = new THREE.MeshStandardMaterial({
     color: 0x4c555c,
@@ -165,7 +165,7 @@ export function createMaterials(): MaterialSet {
 const realistic = {
   ropeHaul: 0x5f6467,
   ropeTrack: 0x3f4346,
-  steel: 0xa2a9af,
+  steel: 0xd2d8dd,
 };
 
 /** Technical mode: signal colours for the two rope systems and the power path. */
@@ -176,7 +176,7 @@ export function setTechnicalMode(mats: MaterialSet, on: boolean): void {
     mats.ropeHaul.color.setHex(0xf08a2e);
     mats.ropeHaul.emissive.setHex(0x5a2c05);
     mats.ropeHaul.roughness = 0.3;
-    mats.steel.color.setHex(0x9fb4c4);
+    mats.steel.color.setHex(0xb9c9d6);
     mats.crop.color.setHex(0x4e6b34);
     mats.cropAlt.color.setHex(0x4e6b34);
   } else {

@@ -1,12 +1,20 @@
 import { params } from '../config/parameters';
 import {
   clampTravel,
+  guideWheels,
   lowerStopU,
   travelLength,
   upperStopU,
 } from '../config/derived';
 import type { Command, Direction, Phase, SimState } from '../types';
 import { clamp, smootherstep } from './math';
+import {
+  clampPayload,
+  counterbalance,
+  motionRoles,
+  scenarioPayloads,
+  type CounterbalanceState,
+} from './payload';
 
 const S = params.sim;
 
@@ -65,6 +73,10 @@ export class SimulationController {
       bullAngle: 0,
       returnAngle: 0,
       guideAngle: 0,
+      guideAngles: Object.fromEntries(guideWheels.map((g) => [g.id, 0])),
+      payloadA: params.payload.defaultAscendingKg,
+      payloadB: params.payload.defaultDescendingKg,
+      payloadScenario: 'nominal',
       trolleyWheelAngle: 0,
       trolleyWheelAngleB: -travelLength / params.trolley.wheelRadius,
       tripCount: 0,
@@ -148,13 +160,44 @@ export class SimulationController {
       latched &&
       cmd.kind !== 'reset' &&
       cmd.kind !== 'resetDemo' &&
-      cmd.kind !== 'estop'
+      cmd.kind !== 'estop' &&
+      cmd.kind !== 'payload' &&
+      cmd.kind !== 'payloadScenario'
     ) {
       if (cmd.kind === 'speed') this.setSpeedScale(cmd.scale);
       return;
     }
 
     switch (cmd.kind) {
+      case 'payload':
+        this.applyPayload(cmd.cart, cmd.kg);
+        break;
+
+      case 'payloadScenario':
+        this.applyPayloadScenario(cmd.id);
+        break;
+
+      case 'reverse': {
+        let dir: 1 | -1;
+        if (this.commanded !== 0) dir = this.commanded > 0 ? -1 : 1;
+        else if (Math.abs(st.v) > EPS) dir = st.v > 0 ? -1 : 1;
+        else dir = st.s >= travelLength / 2 ? -1 : 1;
+        // Never command into a terminal the carts already occupy.
+        if (dir < 0 && st.s <= 1e-6) dir = 1;
+        if (dir > 0 && st.s >= travelLength - 1e-6) dir = -1;
+        st.faultInjection = false;
+        st.autoDemo = false;
+        st.autoStage = 'none';
+        st.dwellRemaining = 0;
+        st.brakeEngaged = false;
+        this.commanded = dir;
+        st.message =
+          dir > 0
+            ? 'Direction reversed: controlled stop then uphill (Cart A climbs, Cart B descends).'
+            : 'Direction reversed: controlled stop then downhill (Cart A descends, Cart B climbs).';
+        break;
+      }
+
       case 'start':
         if (st.phase === 'IDLE' || st.phase === 'STOPPED') {
           st.dwellRemaining = 0;
@@ -292,7 +335,28 @@ export class SimulationController {
     }
   }
 
-  /** Advance the simulation by a bounded time step. */
+  private applyPayload(cart: 'A' | 'B', kg: number): void {
+    const st = this.state;
+    const next = clampPayload(kg);
+    if (cart === 'A') st.payloadA = next;
+    else st.payloadB = next;
+    st.payloadScenario = 'custom';
+    st.message = `Payload set: Cart A ${st.payloadA.toFixed(0)} kg, Cart B ${st.payloadB.toFixed(0)} kg (idealized demonstration values).`;
+  }
+
+  private applyPayloadScenario(id: 'nominal' | 'reduced' | 'equal' | 'heavierAscending' | 'empty'): void {
+    const st = this.state;
+    const roles = motionRoles(st.direction, st.s);
+    const { payloadA, payloadB } = scenarioPayloads(id, roles);
+    st.payloadA = payloadA;
+    st.payloadB = payloadB;
+    st.payloadScenario = id;
+    st.message = `Payload scenario applied: ${st.payloadA.toFixed(0)} kg on Cart A, ${st.payloadB.toFixed(0)} kg on Cart B.`;
+  }
+
+  /**
+   * Advance the simulation by a bounded time step.
+   */
   update(rawDt: number): void {
     // A non-finite delta (NaN) would poison every derived quantity; ignore it.
     if (!Number.isFinite(rawDt)) return;
@@ -645,8 +709,12 @@ export class SimulationController {
 
     st.bullAngle = st.ropeTravel / bullR;
     st.returnAngle = st.ropeTravel / params.returnWheel.pitchRadius;
-    // Magnitude/convention: guide A turns CCW (+), guide B turns CW (-).
+    // Legacy magnitude: haul-rope travel divided by guide pitch radius.
     st.guideAngle = st.ropeTravel / guideR;
+    // Each guide wheel turns according to its own rope-contact side/sense.
+    for (const g of guideWheels) {
+      st.guideAngles[g.id] = (g.sense * st.ropeTravel) / g.radius;
+    }
     st.motorAngle = st.bullAngle * params.drive.gearboxRatio;
     st.trolleyWheelAngle = -st.s / truckR;
     st.trolleyWheelAngleB = -st.sB / truckR;
@@ -714,6 +782,12 @@ export class SimulationController {
 
   get stopLimits(): { lower: number; upper: number } {
     return { lower: lowerStopU, upper: upperStopU };
+  }
+
+  /** Idealized payload / gravity-assistance summary for the dashboard. */
+  get counterbalance(): CounterbalanceState {
+    const s = this.state;
+    return counterbalance(s.payloadA, s.payloadB, s.direction, s.s);
   }
 
   /** Total carrier travel along either track rope, in metres. */

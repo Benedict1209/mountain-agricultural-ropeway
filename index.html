@@ -108,6 +108,7 @@
               <button id="btn-down" class="ctrl primary" type="button">Downhill ▼</button>
               <button id="btn-stop" class="ctrl" type="button">Stop</button>
             </div>
+            <button id="btn-reverse" class="ctrl ghost" type="button" title="Reverse the commanded travel direction">Reverse direction ⇄</button>
             <button id="btn-estop" class="ctrl estop" type="button">
               <span class="estop-ring"></span> Emergency stop
             </button>
@@ -126,6 +127,19 @@
             </div>
           </section>
 
+          <section class="panel-section" id="speed-section">
+            <h2>Speed preset <span class="hint">time scaling only</span></h2>
+            <div class="segmented full" id="speed-group" role="group" aria-label="Speed preset">
+              <button class="seg" data-speed="0.5" type="button" aria-pressed="false">0.5×</button>
+              <button class="seg active" data-speed="1" type="button" aria-pressed="true">1×</button>
+              <button class="seg" data-speed="2" type="button" aria-pressed="false">2×</button>
+              <button class="seg" data-speed="4" type="button" aria-pressed="false">4×</button>
+            </div>
+            <button id="btn-auto" class="ctrl toggle" type="button" aria-pressed="false">
+              <span class="toggle-indicator"></span> Auto demonstration
+            </button>
+          </section>
+
           <section class="panel-section">
             <h2>Assembly tools <span class="hint">teaching aids</span></h2>
             <label class="slider-row" for="explode-range">
@@ -139,17 +153,46 @@
             </div>
           </section>
 
-          <section class="panel-section" id="speed-section">
-            <h2>Speed preset <span class="hint">time scaling only</span></h2>
-            <div class="segmented full" id="speed-group" role="group" aria-label="Speed preset">
-              <button class="seg" data-speed="0.5" type="button" aria-pressed="false">0.5×</button>
-              <button class="seg active" data-speed="1" type="button" aria-pressed="true">1×</button>
-              <button class="seg" data-speed="2" type="button" aria-pressed="false">2×</button>
-              <button class="seg" data-speed="4" type="button" aria-pressed="false">4×</button>
+          <section class="panel-section" id="payload-section">
+            <h2>Payload &amp; counterbalancing <span class="hint">idealized demo</span></h2>
+            <div class="payload-controls">
+              <div class="payload-control">
+                <label for="payload-a-range"><span>Cart A payload</span><output id="cb-a-kg" class="mono">150 kg</output></label>
+                <div class="payload-inputs">
+                  <input id="payload-a-range" type="range" min="0" max="200" step="5" value="150" aria-label="Cart A payload slider (kg)" />
+                  <input id="payload-a-num" type="number" min="0" max="200" step="5" value="150" aria-label="Cart A payload (kg)" />
+                </div>
+              </div>
+              <div class="payload-control">
+                <label for="payload-b-range"><span>Cart B payload</span><output id="cb-b-kg" class="mono">200 kg</output></label>
+                <div class="payload-inputs">
+                  <input id="payload-b-range" type="range" min="0" max="200" step="5" value="200" aria-label="Cart B payload slider (kg)" />
+                  <input id="payload-b-num" type="number" min="0" max="200" step="5" value="200" aria-label="Cart B payload (kg)" />
+                </div>
+              </div>
             </div>
-            <button id="btn-auto" class="ctrl toggle" type="button" aria-pressed="false">
-              <span class="toggle-indicator"></span> Auto demonstration
-            </button>
+            <p class="micro">0–200 kg per cart · 200 kg is a provisional target, not a verified safe working load.</p>
+            <div class="scenario-grid" id="payload-scenarios" role="group" aria-label="Payload scenarios">
+              <button class="seg" data-scenario="nominal" type="button">200/150</button>
+              <button class="seg" data-scenario="reduced" type="button">180/100</button>
+              <button class="seg" data-scenario="equal" type="button">200/200</button>
+              <button class="seg" data-scenario="heavierAscending" type="button">150/200</button>
+              <button class="seg" data-scenario="empty" type="button">Empty</button>
+            </div>
+            <dl class="readout compact" id="cb-readout">
+              <div><dt>Descending</dt><dd id="cb-descending">Cart B · 200 kg</dd></div>
+              <div><dt>Ascending</dt><dd id="cb-ascending">Cart A · 150 kg</dd></div>
+              <div><dt>Mass difference</dt><dd id="cb-diff">50 kg</dd></div>
+              <div><dt>Condition</dt><dd id="cb-condition">Gravity-assisted</dd></div>
+              <div><dt>Ideal net gravity force</dt><dd id="cb-force">—</dd></div>
+              <div><dt>Ideal gravity energy</dt><dd id="cb-energy">—</dd></div>
+              <div><dt>Braking required</dt><dd id="cb-brake">—</dd></div>
+              <div><dt>Simulated speed</dt><dd id="cb-speed">0.00 m/s</dd></div>
+              <div><dt>Drive state</dt><dd id="cb-drive">Stopped</dd></div>
+              <div><dt>Safety state</dt><dd id="cb-safety">Normal</dd></div>
+            </dl>
+            <button id="btn-payload-reset" class="ctrl ghost small" type="button">Reset payloads (200 descending / 150 ascending)</button>
+            <p class="micro" id="cb-disclaimer">Idealized point-mass estimates only — ignore rope mass, friction, sheave inertia, wind and drivetrain losses. Not a motor-sizing basis and not a measured electricity saving.</p>
           </section>
 
           <section class="panel-section">
@@ -189,7 +232,7 @@
               <button class="view" data-preset="upper" type="button">Upper station</button>
               <button class="view" data-preset="motor" type="button">Motor / gearbox</button>
               <button class="view" data-preset="bull" type="button">Bull wheel</button>
-              <button class="view" data-preset="guides" type="button">Guide sheaves</button>
+              <button class="view" data-preset="guides" type="button">Guide wheels (8)</button>
               <button class="view" data-preset="trolley" type="button">Trolley / hanger</button>
               <button class="view" data-preset="follow" type="button">Follow carrier</button>
               <button class="view" data-preset="cartA" type="button">Cart A</button>
@@ -201,6 +244,19 @@
               <button class="view" data-preset="return" type="button">Return wheel</button>
               <button class="view" data-preset="cargo" type="button">Cargo close-up</button>
               <button class="view" data-preset="terminations" type="button">Terminations</button>
+              <button class="view" data-preset="bullSection" type="button">Bull cross-section</button>
+              <button class="view" data-preset="bullHub" type="button">Bull spokes / hub</button>
+              <button class="view" data-preset="uphillGuides" type="button">Uphill guides</button>
+              <button class="view" data-preset="downhillGuides" type="button">Downhill guides</button>
+              <button class="view" data-preset="supportAssembly" type="button">Support assembly</button>
+              <button class="view" data-preset="downhillRouting" type="button">Downhill routing</button>
+              <button class="view" data-preset="uphillRouting" type="button">Uphill routing</button>
+              <button class="view" data-preset="gearbox" type="button">Gearbox &amp; shaft</button>
+              <button class="view" data-preset="tensioning" type="button">Tensioning</button>
+              <button class="view" data-preset="midpoint" type="button">Midpoint clearance</button>
+              <button class="view" data-preset="ropeSeparation" type="button">Track vs haul rope</button>
+              <button class="view" data-preset="exploded" type="button">Exploded view</button>
+              <button class="view" data-preset="counterbalance" type="button">Counterbalancing</button>
             </div>
             <div class="btn-row two">
               <button id="btn-reset-view" class="ctrl ghost" type="button">Reset view</button>
@@ -419,6 +475,7 @@
         <div class="modal-body">
           <div class="bom-summary" id="bom-summary"></div>
           <div id="bom-rows"></div>
+          <div id="bom-delta"></div>
           <h3>How to read this table</h3>
           <p>
             Each line is a budget envelope inside the brief's INR 9–10 lakh project allocation with an INR 9.5 lakh balanced

@@ -7,6 +7,9 @@ export {
   budgetAllowanceText,
   budgetStatusText,
   PHASE_3A_UNCOSTED,
+  PHASE_3B_DELTA,
+  PHASE_3B_UNPRICED,
+  PHASE_3B_BUDGET_NOTE,
   LANE_TERMINOLOGY,
 } from '../src/engineering/bom';
 export { PRINCIPLE_STEPS } from '../src/ui/components';

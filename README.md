@@ -1,6 +1,6 @@
 # Mountain Agricultural Goods Ropeway — Interactive 3D Prototype
 
-An offline, browser-based, real-time 3D working prototype of a **single-span, reversible bicable agricultural goods ropeway** set on a compact artificial mountain. It was built as an illustrative kinematic demonstration for a presentation on 16 December 2026. **Phase 3A** extends the simulation to a **two-track-rope, two-cart counterbalanced** prototype: two stationary, exactly parallel track ropes carry Cart A and Cart B in synchronised opposite directions, with simulated overspeed protection and a debug fault-injection control.
+An offline, browser-based, real-time 3D working prototype of a **single-span, reversible bicable agricultural goods ropeway** set on a compact artificial mountain. It was built as an illustrative kinematic demonstration for a presentation on 16 December 2026. **Phase 3A** extended the simulation to a **two-track-rope, two-cart counterbalanced** prototype: two stationary, exactly parallel track ropes carry Cart A and Cart B in synchronised opposite directions, with simulated overspeed protection and a debug fault-injection control. **Phase 3B** refines the mechanics: spoked grooved bull wheels, eight guide wheels (four downhill over/under routing guides and four uphill support rollers) on eight individual support assemblies, revised travel geometry, a payload/counterbalancing dashboard, reverse-direction control and gravity-assisted E-stop behaviour. Final Phase 3B results are in [`PHASE_3B_FINAL_REPORT.md`](PHASE_3B_FINAL_REPORT.md).
 
 ![Overview — idle](docs/screenshots/01-overview-idle.png)
 
@@ -59,12 +59,12 @@ The scene is a complete single-span bicable ropeway on an artificial agricultura
 | Area | Content |
 |---|---|
 | **Artificial mountain** | Irregular, asymmetric hill (nominal 3.35 m / 11.0 ft; ridges reach ≈ 3.85 m / 12.6 ft, inside the stated 10–15 ft band; ≈ 6.7 × 5.9 m base) with rock outcrops, grass/soil blending, stepped cultivation terraces, leafy crop rows, a winding maintenance path, a cut upper bench and a vertical site sign. It is a heightfield, not a cone, prism or disguised tower. |
-| **Lower terminal** | Loading deck 0.90 m (≈ 3.0 ft) above ground, stairs, shelter frame, control pedestal, and a driven **bull wheel** mounted on a concrete plinth under the deck. |
+| **Lower terminal** | Loading deck 0.92 m (≈ 3.0 ft) above ground, 4.3 × 2.4 m (`uA = −1.3 … uD = 3.0`), stairs, shelter frame, control pedestal, and a driven **bull wheel** mounted on a concrete plinth under the deck. |
 | **Drive train** | Horizontal electric motor, coupling, gearbox, vertical output shaft and flange, brake disc with caliper, bearings and bearing housings, mounting skid and guards — an illustrative power path from motor to bull wheel. |
 | **Guide sheaves** | Two grooved idler/deflection sheaves on the return leg of the re-solved haul-rope loop (guide A +57.4° CCW, guide B −32.6° CW), with individual axle brackets. |
-| **Upper terminal** | Unloading deck 3.00 m above ground on a cut bench, return sheave on its carriage, rock-anchored plinth, railings, access stair and a short shelter. |
+| **Upper terminal** | Unloading deck 3.10 m above ground on a cut bench, 3.2 × 2.4 m, return wheel on its carriage, rock-anchored plinth, railings, access stair and a short shelter. |
 | **Simplified upper return support** | The return wheel is carried on a tensioner/carriage frame; both track ropes terminate in saddles beyond both wheel stations. |
-| **Ropes** | **Two fixed track ropes** — stationary dark galvanised strands on exactly parallel lanes at ±0.45 m from the centreline, each anchored at both ends with the same illustrative sag (`track-rope` / `track-rope-b`). **Moving haul rope** — continuous closed loop re-solved with mixed-sense guidance: straight carry leg at v = −0.45 m, straight return leg at v = +0.45 m, loop around both guide sheaves, bearing moving strand markers and travelling over the bull wheel and return wheel. |
+| **Ropes** | **Two fixed track ropes** — stationary dark galvanised strands on exactly parallel lanes at ±0.55 m from the centreline (separation 1.10 m), each anchored at both ends with the same illustrative sag (`track-rope` / `track-rope-b`). **Moving haul rope** — continuous closed loop solved with mixed-sense guidance: straight carry leg at v = −0.55 m, straight return leg at v = +0.55 m, loop around the lower bull wheel, the four downhill routing guide wheels (over/under), the upper return wheel and the four uphill support rollers, bearing moving strand markers. |
 | **Trolleys & carriers** | Two counterbalanced carts: **Cart A** (`trolley`) rides lane A and **Cart B** (`trolley-b`) rides lane B in the opposite direction, with `s_B = travelLength − s_A`. Each has two-roller grooved trolley wheels (illustrative enlarged flanged wheels, radius 0.12 m, wheelbase 0.38 m), placeholder retention keeper plates, an adjustable grip onto the haul rope below, a world-vertical hanger with a small damped swing, and a produce basket loaded with crates, sacks and straps. |
 
 All geometry and textures are generated at runtime from code (no image, model or font files are downloaded).
@@ -174,13 +174,13 @@ Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such a
 A single `SimulationController` owns all motion state; the 3D scene, the HUD and the technical overlay only *read* it. Nothing in the scene animates on its own timer.
 
 - **Working plane** — the rope loop lies in a plane inclined at **9.53°** (rise 2.45 m over 14.60 m horizontal, 14.80 m along the plane) — the approved illustrative simplification.
-- **Haul-rope loop (Phase 3A re-solve)** — a closed loop solved numerically from four circles with mixed wrap senses: bull wheel R **0.45 m** at (0, 0) CCW, return wheel R **0.45 m** at (D, 0) CCW, guide B r 0.16 m at (1.00, 0.61) CW, guide A r 0.16 m at (0.50, 0.55) CCW (D = 14.8041 m). Both guide sheaves lie on the return side after the return line and before the bull wheel. Signed wraps: bull **+155.2°**, return **+180.0°**, guide A **+57.4°**, guide B **−32.6°**; total signed turning **+360.0°**; loop length **32.566 m**. Full derivation: [`docs/DUAL_CART_GEOMETRY_DERIVATION.md`](docs/DUAL_CART_GEOMETRY_DERIVATION.md).
-- **Two parallel track ropes** — Lane A at `v = −laneOffset = −0.45 m`, Lane B at `v = +laneOffset = +0.45 m` (constant separation 0.900 m), both stationary at normal offset 0.38 m with the same illustrative 0.12 m sag over the free span. They are modelled as two separate meshes (`track-rope`, `track-rope-b`) with no motion update.
-- **Counterbalanced dual-cart travel** — Cart A runs on lane A and Cart B on lane B; both cover the same **12.01 m** travel per lane between the lower stop (u = 1.80 m) and upper stop (u = 13.80 m, i.e. D − 1.00 m). Their stations are coupled by `s_B = travelLength − s_A`, so the carts are always at mirror positions and move in opposite directions. When Cart A arrives at the upper terminal, Cart B arrives at the lower terminal (and vice versa).
+- **Haul-rope loop (Phase 3B final)** — a closed loop solved numerically from **six circles** with mixed wrap senses: lower bull wheel R **0.55 m** at (0, 0) CCW, downhill routing guide D-A1 r 0.14 m CW, D-A2 r 0.14 m CCW, upper return wheel R **0.55 m** at (D, 0) CCW, downhill routing guide D-B1 r 0.14 m CCW, D-B2 r 0.14 m CW, with `D = 14.804137935050456 m`. Signed wraps: bull **+194.1°**, D-A1 **−35.74°** (over), D-A2 **+28.12°** (under), return **+180.0°**, D-B1 **+23.15°** (over), D-B2 **−29.63°** (under); total signed turning **+360.0°**; loop length **33.14785955810443 m**. The four uphill support rollers (U-A1/U-A2/U-B1/U-B2 at `u = 13.3041 / 13.8241 m`, `v = ±0.69 m`) touch the straight legs with zero wrap. Full derivation: [`docs/DUAL_CART_GEOMETRY_DERIVATION.md`](docs/DUAL_CART_GEOMETRY_DERIVATION.md).
+- **Two parallel track ropes** — Lane A at `v = −laneOffset = −0.55 m`, Lane B at `v = +laneOffset = +0.55 m` (constant separation 1.100 m), both stationary at normal offset 0.38 m with the same illustrative 0.12 m sag over the free span starting at `u = 2.28 m`. They are modelled as two separate meshes (`track-rope`, `track-rope-b`) with no motion update.
+- **Counterbalanced dual-cart travel** — Cart A runs on lane A and Cart B on lane B; both cover the same **10.057050 m** travel per lane (`carrierVerticalTravel = 1.653566 m`) between the lower stop (`lowerStopU = 2.80 m`) and upper stop (`upperStopU = 12.854138 m`, i.e. D − 1.95 m). Stop sag is 0.0023 m (lower) and 0.0128 m (upper). Their stations are coupled by `s_B = travelLength − s_A`, so the carts are always at mirror positions and move in opposite directions. When Cart A arrives at the upper terminal, Cart B arrives at the lower terminal (and vice versa).
 - **Motion profile** — trapezoidal speed profile: acceleration and deceleration 0.25 m/s², nominal speed 0.30 m/s (the 2×/4× presets scale elapsed time, not this monitored speed), terminal approach caps speed so the carts stop exactly at the stops. The simulation delta is clamped to 50 ms per step.
 - **Synchronised motion** — bull wheel, return wheel, guide sheaves (guide A CCW, guide B CW via negated scene rotation), motor shaft, brake disc, both carts' trolley wheels (opposite rotation signs), both hangers' damped swing and the signed haul-rope texture flow are all driven from the same signed net rope travel. `ropeTravel` is signed, so wheel rotation reverses correctly on downhill runs. Neither fixed track rope moves.
 - **Trolleys and hangers** — each trolley stays aligned to the inclined plane at its lane offset on its track rope; each basket group counter-rotates so its hanger hangs vertically, and a damped pendulum model gives a small lateral swing (clamped to 5°) during acceleration and braking. Wheel radius 0.12 m, wheelbase 0.38 m, frame/clamp envelope and placeholder retention keeper plates are illustrative `ILL/ENG` geometry pending final mechanical design.
-- **Simulated overspeed protection (Phase 3A)** — the controller divides actual speed by the time-scale to obtain **monitored nominal line speed** `|v| / speedScale` and compares it with `nominalSpeed × 1.25 = 0.375 m/s`. On trip it latches `overspeedLatched`, enters `FAULT`, flashes the HUD pill, applies emergency braking at 2.0 m/s² and blocks all drive commands until `Safety reset`. `Simulate overspeed` injects a runaway target of `nominalSpeed × 1.6 × speedScale` (unscaled 1.6× nominal, so 0.48 m/s at 1×), which crosses the threshold in roughly 1.5 s. Normal operation at 1×, 2× and 4× never trips because the monitor divides out the time-scale. This is a software supervision simulation only; no physical governor, overspeed counterweight, second brake or certification is modelled or implied (deferred to Phase 3B / engineering validation).
+- **Simulated overspeed protection (Phase 3A)** — the controller divides actual speed by the time-scale to obtain **monitored nominal line speed** `|v| / speedScale` and compares it with `nominalSpeed × 1.25 = 0.375 m/s`. On trip it latches `overspeedLatched`, enters `FAULT`, flashes the HUD pill, applies emergency braking at 2.0 m/s² and blocks all drive commands until `Safety reset`. `Simulate overspeed` injects a runaway target of `nominalSpeed × 1.6 × speedScale` (unscaled 1.6× nominal, so 0.48 m/s at 1×), which crosses the threshold in roughly 1.5 s. Normal operation at 1×, 2× and 4× never trips because the monitor divides out the time-scale. This is a software supervision simulation only; no physical governor, overspeed counterweight, second brake or certification is modelled or implied (hardware realisation remains an engineering-validation item).
 - **Brake** — spring-applied / released when running; caliper pads visibly close on the disc when applied.
 - **Auto demonstration** — up → dwell → down → dwell; interrupted by any manual command, Stop or E-stop. After E-stop or an overspeed fault, Safety reset is required before anything moves again.
 
@@ -211,25 +211,28 @@ Key registry values:
 | Mountain height | 3.35 m (≈ 11.0 ft) | UPA/ILL (inside stated 10–15 ft range) |
 | Mountain base footprint / centre | ≈ 6.7 × 5.9 m at (5.0, 0.0) m | ILL with **UNC** note |
 | Upper bench | elevation 2.80 m, ≈ 3.9 × 3.4 m | ILL |
-| Lower terminal deck | 0.90 m (≈ 3.0 ft) | UPA/ILL (inside stated 3–4 ft range) |
-| Upper terminal deck | 3.00 m | ILL |
-| Bull / return wheel pitch radius | 0.45 m / 0.45 m | ILL (illustrative Phase 3A enlargement) |
-| Lane offset (centreline to each track rope) | 0.45 m (Lane A −0.45 m, Lane B +0.45 m; separation 0.90 m) | ILL |
-| Guide sheaves (return leg) | r 0.16 m at (u,v) = (0.50, 0.55) guide A and (1.00, 0.61) guide B | ILL |
-| Haul-rope loop length | 32.566 m | derived |
+| Lower terminal deck | 0.92 m (≈ 3.0 ft), 4.3 × 2.4 m (`uA = −1.3 … uD = 3.0`) | UPA/ILL (inside stated 3–4 ft range) |
+| Upper terminal deck | 3.10 m, 3.2 × 2.4 m | ILL |
+| Bull / return wheel pitch radius | 0.55 m / 0.55 m (spoked, grooved, retaining flanges) | ILL (illustrative Phase 3B enlargement) |
+| Lane offset (centreline to each track rope) | 0.55 m (Lane A −0.55 m, Lane B +0.55 m; separation 1.10 m) | ILL |
+| Guide wheels (8, each on its own support assembly) | 4 downhill routing guides D-A1/D-A2/D-B1/D-B2 r 0.14 m (over/under) + 4 uphill zero-wrap rollers U-A1/U-A2/U-B1/U-B2 r 0.14 m at `u = 13.3041 / 13.8241`, `v = ±0.69 m` | ILL |
+| Haul-rope loop length | 33.14785955810443 m (6-circle loop) | derived |
 | Track-rope offset above haul plane | 0.38 m | ILL |
 | Track-rope visual sag (free span only) | 0.12 m | ILL |
 | Rope diameters (track / haul) | 24 mm / 12 mm | ENG (illustrative sizes, not selected) |
 | Trolley wheel radius / wheelbase | 0.12 m / 0.38 m | ILL (enlarged illustrative wheels, not final hardware) |
 | Placeholder retention geometry | gap 0.03 m, thickness 0.016 m, width 0.05 m | ILL (placeholder only) |
-| Carrier travel per lane | ≈ 12.01 m (lower stop u = 1.80 m, upper stop u = D − 1.00 m = 13.80 m) | derived |
+| Carrier travel per lane | **10.057050 m** (`carrierVerticalTravel = 1.653566 m`; lower stop u = 2.80 m, upper stop u = 12.854138 m; stop sag 0.0023 / 0.0128 m) | derived |
+| Hanger length / lateral offset / basket-rig drop | 0.325 m / 0.1 m / 0.087 m (`0.052 + 0.035 m`) | ILL |
+| Basket floors vs decks | lower 1.74 m vs 0.92 m; upper 3.40 m vs 3.10 m (built lower floor 1.7438 m) | derived |
+| Clearance result | worst rope gap 0.0266 m, worst support gap 0.1242 m, zero hits; 31/31 geometry checks | derived |
 | Simulated nominal speed / accel / emergency decel | 0.30 m/s / 0.25 m/s² / 2.0 m/s² | ILL |
 | Overspeed simulation | monitor `|v| / speedScale` vs 1.25× nominal (0.375 m/s); fault-injection target 1.6× nominal | ILL (simulated supervision only) |
 | Gearbox ratio (visual only) | 20 : 1 | ILL |
 | Combined budget / allocation / target | ₹15.0 L / ₹9–10 L / ₹9.5 L | UPR / UPA |
 | Payload (per cart / system), dead weight, motor power & torque, brake torque, gearbox rating, rope tensions, foundation loads, slope stability, wind load, support-wheel linkage, certification | **`null` / undefined** | ENG / PVAL / UNC |
 
-The registry is presentational only: no value in it is a hardware specification.
+The registry is presentational only: no value in it is a hardware specification. Values in this table are the Phase 3B final values; the parameter registry remains classified `ILL`/`ENG`/`UNA` as labelled.
 
 ---
 
@@ -240,9 +243,9 @@ The registry is presentational only: no value in it is a hardware specification.
 3. **Lower-terminal interpretation.** The “3–4 ft lower terminal” reference was interpreted as the working deck height: the deck sits at 0.90 m (≈ 3.0 ft) and the bull-wheel centre at 1.62 m. This is an illustrative reading, not a confirmed dimension.
 4. **No invented ratings.** Motor power, payload, rope tensions, brake torque, gearbox rating and certifications do not appear anywhere as numbers.
 5. **Budget is context, not a quotation.** INR 9–10 lakh (target 9.5) inside a combined INR 15 lakh programme is shown as allocation only; no supplier pricing, capacity or physical feasibility is claimed. **Phase 3A adds zero BOM lines and zero allowances**; BOM totals remain Low ₹9.00 L / Target ₹9.50 L / High ₹10.00 L.
-6. **Phase 3A illustrative dual-cart hardware is not a specification.** The enlarged 0.45 m pitch radius (= lane offset), 0.12 m trolley wheel radius, 0.38 m wheelbase and all placeholder retention keeper-plate dimensions (`retentionGap`, `retentionThickness`, `retentionWidth`) are classified `ILL/ENG` scene values to show the kinematic arrangement. Final wheel/gauge figures, offset retention guide-wheel detail, counterweight purpose/coupling/travel and the “transformer-style” support-wheel linkage are unresolved Phase 3B / engineering items; the support-wheel linkage is deliberately undefined (`UNC`), not separately modelled and carries no BOM line.
+6. **Phase 3B illustrative hardware is not a specification.** The 0.55 m pitch radius (= lane offset), 0.14 m guide wheels, 0.12 m trolley wheel radius, 0.38 m wheelbase and placeholder retention keeper-plate dimensions (`retentionGap`, `retentionThickness`, `retentionWidth`) are classified `ILL/ENG` scene values to show the kinematic arrangement. Phase 3B models the eight guide wheels on eight individual fixed support assemblies (inspector wording uses the stakeholder term “transformer”); the assembly is illustrative `ILL` geometry, not a structural design, and carries no priced BOM line. Final wheel/gauge figures, counterweight purpose/coupling/travel and engineering validation remain open.
 7. **Simulated overspeed protection is a software demonstration only.** The monitor, fault-injection button, `FAULT` latch, emergency braking and trip counter exist solely inside the simulation. No mechanical overspeed governor, overspeed counterweight, independent second brake, sensor, wiring or certification is modelled or implied; those require professional design and validation (Phase 3B / ENG / PVAL).
-8. **Payload-per-cart ambiguity remains open.** Whether the stated payload is per cart or for the system as a whole is not resolved and is flagged `UNC`; no payload number is asserted.
+8. **Payload figures are provisional.** Phase 3B adds a payload/counterbalancing dashboard with per-cart inputs 0–200 kg (default 200 kg descending / 150 kg ascending). The 200 kg value is a provisional target, not a verified safe working load; payload-per-cart vs payload-per-system remains unresolved (`UNC`). Gravity force and energy figures are idealised point-mass estimates only, with friction, inertia, wind and drive-train losses ignored, and are not a motor-sizing basis or validated load capacity.
 
 ---
 
@@ -451,4 +454,18 @@ uncommitted pending review.
 - Payload-per-cart vs payload-per-system clarification and final BOM re-baseline within the
   budget envelope.
 
-No Phase 3B work, commits, pushes or deployments were performed in this stage.
+No commits, pushes or deployments were performed in Phase 3A.
+
+---
+
+## 13. Phase 3B mechanical refinement — final status (20 December 2026)
+
+Branch `phase-3b-mechanical-refinement` (based on `fea640b` = Phase 3A = `main`). **All Phase 3B work is uncommitted.** Full record: [`PHASE_3B_FINAL_REPORT.md`](PHASE_3B_FINAL_REPORT.md).
+
+- **Final geometry:** `lowerStopU = 2.8`, `upperStopU = 12.8541`, `travelLength = 10.057050`, `carrierVerticalTravel = 1.653566`, `hangerLength = 0.325`, `deckLength = 4.3` (lower deck `uA = −1.3 … uD = 3.0`), `hangerSideOffset = 0.1`, `basketRigDrop = 0.087`, stop sag 0.0023 / 0.0128 m, basket floors 1.74 m / 3.40 m, built lower basket floor 1.7438 m, lane separation 1.10 m.
+- **Mechanics:** spoked/grooved bull + return wheels, 8 guide wheels on 8 individual fixed support assemblies (inspector wording uses the stakeholder term “transformer”), `buildBullSectionModel` cross-section display, guards, motor/gearbox and tensioning.
+- **Payload and safety:** payload/counterbalancing dashboard (`PAYLOAD_SCENARIOS`, `PAYLOAD_DISCLAIMER`; idealised point-mass estimates only, not a validated load capacity), reverse-direction control, gravity-assisted descent/E-stop logic.
+- **Camera presets:** 31 total (13 Phase 3B preset views including bull cross-section, bull spokes/hub, uphill/downhill guides, support assembly, downhill/uphill routing, gearbox & shaft, tensioning, midpoint clearance, track vs haul rope, exploded view, counterbalancing).
+- **Clearance fix:** stop moved 0.6 m (clears D-A1/A2 supports ≥ 0.124 m), deck extended to `uD = 3.0`, hanger lengthened to 0.325 m, hanger lateral offset 0.1 m. Worst rope gap 0.0266 m (A rear-wall slat), worst support gap 0.1242 m, zero hits; translation-invariant along travel.
+- **Final verification:** `npx tsc --noEmit` clean; `npx vitest run` **118/118** in 7 files; `geometryChecks()` **31/31**; `npm run build` OK (`dist/assets/index-BYNZ63-h.js` 891.38 kB / gzip 242.31 kB, CSS `index-DxqI1lyA.css` 25.60 kB); `scripts/qa-cdp.mjs` **36/36 gates** with 0 console lines and 7 responsive viewports; `scripts/prod-gate-qa.mjs` **7/7**; 53 PNG files in `docs/screenshots/`.
+- **Limitations:** illustrative kinematic prototype only — goods only, not certified, no validated load capacity; Phase 3B hardware remains unpriced (BOM totals stay ₹9.00 / ₹9.50 / ₹10.00 lakh); headless SwiftShader gives no real-GPU FPS; test-only `vitest`/`tinypool` advisories remain without upgrade.

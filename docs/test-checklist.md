@@ -1,14 +1,15 @@
 # Test & acceptance checklist — recorded results
 
 **Project:** Mountain Agricultural Goods Ropeway — interactive 3D prototype
-**Recorded:** 16 December 2026, evening session (Phase 1/2); Phase 3A final run 18 December 2026
+**Recorded:** 16 December 2026, evening session (Phase 1/2); Phase 3A final run 18 December 2026; Phase 3B final run 20 December 2026
 **Workspace:** `C:\Hardware Project\mountain-ropeway`
 
 > **Note on scope.** Sections 1–6 preserve the Phase 1 and Phase 2 sign-off records (50 tests,
-> 27 screenshots, 40 registry entries at those points). Section 7 records the earlier Phase 3A
-> run (66 tests in 5 files, 32 screenshots). The **current final results for the Phase 3A
-> two-track-rope / two-cart prototype** are at the end of this file under **Phase 3A remediation
-> verification**: 89 tests in 6 files, 41 registry entries, 36 screenshots, 30/30 QA gates, 7/7
+> 27 screenshots, 40 registry entries at those points). Section 7 and the Phase 3A remediation
+> section preserve the Phase 3A records (66 tests in 5 files / 32 screenshots, then 89 tests in
+> 6 files / 36 screenshots / 30/30 QA gates). The **current final results for the Phase 3B
+> mechanical-refinement build** are at the end of this file under **Phase 3B final verification**:
+> 118 tests in 7 files, 31/31 geometry checks, 53 PNG files, 36/36 QA gates, 7/7
 > production-surface gates, 0 console lines, BOM totals unchanged.
 
 ## Environment used for verification
@@ -28,9 +29,11 @@
 
 | Evidence | Location |
 |---|---|
-| Full browser-QA log (final run) | `docs/screenshots/qa-log.txt` |
-| Browser-QA structured report (final run) | `docs/screenshots/report.json` |
-| Screenshots (final run) | `docs/screenshots/01-overview-idle.png` … `10-notes.png`, `06b-inspector-bull-wheel.png`, `07-preset-*.png` |
+| Full browser-QA log (final run) | `docs/screenshots/qa-log.txt` — **stale intermediate Phase 3B transcript; carries a notice only.** Use the structured files below. |
+| Browser-QA gate results (current) | `docs/screenshots/qa-gates.json` (36/36 gates true) |
+| Browser-QA structured report (current) | `docs/screenshots/report.json` (travel 10.057050 m) |
+| Production-surface gate (current) | `docs/screenshots/prod-gate.json` (7/7 gates true) |
+| Screenshots (current) | `docs/screenshots/` — 53 PNG files (39 numbered, 10 `07-preset-*`, 4 responsive) |
 | Earlier debug/probe screenshots | Deleted — only the final run is kept in `docs/screenshots/` |
 
 ---
@@ -429,7 +432,7 @@ Existing images were regenerated only after the gates passed. New or re-taken fo
 - Browser QA runs on headless Edge software WebGL; no real-GPU frame rate was measured.
 - Dual-cart hardware implied by Phase 3A is disclosed as **uncosted**; the Phase 2 BOM totals
   (rupee 9.00 / 9.50 / 10.00 lakh) are unchanged and were not re-baselined.
-- Phase 3B items were not started.
+- (Phase 3A record) Phase 3B items were not started in Phase 3A; Phase 3B is now complete and recorded in the final section at the end of this file.
 
 ### Independent re-audit residuals (R1–R6, Q1–Q12)
 
@@ -461,4 +464,44 @@ and prod gate were re-run.
 Final counts after these fixes: **89 / 89 tests** in 6 files (`regressions.test.ts` 23),
 **build** `index.html` 26.67 kB / `index-BcYuLLfx.js` 809.72 kB (gzip 219.97) /
 `index-DA7p_NEE.css` 23.25 kB (gzip 5.78), **QA gate 30/30**, **prod gate 7/7**,
-`--self-test` exit 1, **36 screenshots**.
+`--self-test` exit 1, **36 screenshots** (Phase 3A).
+
+---
+
+## Phase 3B final verification (20 December 2026, current build)
+
+Branch `phase-3b-mechanical-refinement` (based on `fea640b` = Phase 3A = `main`). **No commit, push, merge or deploy.** Full record: `PHASE_3B_FINAL_REPORT.md`.
+
+### Commands and results
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | **clean** (0 errors) |
+| `npx vitest run` | **118/118 pass, 7 files** (`phase3b.test.ts` 19/19) |
+| `.tmp/verify3b.ts` geometry probe | **31/31 `geometryChecks()` PASS**, 3-state clearance scans, zero hits; worst rope gap 0.0266 m (A rear-wall slat), worst support gap 0.1242 m |
+| `npm run build` | **OK** — `dist/assets/index-BYNZ63-h.js` 891.38 kB / gzip 242.31 kB; CSS `index-DxqI1lyA.css` 25.60 kB; built in 2.18 s |
+| `node scripts/qa-cdp.mjs "http://127.0.0.1:5180/?qa=1" docs/screenshots` | **36/36 gates PASS**, 0 console lines, 7 responsive viewports PASS (390/430/834/1366/1440/1600/1920) |
+| `node scripts/qa-cdp.mjs --self-test` | 0/1, exit 1 (expected: deliberate injected failure) |
+| `node scripts/prod-gate-qa.mjs "http://127.0.0.1:5180" docs/screenshots` | **7/7 PASS**, exit 0 |
+
+All commands were run after the final camera-preset edits on the current build. Evidence: `docs/screenshots/qa-gates.json` (36/36), `docs/screenshots/report.json` (travel 10.057050 m), `docs/screenshots/prod-gate.json` (7/7).
+
+### Final geometry values
+
+`lowerStopU = 2.8 m`, `upperStopU = 12.854138 m`, `travelLength = 10.057050 m`, `carrierVerticalTravel = 1.653566 m`, `hangerLength = 0.325 m`, `deckLength = 4.3 m` (lower deck `uA = -1.3 … uD = 3.0`, elevation 0.92 m), upper deck 3.10 m (3.2 × 2.4 m), `hangerSideOffset = 0.1 m`, `basketRigDrop = 0.087 m` (`0.052 + 0.035 m`), stop sag 0.0023 m (lower) / 0.0128 m (upper), basket floors 1.74 m / 3.40 m, built lower basket floor 1.7438 m, lane offset 0.55 m / separation 1.10 m, bull/return pitch radius 0.55 m, six-circle loop length 33.14785955810443 m, 8 guide wheels on 8 individual support assemblies.
+
+### Screenshot review (manual, filename-labelled montages)
+
+- Reviewed montages `m2`–`m8` (covers `12`, `13`, `15`, `16`, `17`, `17a`, `17b`, `19`, `20-fault-latched`, `09`, `10`, `11`, `30`–`35`, `14`, `08`, `07-preset-*`) and full-size `36-payload-counterbalancing-dashboard.png` and `37-estop-gravity-braking.png`. Earlier review covered `m1` (`02`, `03`, `06`, `06b`), `01`, `04`, `05`, `18`, `23`–`29`, `38`, `39`.
+- No visual defect found: bull/return wheels are thick spoked rims with grooves, guide wheels sit on individual supports, no floating or clipped parts seen, payload dashboard shows the idealised disclaimer and consistent values, E-stop screenshot shows latched state.
+- Downhill routing `28-preset-downhill-routing.png` compared with both stakeholder sketch JPEGs (preserved in repo root): the sketch is a coarse schematic (big bull wheel, two support wheels per side uphill and downhill, “transformer” supports, track rope both sides) without a labelled over/under order; the screenshot shows the four downhill guide wheels on individual supports at the lower station with the rope routed over A1/under A2 and over B1/under B2 as specified by the solved geometry (locked by `geometryChecks()` and tests). No defect found.
+- QA-generated screenshots were not regenerated during this review.
+
+### Limitations and open advisories
+
+- Illustrative kinematic prototype only — goods only; **not certified, no validated load capacity, no physical engineering approval**. Payload figures are idealised point-mass estimates.
+- Phase 3B hardware remains unpriced; BOM totals stay ₹9.00 / ₹9.50 / ₹10.00 lakh.
+- Headless SwiftShader WebGL gives no real-GPU FPS measurement; label overlap suppression is heuristic; mobile ≤940 px controls are one drawer tap away; footer Notes hidden at narrow widths.
+- Test-only `vitest`/`tinypool` advisories remain; no dependency upgrade was made (major version required).
+- `docs/screenshots/qa-log.txt` is stale and replaced by a notice; the final run transcript was not saved. The structured JSON evidence is current.
+- No known open functional bugs.

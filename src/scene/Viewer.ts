@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { params } from '../config/parameters';
 import {
+  guideWheels,
   lowerSaddleU,
   planeDistance,
   ropeLocalToWorld,
@@ -87,13 +88,13 @@ const PRESETS: Record<string, Preset> = {
   bull: {
     id: 'bull',
     label: 'Bull wheel',
-    eye: [-13.2, 3.35, 4.6],
-    target: [-10.9, 1.72, 0],
+    eye: [-12.5, 3.05, -2.25],
+    target: [-11.0, 1.62, 0],
   },
   return: {
     id: 'return',
     label: 'Return wheel',
-    eye: [0.4, 5.6, 6.4],
+    eye: [1.0, 6.43, -2.86],
     target: [3.6, 4.15, 0],
   },
   terminations: {
@@ -111,9 +112,9 @@ const PRESETS: Record<string, Preset> = {
   },
   guides: {
     id: 'guides',
-    label: 'Guide sheaves',
-    eye: [-9.2, 2.9, 3.2],
-    target: [-10.45, 1.45, -0.32],
+    label: 'Guide wheels (all 8)',
+    eye: [-7.2, 4.6, 4.4],
+    target: [-8.2, 2.4, 0.1],
   },
   trolley: {
     id: 'trolley',
@@ -148,6 +149,84 @@ const PRESETS: Record<string, Preset> = {
     label: 'Top / site plan',
     eye: [-3.4, 30, 0.7],
     target: [-3.4, 0, 0.5],
+  },
+  bullSection: {
+    id: 'bullSection',
+    label: 'Bull-wheel cross-section',
+    eye: [-12.3, 1.85, -1.15],
+    target: [-13.45, 1.38, -0.02],
+  },
+  bullHub: {
+    id: 'bullHub',
+    label: 'Bull-wheel spokes & hub',
+    eye: [-10.15, 4.0, -2.45],
+    target: [-11.0, 1.55, 0],
+  },
+  uphillGuides: {
+    id: 'uphillGuides',
+    label: 'Uphill guide wheels',
+    eye: [0.4, 5.0, 2.3],
+    target: [2.4, 3.95, -0.02],
+  },
+  downhillGuides: {
+    id: 'downhillGuides',
+    label: 'Downhill guide wheels',
+    eye: [-11.4, 4.2, 1.7],
+    target: [-9.55, 1.68, 0],
+  },
+  supportAssembly: {
+    id: 'supportAssembly',
+    label: 'Individual support assembly',
+    eye: [-8.2, 3.05, -1.6],
+    target: [-9.6, 1.48, -0.41],
+  },
+  downhillRouting: {
+    id: 'downhillRouting',
+    label: 'Downhill over/under routing',
+    eye: [-10.3, 3.9, 1.35],
+    target: [-9.4, 1.93, 0.45],
+  },
+  uphillRouting: {
+    id: 'uphillRouting',
+    label: 'Uphill straight routing',
+    eye: [0.2, 4.9, 2.6],
+    target: [2.45, 3.92, 0],
+  },
+  gearbox: {
+    id: 'gearbox',
+    label: 'Motor, gearbox & shaft',
+    eye: [-12.3, 1.85, -1.12],
+    target: [-11.2, 1.28, 0],
+  },
+  tensioning: {
+    id: 'tensioning',
+    label: 'Rope tensioning',
+    eye: [1.1, 3.95, 0],
+    target: [2.8, 3.45, 0],
+  },
+  midpoint: {
+    id: 'midpoint',
+    label: 'Carrier midpoint clearance',
+    eye: [-3.7, 4.5, 8.6],
+    target: [-3.7, 1.5, 0],
+  },
+  ropeSeparation: {
+    id: 'ropeSeparation',
+    label: 'Track rope vs haul rope',
+    eye: [-7.0, 2.8, 2.2],
+    target: [-8.95, 2.2, 0.45],
+  },
+  exploded: {
+    id: 'exploded',
+    label: 'Exploded mechanical view',
+    eye: [-14.6, 4.6, 8.2],
+    target: [-10.6, 1.8, 0.15],
+  },
+  counterbalance: {
+    id: 'counterbalance',
+    label: 'Counterbalancing demonstration',
+    eye: [-3.6, 5.0, 11.8],
+    target: [-3.6, 1.55, 0],
   },
 };
 
@@ -719,18 +798,33 @@ export class Viewer {
 
     // Component labels.
     this.label('LOWER TERMINAL', vec(-11, 2.65, 0.1), this.techGroup);
-    this.label('BULL WHEEL · FIXED AXIS', vec(-11.35, 2.05, 0.55), this.techGroup, 'dim');
-    this.label('GUIDE SHEAVE A', worldPoint(params.drive.guideA.u, params.drive.guideA.v, 0.12), this.techGroup, 'dim');
-    this.label('GUIDE SHEAVE B', worldPoint(params.drive.guideB.u, params.drive.guideB.v, 0.12), this.techGroup, 'dim');
+    this.label('DRIVE BULL WHEEL · SPOKED / GROOVED', vec(-11.35, 2.32, 0.55), this.techGroup, 'dim');
+    const downA1 = guideWheels.find((w) => w.id === 'D-A1');
+    const downA2 = guideWheels.find((w) => w.id === 'D-A2');
+    const upA1 = guideWheels.find((w) => w.id === 'U-A1');
+    if (downA1) {
+      const p = worldPoint(downA1.u, downA1.v, 0.12);
+      this.label('DOWNHILL GUIDE A1 · OVER', p, this.techGroup, 'dim');
+    }
+    if (downA2) {
+      const p = worldPoint(downA2.u, downA2.v, 0.12);
+      this.label('DOWNHILL GUIDE A2 · UNDER', p, this.techGroup, 'dim');
+    }
+    if (upA1) {
+      const p = worldPoint(upA1.u, upA1.v, 0.12);
+      this.label('UPHILL SUPPORT ROLLERS (4)', p, this.techGroup, 'dim');
+    }
+    this.label('INDIVIDUAL GUIDE-WHEEL SUPPORT', vec(-9.63, 2.62, 0.52), this.techGroup, 'dim');
     this.label('MOTOR + GEARBOX', vec(-11.75, 1.55, 0.55), this.techGroup, 'dim');
     const lane = params.ropeway.laneOffset;
     this.label('TRACK ROPE A · FIXED', worldPoint(planeDistance * 0.46, -lane, 0.72), this.techGroup);
     this.label('TRACK ROPE B · FIXED', worldPoint(planeDistance * 0.56, lane, 0.72), this.techGroup);
     this.label('MOVING HAUL ROPE', worldPoint(planeDistance * 0.62, 0, -0.1), this.techGroup);
-    this.label('UPPER RETURN WHEEL · TENSION SIDE', vec(3.9, 4.75, 0.3), this.techGroup, 'dim');
+    this.label('UPPER RETURN WHEEL · PASSIVE / TENSION SIDE', vec(3.9, 4.95, 0.3), this.techGroup, 'dim');
     this.label('UPPER TERMINAL', vec(3.6, 3.45, -1.5), this.techGroup);
     this.label('UPPER ANCHORS A/B', worldPoint(upperSaddleU, 0, 0.55), this.techGroup, 'dim');
     this.label('LOWER ANCHORS A/B', worldPoint(lowerSaddleU, 0, 0.55), this.techGroup, 'dim');
+    this.label('BULL-WHEEL CROSS-SECTION · 2.6× MODEL', vec(-13.45, 1.86, 0.1), this.techGroup, 'dim');
     this.label('TERRACED CROPS', vec(2.1, 2.15, -2.2), this.techGroup, 'dim');
     this.label('CARRIER A', vec(0.35, 0.62, 0), this.ropeway.trolley, 'dim');
     this.label('CARRIER B', vec(0.35, 0.62, 0), this.ropeway.trolleyB, 'dim');
@@ -761,9 +855,9 @@ export class Viewer {
     this.label('14.60 m  ·  47.9 ft  wheel-centre span', vec(-3.7, lowZ + 0.28, yLine), this.dimensionGroup, 'dimension');
 
     const riseX = 3.6;
-    addLine([vec(riseX, 1.62, yLine), vec(riseX, 4.07, yLine)]);
-    addLine([vec(riseX - 0.18, 1.62, yLine), vec(riseX + 0.18, 1.62, yLine)]);
-    addLine([vec(riseX - 0.18, 4.07, yLine), vec(riseX + 0.18, 4.07, yLine)]);
+    addLine([vec(riseX, 1.7, yLine), vec(riseX, 4.15, yLine)]);
+    addLine([vec(riseX - 0.18, 1.7, yLine), vec(riseX + 0.18, 1.7, yLine)]);
+    addLine([vec(riseX - 0.18, 4.15, yLine), vec(riseX + 0.18, 4.15, yLine)]);
     this.label('2.45 m rise · 9.5° working plane', vec(riseX + 0.8, 2.9, yLine), this.dimensionGroup, 'dimension');
 
     const mx = 6.9;
@@ -1031,6 +1125,41 @@ export class Viewer {
         if (n === 'trolley-wheel') add(o, vec(0, 1, 0), 0.26);
         else if (n === 'trolley-body' || n === 'trolley-cap') add(o, vec(0, 1, 0), 0.16);
         else if (n === 'retainer-plate') add(o, vec(0, -1, 0), 0.14);
+      });
+    }
+    // Wheel assemblies: rim lifts axially, flange rings and spokes spread,
+    // hub and shaft separate; each individual support's beam, posts and base
+    // plates lift clear of the deck.
+    const wheelParts = (wheel: THREE.Object3D): void => {
+      wheel.traverse((o) => {
+        const n = o.name;
+        if (!n) return;
+        if (/-rim$/.test(n)) add(o, vec(0, 1, 0), 0.16);
+        else if (/-flange-(near|far)$/.test(n)) add(o, vec(0, n.endsWith('near') ? 1 : -1, 0), 0.14);
+        else if (/-spoke$/.test(n)) add(o, vec(0, 1, 0), 0.07);
+        else if (/-hub$/.test(n) || /-hub-(barrel|boss)$/.test(n)) add(o, vec(0, -1, 0), 0.12);
+        else if (/-shaft$/.test(n)) add(o, vec(0, -1, 0), 0.18);
+      });
+    };
+    wheelParts(this.ropeway.bull);
+    wheelParts(this.ropeway.returnWheel);
+    for (const rig of this.ropeway.guideRigs) wheelParts(rig.wheel);
+    for (const support of [this.ropeway.bullSupport, this.ropeway.returnSupport]) {
+      support.traverse((o) => {
+        const n = o.name;
+        if (!n) return;
+        if (/-yoke-beam$/.test(n)) add(o, vec(0, 1, 0), 0.2);
+        else if (/-yoke-post$/.test(n)) add(o, vec(0, 0, n.includes('-post-b') ? 1 : -1), 0.14);
+        else if (/base-plate$/.test(n)) add(o, vec(0, -1, 0), 0.1);
+      });
+    }
+    for (const rig of this.ropeway.guideRigs) {
+      rig.support.traverse((o) => {
+        const n = o.name;
+        if (!n) return;
+        if (/-yoke-beam$/.test(n)) add(o, vec(0, 1, 0), 0.12);
+        else if (/-yoke-post$/.test(n)) add(o, vec(0, 0, n.includes('-post-b') ? 1 : -1), 0.08);
+        else if (/base-plate$/.test(n)) add(o, vec(0, -1, 0), 0.06);
       });
     }
     add(this.ropeway.hanger, vec(0, -1, 0), 0.3);

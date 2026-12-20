@@ -31,8 +31,17 @@ const {
   MODEL_STATUS_LABEL,
   componentCountByBomCategory,
 } = mod;
-const { BOM_CATEGORIES, bomTotals, formatLakh, budgetAllowanceText, PHASE_3A_UNCOSTED, LANE_TERMINOLOGY } =
-  mod;
+const {
+  BOM_CATEGORIES,
+  bomTotals,
+  formatLakh,
+  budgetAllowanceText,
+  PHASE_3A_UNCOSTED,
+  PHASE_3B_DELTA,
+  PHASE_3B_UNPRICED,
+  PHASE_3B_BUDGET_NOTE,
+  LANE_TERMINOLOGY,
+} = mod;
 const { PRINCIPLE_STEPS } = mod;
 
 const esc = (s) => String(s).replace(/\|/g, '\\|');
@@ -60,10 +69,12 @@ edit the registry instead and re-run the generator.*
 ## 1. Purpose and scope
 
 This report documents every component in the centralised engineering registry that drives the
-Phase 2 prototype: the searchable component directory, the 3D inspector, the working-principle
+Phase 2 / Phase 3B prototype: the searchable component directory, the 3D inspector, the working-principle
 tour and the preliminary bill of materials. For each entry it records what the component is,
 what it does, how it works, why the concept was chosen, what is still undefined and what must be
-validated before any real build.
+validated before any real build. Phase 3B entries cover the spoked grooved/flanged bull and
+return wheels, eight guide wheels and eight individual fixed guide-wheel support assemblies
+(stakeholder terminology: "transformer").
 
 **Registry size:** ${ENGINEERING_COMPONENTS.length} components across
 ${COMPONENT_CATEGORIES.length} discipline categories (${COMPONENT_CATEGORIES.join(', ')}).
@@ -246,6 +257,13 @@ Every line is subject to engineering review, site verification, quantity surveyi
 competitive tendering. The prototype does not price hardware against vendor data — no vendor
 prices, no certifications and no approvals appear anywhere in this document.
 
+**Phase 3B status.** The Phase 3B mechanical refinement (two spoked grooved/flanged bull-wheel
+assemblies, eight spoked guide wheels, eight individual fixed guide-wheel support assemblies,
+associated bearings/shafts/hardware, revised structural supports and guards) is **not separately
+priced**. The ₹9.00 / ₹9.50 / ₹10.00 lakh totals below remain the retained planning envelopes,
+not a fully costed Phase 3B procurement estimate. Final procurement costing is pending — see
+section 7 for the transparent Phase 3B budget-delta table and unpriced items list.
+
 ## 2. Totals against the framework
 
 | Scenario | Total | Inside INR 9–10 L? |
@@ -313,12 +331,34 @@ arrangement drawn in the prototype.
 wording mixed "lane offset" and "lane separation"; this document uses offset for the
 centreline-to-rope distance and separation for the rope-to-rope distance only.
 
-## 7. Controls
+## 7. Phase 3B mechanical refinement — budget delta (unpriced)
+
+${PHASE_3B_BUDGET_NOTE}
+
+| Item | Change | Quantity | Category | Budget basis | Costing status |
+| --- | --- | --- | --- | --- | --- |
+${PHASE_3B_DELTA.map(
+  (r) =>
+    `| ${esc(r.item)} | ${esc(r.change)} | ${esc(r.quantity)} | ${esc(r.category)} | ${esc(r.basis)} | ${esc(r.note)} |`,
+).join('\n')}
+
+### Phase 3B components with no price assigned
+
+${PHASE_3B_UNPRICED.map((x) => `- ${x}`).join('\n')}
+
+No supplier quotations exist for any Phase 3B item. The retained category allowances in
+section 3 are **not** evidence that the Phase 3B scope is fully funded; a procurement costing
+exercise against the revised quantities is still required.
+
+## 8. Controls
 
 - Low ≤ target ≤ high for every category (asserted in \`tests/phase2.test.ts\`).
 - Totals must stay within INR 9–10 lakh with a ${formatLakh(9.5)} target (asserted in tests).
 - The 3D inspector's budget text is derived from this file through
   \`budgetAllowanceText()\` / \`budgetStatusText()\` — there are no hard-coded duplicates.
+- The Phase 3B delta rows, unpriced list and pending-costing note are generated from
+  \`PHASE_3B_DELTA\`, \`PHASE_3B_UNPRICED\` and \`PHASE_3B_BUDGET_NOTE\` in \`src/engineering/bom.ts\`
+  and are also rendered in the in-app BOM dialog (asserted in \`tests/phase3b.test.ts\`).
 `;
 
   writeFileSync('docs/BILL_OF_MATERIALS.md', md);

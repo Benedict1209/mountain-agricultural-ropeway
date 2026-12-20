@@ -54,19 +54,20 @@ export const params = {
     lower: {
       /** ILL lower station x. */
       x: -11.0,
-      /** UPA 2.95 ft deck, inside the stated 3-4 ft lower-terminal range. */
-      deckElevation: 0.9,
-      deckLength: 3.6,
+      /** UPA 3.02 ft deck, inside the stated 3-4 ft lower-terminal range. */
+      deckElevation: 0.92,
+      /** ILL deck u-span (uA -1.3 .. uD 3.0) covering the guides, stop and limit switches. */
+      deckLength: 4.3,
       deckWidth: 2.4,
-      /** ILL bull-wheel centre height above ground; underside clears the 0.90 m deck. */
-      bullCentreZ: 1.62,
+      /** ILL bull-wheel centre height above ground; flange underside clears the deck. */
+      bullCentreZ: 1.7,
     },
     upper: {
       /** ILL upper station centre, vertically above the upper return wheel. */
       x: 3.6,
-      /** ILL upper station deck sits on the cut bench. */
-      deckElevation: 3.0,
-      deckLength: 2.8,
+      /** ILL upper station deck sits on the cut bench and clears the hill behind it. */
+      deckElevation: 3.1,
+      deckLength: 3.2,
       deckWidth: 2.4,
     },
   },
@@ -79,11 +80,11 @@ export const params = {
     /**
      * ILL lateral spacing from the machine centreline to each of the two
      * parallel track-rope lanes (lane A at -laneOffset, lane B at +laneOffset).
-     * Must equal the bull and return wheel pitch radii so the uphill (carry)
-     * and downhill (return) haul-rope legs are both true straight tangents.
-     * Illustrative enlarged value, pending final mechanical design.
+     * Equals the bull and return wheel pitch radii so the long uphill and
+     * downhill haul-rope legs are true straight tangents.
+     * Phase 3B illustrative enlarged value, pending final mechanical design.
      */
-    laneOffset: 0.45,
+    laneOffset: 0.55,
     /**
      * ILL normal offset of both fixed track ropes above the haul-rope plane.
      * Clearance is axial (along the working-plane normal): this offset must
@@ -93,14 +94,19 @@ export const params = {
     trackRopeOffsetNormal: 0.38,
     /** ILL visual sag of both fixed track ropes, free span only. */
     trackSag: 0.12,
-    sagStartU: 1.9,
+    sagStartU: 2.28,
     sagEndMargin: 0.7,
     /** ILL track-rope anchor saddles, outboard of both wheel stations. */
     lowerSaddleU: -1.15,
     upperSaddleMargin: 1.15,
-    /** ILL carrier travel stops, inside the guide sheaves. */
-    lowerStopU: 1.8,
-    upperStopMarginU: 1.0,
+    /**
+     * ILL carrier travel stops, clear of the lower routing guides and upper
+     * support rollers. Phase 3B: the lower stop sits 0.6 m past the A2
+     * routing wheel so the parked basket and hanger clear the guide rims
+     * (measured >= 59 mm) instead of interpenetrating them.
+     */
+    lowerStopU: 2.8,
+    upperStopMarginU: 1.95,
   },
 
   rope: {
@@ -118,18 +124,41 @@ export const params = {
      * ILL bull wheel pitch radius = lane offset (illustrative enlarged wheel,
      * not a final hardware dimension).
      */
-    bullPitchRadius: 0.45,
-    bullWidth: 0.075,
-    /** ILL lower-station guide / deflection sheave pitch radius (CW on guide B, CCW on guide A). */
-    guidePitchRadius: 0.16,
-    guideWidth: 0.048,
+    bullPitchRadius: 0.55,
+    /** ILL overall rim/groove/flange axial width. */
+    bullWidth: 0.12,
+    /** ILL raised retaining-flange height above the rope pitch radius. */
+    bullFlangeHeight: 0.06,
+    /** ILL radial spoke count (visual assumption, not a manufacturing detail). */
+    bullSpokes: 8,
     /**
-     * ILL guide sheave centres in rope-frame (u,v). Placeholder coordinates of
-     * the mixed-sense loop; guide B's v must equal laneOffset + guidePitchRadius
-     * so the upper return leg is a straight tangent at v = +laneOffset.
+     * ILL lower-station routing / deflection guide wheel pitch radius.
+     * Four routing wheels (two per lane) form the downhill over/under route.
      */
-    guideA: { u: 0.5, v: 0.55 },
-    guideB: { u: 1.0, v: 0.61 },
+    guidePitchRadius: 0.14,
+    guideWidth: 0.07,
+    guideFlangeHeight: 0.035,
+    guideSpokes: 5,
+    /**
+     * ILL downhill routing guide centres in rope-frame (u, v), solved so the
+     * loop closes with straight lane legs at v = -/+laneOffset:
+     *   bull(CCW) -> A1(over,CW) -> A2(under,CCW) -> return(CCW) ->
+     *   B1(over,CCW) -> B2(under,CW) -> bull.
+     * A2's exit and B1's entry are the long straight lane legs.
+     */
+    guideRouting: {
+      a1: { u: 1.39, v: -0.51 },
+      a2: { u: 1.797, v: -0.41 },
+      b1: { u: 1.434, v: 0.41 },
+      b2: { u: 1.096, v: 0.57 },
+    },
+    /**
+     * ILL uphill support roller positions, measured downhill from the upper
+     * return-wheel centre (u = planeDistance - offset). Two per lane; each
+     * roller sits outboard of its lane so the straight haul rope rests on it
+     * with zero wrap. These are tangent supports, not loop circles.
+     */
+    guideSupportOffsets: [1.5, 0.98] as const,
     /** ILL drive train scene dimensions. */
     motorShaftRadius: 0.085,
     motorLength: 0.66,
@@ -144,8 +173,10 @@ export const params = {
 
   returnWheel: {
     /** ILL upper return wheel pitch radius = lane offset (illustrative enlarged wheel). */
-    pitchRadius: 0.45,
-    width: 0.062,
+    pitchRadius: 0.55,
+    width: 0.12,
+    flangeHeight: 0.06,
+    spokes: 8,
   },
 
   trolley: {
@@ -173,13 +204,28 @@ export const params = {
 
   carrier: {
     pivotDrop: 0.1,
-    hangerLength: 0.26,
+    /**
+     * ILL hanger bar length. Phase 3B: 0.26 -> 0.325 m drops the basket 65 mm
+     * so the basket's rear-wall top slat passes below the haul rope (which
+     * runs ~39 mm inside the old top slat at the rear of the load) instead of
+     * grazing through it.
+     */
+    hangerLength: 0.325,
     basketDepth: 0.28,
     basketLength: 0.58,
     basketWidth: 0.44,
     swingClampDeg: 5,
     swingDamping: 0.32,
     effectivePendulumLength: 0.5,
+  },
+
+  payload: {
+    /** UPR nominal target only, not a verified safe working load. */
+    maxKg: 200,
+    defaultDescendingKg: 200,
+    defaultAscendingKg: 150,
+    /** ILL standard gravity used only for idealized demonstration calculations. */
+    gravity: 9.81,
   },
 
   sim: {

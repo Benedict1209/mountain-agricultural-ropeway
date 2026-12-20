@@ -70,31 +70,59 @@ export const laneOffset = R.laneOffset;
 export const bullRadius = params.drive.bullPitchRadius;
 export const returnRadius = params.returnWheel.pitchRadius;
 export const guideRadius = params.drive.guidePitchRadius;
+export const bullFlangeRadius = bullRadius + params.drive.bullFlangeHeight;
+export const returnFlangeRadius = returnRadius + params.returnWheel.flangeHeight;
+export const guideFlangeRadius = guideRadius + params.drive.guideFlangeHeight;
+/** Rope centreline sits at pitch radius; groove bottom is one haul-rope radius below. */
+export const haulRopeRadius = params.rope.haulDiameter / 2;
+export const bullGrooveBottomRadius = bullRadius - haulRopeRadius;
+export const returnGrooveBottomRadius = returnRadius - haulRopeRadius;
+export const guideGrooveBottomRadius = guideRadius - haulRopeRadius;
 
 /**
  * Haul-loop circle list in travel order (signed turning = +360 deg):
- *   bull wheel (CCW) -> carry leg -> return wheel (CCW) -> return leg ->
- *   guide sheave B (CW) -> guide sheave A (CCW) -> back to the bull wheel.
  *
- * The carry leg leaves the bull wheel at its bottom contact (v = -lane) and
- * enters the return wheel at its bottom contact, so it is exactly straight:
- * an external tangent between the two same-sense equal-radius wheels.
+ *   bull wheel (CCW) -> A1 (CW, rope over the top) -> A2 (CCW, rope under
+ *   the bottom) -> straight carry leg lane A -> return wheel (CCW) ->
+ *   straight return leg lane B -> B1 (CCW, rope over the top) -> B2 (CW,
+ *   rope under the bottom) -> back to the bull wheel.
  *
- * The return leg leaves the return wheel at its top contact (v = +lane) and
- * enters guide B at its bottom contact. Keeping it straight at v = +lane
- * requires guide B's centre at v = lane + guideRadius, an internal tangent
- * between opposite-sense circles. Guide B wraps clockwise and turns the rope
- * back through the internal tangent to guide A; guide A wraps CCW and runs an
- * external tangent into the bull wheel. The signed wraps cancel to 360 deg.
+ * The long carry and return legs are exactly straight at v = -/+laneOffset
+ * because the bull and return wheels share the lane offset as pitch radius
+ * and A2/B1 are placed so their exits/entries are tangent to those lanes.
+ * The mixed-sense routing wheels at the lower station form the over/under
+ * cable route from the sketch without ever wrapping a stationary track rope.
  *
- * This mixed-sense topology is what allows two stationary, exactly parallel
- * track ropes at v = +/-laneOffset with straight haul-rope legs in both lanes.
+ * The uphill guide rollers are zero-wrap tangent side contacts on the long
+ * straight spans, so they are not loop circles; see `uphillGuideWheels`.
  */
 export const loopCircles: Circle2[] = [
   { u: 0, v: 0, r: bullRadius, sense: 1 },
+  {
+    u: params.drive.guideRouting.a1.u,
+    v: params.drive.guideRouting.a1.v,
+    r: guideRadius,
+    sense: -1,
+  },
+  {
+    u: params.drive.guideRouting.a2.u,
+    v: params.drive.guideRouting.a2.v,
+    r: guideRadius,
+    sense: 1,
+  },
   { u: planeDistance, v: 0, r: returnRadius, sense: 1 },
-  { u: params.drive.guideB.u, v: params.drive.guideB.v, r: guideRadius, sense: -1 },
-  { u: params.drive.guideA.u, v: params.drive.guideA.v, r: guideRadius, sense: 1 },
+  {
+    u: params.drive.guideRouting.b1.u,
+    v: params.drive.guideRouting.b1.v,
+    r: guideRadius,
+    sense: 1,
+  },
+  {
+    u: params.drive.guideRouting.b2.u,
+    v: params.drive.guideRouting.b2.v,
+    r: guideRadius,
+    sense: -1,
+  },
 ];
 
 export const loop = buildLoop(loopCircles);
@@ -106,14 +134,19 @@ export const bullEntryAngle = (() => {
   return Math.atan2(t.p2.v - 0, t.p2.u - 0);
 })();
 
+// Pieces in travel order: arc, line, arc, line, ... for six circles.
 export const bullWrap = loop.pieces[0];
-export const carryLine = loop.pieces[1];
-export const returnWrap = loop.pieces[2];
-export const returnLine = loop.pieces[3];
-export const guideBWrap = loop.pieces[4];
-export const guideBLine = loop.pieces[5];
-export const guideAWrap = loop.pieces[6];
-export const guideALine = loop.pieces[7];
+export const bullToA1Line = loop.pieces[1];
+export const guideA1Wrap = loop.pieces[2];
+export const guideA1ToA2Line = loop.pieces[3];
+export const guideA2Wrap = loop.pieces[4];
+export const carryLine = loop.pieces[5];
+export const returnWrap = loop.pieces[6];
+export const returnLine = loop.pieces[7];
+export const guideB1Wrap = loop.pieces[8];
+export const guideB1ToB2Line = loop.pieces[9];
+export const guideB2Wrap = loop.pieces[10];
+export const guideB2ToBullLine = loop.pieces[11];
 
 /** Trolley travel stops along u. */
 export const lowerStopU = R.lowerStopU;
@@ -152,6 +185,164 @@ export function haulLaneLocal(
 export function haulCarryLocal(u: number): { u: number; v: number; w: number } {
   return haulLaneLocal(u, 'A');
 }
+
+// ---- Guide wheel / individual support definitions ------------------------
+
+export type GuideRole = 'downhill-routing' | 'uphill-straight';
+
+export interface GuideWheelDef {
+  id: string;
+  label: string;
+  role: GuideRole;
+  lane: Lane;
+  u: number;
+  v: number;
+  /** Pitch radius (rope centreline contact radius). */
+  radius: number;
+  flangeRadius: number;
+  width: number;
+  flangeHeight: number;
+  /** Rotation sense per unit positive loop travel (+1 CCW, -1 CW). */
+  sense: 1 | -1;
+  /** Loop circle index for downhill routing guides; null for zero-wrap rollers. */
+  loopCircleIndex: number | null;
+  /** Signed wrap angle in degrees (0 for zero-wrap uphill support rollers). */
+  wrapDeg: number;
+  /** Side of the wheel centre where the rope contacts: +1 = +v side, -1 = -v side. */
+  contactSide: 1 | -1;
+  /** Rope contact point in rope-frame (support rollers only). */
+  contact: { u: number; v: number; w: number } | null;
+  /** Over/under route descriptor from the stakeholder sketch (downhill only). */
+  route: 'over' | 'under' | 'straight' | null;
+  note: string;
+}
+
+const deg = (rad: number): number => (rad * 180) / Math.PI;
+
+function arcContactSide(piece: LoopPiece | undefined): 1 | -1 {
+  if (!piece || piece.kind !== 'arc') return 1;
+  const mid = piece.a0 + piece.sweep / 2;
+  return Math.sin(mid) >= 0 ? 1 : -1;
+}
+
+function arcWrapDeg(piece: LoopPiece | undefined): number {
+  return piece && piece.kind === 'arc' ? deg(piece.sweep) : 0;
+}
+
+const downhillSpec: Array<{
+  id: string;
+  lane: Lane;
+  circleIndex: number;
+  pieceIndex: number;
+  route: 'over' | 'under';
+  note: string;
+}> = [
+  {
+    id: 'A1',
+    lane: 'A',
+    circleIndex: 1,
+    pieceIndex: 2,
+    route: 'over',
+    note: 'Lane A first routing wheel: haul rope passes over the +v side (over) before turning down toward A2.',
+  },
+  {
+    id: 'A2',
+    lane: 'A',
+    circleIndex: 2,
+    pieceIndex: 4,
+    route: 'under',
+    note: 'Lane A second routing wheel: haul rope passes under the -v side (under) and exits straight onto the uphill carry lane.',
+  },
+  {
+    id: 'B1',
+    lane: 'B',
+    circleIndex: 4,
+    pieceIndex: 8,
+    route: 'over',
+    note: 'Lane B first routing wheel: returning haul rope passes over the +v side (over) from the straight return lane.',
+  },
+  {
+    id: 'B2',
+    lane: 'B',
+    circleIndex: 5,
+    pieceIndex: 10,
+    route: 'under',
+    note: 'Lane B second routing wheel: haul rope passes under the -v side (under) before returning to the bull wheel.',
+  },
+];
+
+export const downhillGuideWheels: GuideWheelDef[] = downhillSpec.map((spec) => {
+  const c = loopCircles[spec.circleIndex];
+  const piece = loop.pieces[spec.pieceIndex];
+  return {
+    id: `D-${spec.id}`,
+    label: `Downhill routing guide wheel ${spec.id}`,
+    role: 'downhill-routing',
+    lane: spec.lane,
+    u: c.u,
+    v: c.v,
+    radius: guideRadius,
+    flangeRadius: guideFlangeRadius,
+    width: params.drive.guideWidth,
+    flangeHeight: params.drive.guideFlangeHeight,
+    sense: (c.sense ?? 1) as 1 | -1,
+    loopCircleIndex: spec.circleIndex,
+    wrapDeg: arcWrapDeg(piece),
+    contactSide: arcContactSide(piece),
+    contact: null,
+    route: spec.route,
+    note: spec.note,
+  };
+});
+
+/**
+ * Uphill guide wheels: two zero-wrap tangent support rollers per lane, placed
+ * just downhill of the upper return wheel on the long straight haul spans.
+ * Both rollers sit outboard of their lane and contact the haul rope on the
+ * side facing the lane. They never touch the fixed track ropes, which are
+ * axially separated by `trackRopeOffsetNormal`.
+ */
+export const uphillGuideWheels: GuideWheelDef[] = (() => {
+  const out: GuideWheelDef[] = [];
+  const offsets = params.drive.guideSupportOffsets;
+  for (const lane of ['A', 'B'] as const) {
+    const side: 1 | -1 = lane === 'A' ? 1 : -1;
+    const vCentre = laneLateral(lane) + (lane === 'A' ? -guideRadius : guideRadius);
+    offsets.forEach((offset, index) => {
+      const u = planeDistance - offset;
+      out.push({
+        id: `U-${lane}${index + 1}`,
+        label: `Uphill straight support roller ${lane}${index + 1}`,
+        role: 'uphill-straight',
+        lane,
+        u,
+        v: vCentre,
+        radius: guideRadius,
+        flangeRadius: guideFlangeRadius,
+        width: params.drive.guideWidth,
+        flangeHeight: params.drive.guideFlangeHeight,
+        sense: -1,
+        loopCircleIndex: null,
+        wrapDeg: 0,
+        contactSide: side,
+        contact: { u, v: laneLateral(lane), w: 0 },
+        route: 'straight',
+        note: `Zero-wrap tangent support roller on lane ${lane}; fixed outboard pedestal, independently rotating, no zigzag deflection.`,
+      });
+    });
+  }
+  return out;
+})();
+
+export const guideWheels: GuideWheelDef[] = [
+  ...downhillGuideWheels,
+  ...uphillGuideWheels,
+];
+export const guideWheelCount = guideWheels.length;
+export const supportAssemblyCount = guideWheels.length;
+
+/** Convenience lookup by guide id. */
+export const guideById = new Map(guideWheels.map((g) => [g.id, g]));
 
 // ---- Travel parameterisation -------------------------------------------
 
@@ -224,6 +415,18 @@ export function trackAtS(s: number, lane: Lane = 'A'): TrackSample {
 /** Progress 0..1 along the carrier travel. */
 export const progressOf = (s: number): number => clampTravel(s) / travelLength;
 
+/** World positions of the carrier track-rope stops and their vertical rise. */
+export const lowerCarrierTrackWorld = (() => {
+  const t = trackAtS(0, 'A').p;
+  return ropeLocalToWorld(t.u, t.v, t.w);
+})();
+export const upperCarrierTrackWorld = (() => {
+  const t = trackAtS(travelLength, 'A').p;
+  return ropeLocalToWorld(t.u, t.v, t.w);
+})();
+export const carrierVerticalTravel =
+  upperCarrierTrackWorld.z - lowerCarrierTrackWorld.z;
+
 // ---- Validation ---------------------------------------------------------
 
 export interface GeometryCheck {
@@ -231,8 +434,6 @@ export interface GeometryCheck {
   ok: boolean;
   detail: string;
 }
-
-const deg = (rad: number): number => (rad * 180) / Math.PI;
 
 /** Structural, geometric and clearance validation of the solved layout. */
 export function geometryChecks(): GeometryCheck[] {
@@ -252,31 +453,60 @@ export function geometryChecks(): GeometryCheck[] {
     `return R ${returnRadius.toFixed(3)} m vs lane ${laneOffset.toFixed(3)} m`,
   );
   push(
-    'guide-b-return-tangent',
-    Math.abs(params.drive.guideB.v - (laneOffset + guideRadius)) < 1e-9,
-    `guide B v ${params.drive.guideB.v.toFixed(3)} m vs lane+guideR ${(laneOffset + guideRadius).toFixed(3)} m`,
+    'rope-groove-seating',
+    Math.abs(bullGrooveBottomRadius - (bullRadius - haulRopeRadius)) < 1e-12 &&
+      Math.abs(guideGrooveBottomRadius - (guideRadius - haulRopeRadius)) < 1e-12,
+    `bull groove bottom ${bullGrooveBottomRadius.toFixed(3)} m, guide ${guideGrooveBottomRadius.toFixed(3)} m; rope centreline at pitch radius`,
   );
 
   const bullSweep = bullWrap.kind === 'arc' ? deg(bullWrap.sweep) : 0;
   const returnSweep = returnWrap.kind === 'arc' ? deg(returnWrap.sweep) : 0;
-  const guideASweep = guideAWrap.kind === 'arc' ? deg(guideAWrap.sweep) : 0;
-  const guideBSweep = guideBWrap.kind === 'arc' ? deg(guideBWrap.sweep) : 0;
+  const routingPieces = [guideA1Wrap, guideA2Wrap, guideB1Wrap, guideB2Wrap];
+  const routingSweeps = routingPieces.map((p) => (p.kind === 'arc' ? deg(p.sweep) : 0));
 
-  push('bull-wrap', bullSweep > 140 && bullSweep < 200, `${bullSweep.toFixed(1)} deg`);
+  push('bull-wrap', bullSweep > 140 && bullSweep < 220, `${bullSweep.toFixed(1)} deg`);
   push(
     'return-wrap',
-    returnSweep > 165 && returnSweep < 200,
+    returnSweep > 170 && returnSweep < 190,
     `${returnSweep.toFixed(1)} deg`,
   );
   push(
-    'guide-a-wrap',
-    Math.abs(guideASweep) > 4 && Math.abs(guideASweep) < 60,
-    `${guideASweep.toFixed(1)} deg (CCW)`,
+    'routing-guide-count',
+    downhillGuideWheels.length === 4,
+    `${downhillGuideWheels.length} downhill routing guide wheels (2 per lane)`,
   );
   push(
-    'guide-b-wrap',
-    guideBSweep < -4 && guideBSweep > -60,
-    `${guideBSweep.toFixed(1)} deg (CW)`,
+    'uphill-guide-count',
+    uphillGuideWheels.length === 4,
+    `${uphillGuideWheels.length} uphill straight support rollers (2 per lane)`,
+  );
+  push(
+    'guide-total-count',
+    guideWheels.length === 8,
+    `${guideWheels.length} guide wheels total`,
+  );
+  push(
+    'support-assembly-count',
+    supportAssemblyCount === 8,
+    `${supportAssemblyCount} individual support assemblies`,
+  );
+  push(
+    'routing-guide-wraps',
+    routingSweeps.every((s) => Math.abs(s) > 4 && Math.abs(s) < 60),
+    routingSweeps.map((s) => `${s.toFixed(1)}°`).join(' / '),
+  );
+  push(
+    'routing-guide-senses',
+    downhillGuideWheels.map((g) => g.sense).join(',') === '-1,1,1,-1',
+    `senses ${downhillGuideWheels.map((g) => `${g.id}:${g.sense}`).join(' ')}`,
+  );
+  push(
+    'downhill-over-under',
+    downhillGuideWheels.map((g) => `${g.route}:${g.contactSide}`).join(',') ===
+      'over:1,under:-1,over:1,under:-1',
+    downhillGuideWheels
+      .map((g) => `${g.id} ${g.route} (${g.contactSide > 0 ? '+v' : '-v'} side)`)
+      .join(', '),
   );
 
   const totalTurn = deg(
@@ -291,13 +521,13 @@ export function geometryChecks(): GeometryCheck[] {
     `total signed wrap ${totalTurn.toFixed(1)} deg (must be +360)`,
   );
 
-  // Carry leg (lane A) must be exactly straight at v = -lane so cart A's lane is true.
+  // Carry leg (lane A) must be exactly straight at v = -lane and span the stops.
   const carryOk =
     carryLine.kind === 'line' &&
     Math.abs(carryLine.p1.v + laneOffset) < 1e-9 &&
     Math.abs(carryLine.p2.v + laneOffset) < 1e-9 &&
-    Math.abs(carryLine.p1.u) < 1e-9 &&
-    Math.abs(carryLine.p2.u - planeDistance) < 1e-9;
+    carryLine.p1.u <= lowerStopU &&
+    carryLine.p2.u >= upperStopU;
   push(
     'carry-leg-straight',
     carryOk,
@@ -306,15 +536,13 @@ export function geometryChecks(): GeometryCheck[] {
       : 'not a line',
   );
 
-  // Return leg (lane B) must be exactly straight at v = +lane and span the travel range.
+  // Return leg (lane B) must be exactly straight at v = +lane and span the stops.
   const returnOk =
     returnLine.kind === 'line' &&
     Math.abs(returnLine.p1.v - laneOffset) < 1e-9 &&
     Math.abs(returnLine.p2.v - laneOffset) < 1e-9 &&
-    Math.abs(returnLine.p1.u - planeDistance) < 1e-9 &&
-    Math.abs(returnLine.p2.u - params.drive.guideB.u) < 1e-9 &&
-    returnLine.p2.u <= lowerStopU &&
-    returnLine.p1.u >= upperStopU;
+    returnLine.p1.u >= upperStopU &&
+    returnLine.p2.u <= lowerStopU;
   push(
     'return-leg-straight',
     returnOk,
@@ -337,13 +565,13 @@ export function geometryChecks(): GeometryCheck[] {
   );
 
   // Track ropes run above the haul plane (normal offset). Clearance over the
-  // wheel discs is axial, not lateral: the normal offset must clear the wheel
-  // stack half-widths plus the track-rope radius.
-  const maxWheelHalfWidth = Math.max(
-    params.drive.bullWidth,
-    params.returnWheel.width,
-    params.drive.guideWidth,
-  ) / 2;
+  // wheel stack is axial, not lateral.
+  const maxWheelHalfWidth =
+    Math.max(
+      params.drive.bullWidth,
+      params.returnWheel.width,
+      params.drive.guideWidth,
+    ) / 2;
   const axialClearance =
     params.ropeway.trackRopeOffsetNormal -
     (maxWheelHalfWidth + params.rope.trackDiameter / 2);
@@ -353,64 +581,110 @@ export function geometryChecks(): GeometryCheck[] {
     `normal offset ${params.ropeway.trackRopeOffsetNormal.toFixed(3)} m clears axial stack ${(maxWheelHalfWidth + params.rope.trackDiameter / 2).toFixed(3)} m by ${axialClearance.toFixed(3)} m`,
   );
 
-  // Trolley stops must sit on the straight lanes, clear of the guides and wheel.
-  const guideBOuterU = params.drive.guideB.u + guideRadius;
+  // Support rollers are zero-wrap tangent contacts: centre-to-rope distance = radius.
+  const supportContactOk = uphillGuideWheels.every((g) => {
+    const c = g.contact;
+    if (!c) return false;
+    return Math.abs(Math.hypot(c.u - g.u, c.v - g.v) - guideRadius) < 1e-9 && c.w === 0;
+  });
+  push(
+    'support-rollers-tangent',
+    supportContactOk,
+    uphillGuideWheels
+      .map((g) => `${g.id} @ u=${g.u.toFixed(3)} v=${g.v.toFixed(3)}`)
+      .join(', '),
+  );
+
+  // Routing guide clearances: each clear of the bull wheel and of every
+  // non-consecutive loop circle (radial gap > 30 mm).
+  const minGuideGap = (() => {
+    let min = Infinity;
+    for (let i = 0; i < loopCircles.length; i++) {
+      for (let j = i + 1; j < loopCircles.length; j++) {
+        if (j === i + 1 || (i === 0 && j === loopCircles.length - 1)) continue;
+        const d = Math.hypot(loopCircles[i].u - loopCircles[j].u, loopCircles[i].v - loopCircles[j].v);
+        min = Math.min(min, d - loopCircles[i].r - loopCircles[j].r);
+      }
+    }
+    return min;
+  })();
+  push(
+    'routing-guides-clear',
+    minGuideGap > 0.03,
+    `minimum non-consecutive wheel gap ${minGuideGap.toFixed(3)} m (illustrative visual clearance, not a manufacturing tolerance)`,
+  );
+  const minGuideBull = Math.min(
+    ...downhillGuideWheels.map((g) => Math.hypot(g.u, g.v) - bullRadius - guideRadius),
+  );
+  push(
+    'routing-guides-clear-of-bull',
+    minGuideBull > 0.03,
+    `minimum routing guide-to-bull gap ${minGuideBull.toFixed(3)} m`,
+  );
+
+  // Lower routing wheels must clear the deck and the carrier lower stop.
+  const maxRoutingOuterU = Math.max(
+    ...downhillGuideWheels.map((g) => g.u + g.flangeRadius),
+  );
   push(
     'lower-stop-clear-of-guides',
-    lowerStopU > guideBOuterU + 0.2,
-    `stop u ${lowerStopU.toFixed(2)} m vs guide B outer edge ${guideBOuterU.toFixed(2)} m`,
+    lowerStopU > maxRoutingOuterU + 0.2,
+    `stop u ${lowerStopU.toFixed(2)} m vs routing guide outer edge ${maxRoutingOuterU.toFixed(2)} m`,
+  );
+  push(
+    'sag-starts-beyond-guides',
+    sagStartU > maxRoutingOuterU,
+    `sag start u ${sagStartU.toFixed(2)} m vs routing guide outer edge ${maxRoutingOuterU.toFixed(2)} m`,
+  );
+
+  // Uphill support rollers must clear the upper carrier stop.
+  const firstSupportU = Math.min(...uphillGuideWheels.map((g) => g.u - g.flangeRadius));
+  push(
+    'upper-stop-clear-of-support-rollers',
+    upperStopU + 0.15 < firstSupportU,
+    `stop u ${upperStopU.toFixed(2)} m vs first support roller inner edge ${firstSupportU.toFixed(2)} m`,
   );
   push(
     'upper-stop-inside-return-wheel',
     upperStopU < planeDistance - returnRadius - 0.05,
     `stop u ${upperStopU.toFixed(2)} m vs return wheel ${planeDistance.toFixed(2)} m`,
   );
-  push(
-    'sag-starts-beyond-guides',
-    sagStartU > guideBOuterU,
-    `sag start u ${sagStartU.toFixed(2)} m vs guide B outer edge ${guideBOuterU.toFixed(2)} m`,
-  );
 
-  // Guide sheaves must not intersect the bull wheel or each other.
-  const gA = loopCircles[3];
-  const gB = loopCircles[2];
-  const dAB = Math.hypot(gA.u - gB.u, gA.v - gB.v);
-  push(
-    'guides-separated',
-    dAB > 2 * guideRadius + 0.02,
-    `guide centres ${dAB.toFixed(2)} m apart, need ${(2 * guideRadius).toFixed(2)} m`,
-  );
-  const dBullA = Math.hypot(gA.u, gA.v);
-  push(
-    'guide-a-clear-of-bull',
-    dBullA > bullRadius + guideRadius + 0.02,
-    `${dBullA.toFixed(2)} m vs ${(bullRadius + guideRadius).toFixed(2)} m`,
-  );
-  const dBullB = Math.hypot(gB.u, gB.v);
-  push(
-    'guide-b-clear-of-bull',
-    dBullB > bullRadius + guideRadius + 0.02,
-    `${dBullB.toFixed(2)} m vs ${(bullRadius + guideRadius).toFixed(2)} m`,
-  );
-
-  // Bull wheel must clear the lower deck.
-  const bullUnderside = lowerBullWorld.z - bullRadius;
+  // Wheels must clear their decks.
+  const bullUnderside = lowerBullWorld.z - bullFlangeRadius;
   push(
     'bull-wheel-clears-deck',
     bullUnderside > params.terminal.lower.deckElevation + 0.15,
-    `wheel underside z ${bullUnderside.toFixed(2)} m vs deck ${params.terminal.lower.deckElevation.toFixed(2)} m`,
+    `wheel flange underside z ${bullUnderside.toFixed(2)} m vs deck ${params.terminal.lower.deckElevation.toFixed(2)} m`,
+  );
+  const returnUnderside = upperReturnWorld.z - returnFlangeRadius;
+  push(
+    'return-wheel-clears-upper-deck',
+    returnUnderside > params.terminal.upper.deckElevation + 0.15,
+    `return flange underside z ${returnUnderside.toFixed(2)} m vs deck ${params.terminal.upper.deckElevation.toFixed(2)} m`,
   );
 
   // Travel length and derived station clearances.
-  push('travel-length', travelLength > 8, `${travelLength.toFixed(2)} m of carrier travel per lane`);
+  push('travel-length', travelLength > 10, `${travelLength.toFixed(2)} m of carrier travel per lane`);
 
   const lowerTrack = ropeLocalToWorld(
     lowerStopU,
     trackLocal(lowerStopU, 'A').v,
     trackLocal(lowerStopU, 'A').w,
   );
+  // Basket floor band: the parked basket must hang clear above the deck but
+  // low enough to stay inside the loading envelope. The rig hangs the cargo
+  // 0.087 m below the nominal origin - pivotDrop - hangerLength - basketDepth
+  // (shackle/yoke joint 0.052 m + timber skids 0.035 m, measured from the
+  // built cart in .tmp/basketmodel.ts), so subtract it to model the actual
+  // lowest point.
+  const basketRigDrop = 0.052 + 0.035;
   const lowerBasket =
-    lowerTrack.z - params.carrier.pivotDrop - params.carrier.hangerLength - params.carrier.basketDepth;
+    lowerTrack.z -
+    params.carrier.pivotDrop -
+    params.carrier.hangerLength -
+    params.carrier.basketDepth -
+    basketRigDrop;
   push(
     'lower-basket-above-deck',
     lowerBasket > params.terminal.lower.deckElevation + 0.25 &&
@@ -424,12 +698,31 @@ export function geometryChecks(): GeometryCheck[] {
     trackLocal(upperStopU, 'A').w,
   );
   const upperBasket =
-    upperTrack.z - params.carrier.pivotDrop - params.carrier.hangerLength - params.carrier.basketDepth;
+    upperTrack.z -
+    params.carrier.pivotDrop -
+    params.carrier.hangerLength -
+    params.carrier.basketDepth -
+    basketRigDrop;
   push(
     'upper-basket-above-deck',
     upperBasket > params.terminal.upper.deckElevation + 0.25 &&
       upperBasket < params.terminal.upper.deckElevation + 0.9,
     `basket floor ${upperBasket.toFixed(2)} m vs deck ${params.terminal.upper.deckElevation.toFixed(2)} m`,
+  );
+
+  // Midpoint clearance between the two baskets on parallel lanes.
+  const midpointGap = 2 * laneOffset - params.carrier.basketWidth;
+  push(
+    'midpoint-carrier-clearance',
+    midpointGap > 0.5,
+    `lateral basket gap ${midpointGap.toFixed(2)} m at the midpoint (lane separation ${(2 * laneOffset).toFixed(2)} m, basket width ${params.carrier.basketWidth.toFixed(2)} m)`,
+  );
+
+  // Loop length sanity.
+  push(
+    'haul-loop-length',
+    haulLoopLength > 30 && haulLoopLength < 36,
+    `${haulLoopLength.toFixed(2)} m continuous closed haul rope`,
   );
 
   return checks;

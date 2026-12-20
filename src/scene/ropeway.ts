@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { params } from '../config/parameters';
 import {
+  guideWheels,
   haulCarryLocal,
   haulLoopLength,
   loop,
@@ -13,6 +14,7 @@ import {
   upperSaddleU,
   upperStopU,
   worldToRopeLocal,
+  type GuideWheelDef,
 } from '../config/derived';
 import { sampleLoop } from '../simulation/loop';
 import { mountainHeight } from '../simulation/terrain';
@@ -22,10 +24,68 @@ import type { MaterialSet } from './materials';
 import { disposeTree } from './dispose';
 import { haulRopeFlowOffset } from './ropeFlow';
 import { ropeTexture } from './textures';
+import {
+  buildBullSectionModel,
+  buildGroovedWheel,
+  buildWheelSupportAssembly,
+  bullWheelSpec,
+  guideWheelSpec,
+  returnWheelSpec,
+  type BuiltWheel,
+} from './mechanics';
 
 const D2R = Math.PI / 180;
 
 const UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * Arc-length-parameterised closed polyline curve for the exact haul-rope loop.
+ * getPoint(t) and getPointAt(u) both map linearly onto cumulative distance, so
+ * TubeGeometry places its rings on the true solved geometry (groove pitch
+ * radius on every wrap, exact straight tangent legs).
+ */
+class PolylineCurve extends THREE.Curve<THREE.Vector3> {
+  private readonly cum: number[];
+  private readonly total: number;
+
+  constructor(private readonly points: THREE.Vector3[]) {
+    super();
+    this.cum = [0];
+    for (let i = 1; i < points.length; i++) {
+      this.cum.push(this.cum[i - 1] + points[i].distanceTo(points[i - 1]));
+    }
+    this.total =
+      this.cum[this.cum.length - 1] +
+      points[0].distanceTo(points[points.length - 1]);
+  }
+
+  getPoint(t: number, target = new THREE.Vector3()): THREE.Vector3 {
+    const wrapped = ((t % 1) + 1) % 1;
+    const d = wrapped * this.total;
+    const last = this.cum.length - 1;
+    if (d >= this.cum[last]) {
+      const seg = this.total - this.cum[last];
+      return target
+        .copy(this.points[last])
+        .lerp(this.points[0], seg > 0 ? (d - this.cum[last]) / seg : 0);
+    }
+    let lo = 0;
+    let hi = last;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.cum[mid] <= d) lo = mid;
+      else hi = mid;
+    }
+    const seg = this.cum[lo + 1] - this.cum[lo];
+    return target
+      .copy(this.points[lo])
+      .lerp(this.points[lo + 1], seg > 0 ? (d - this.cum[lo]) / seg : 0);
+  }
+
+  override getPointAt(u: number, target = new THREE.Vector3()): THREE.Vector3 {
+    return this.getPoint(u, target);
+  }
+}
 
 interface Named {
   name: string;
@@ -93,95 +153,11 @@ function batteredBox(
   return m;
 }
 
-/** Grooved sheave with spokes, axis along local +Y before orientation. */
-function makeSheave(
-  radius: number,
-  width: number,
-  spokeCount: number,
-  mats: MaterialSet,
-  name: string,
-): THREE.Group {
-  const g = new THREE.Group();
-  g.name = name;
-  const halfW = width / 2;
-  const rimInset = Math.min(0.05, radius * 0.22);
-  const hubR = Math.max(0.045, radius * 0.24);
-  const profile: [number, number][] = [
-    [hubR * 0.55, -halfW],
-    [radius - rimInset, -halfW],
-    [radius - rimInset * 0.28, -halfW * 0.62],
-    [radius, -halfW * 0.12],
-    [radius, halfW * 0.12],
-    [radius - rimInset * 0.28, halfW * 0.62],
-    [radius - rimInset, halfW],
-    [hubR * 0.55, halfW],
-  ];
-  const pts = profile.map(([r, y]) => new THREE.Vector2(r, y));
-  const geo = new THREE.LatheGeometry(pts, Math.max(24, Math.round(radius * 220)));
-  geo.computeVertexNormals();
-  const rim = new THREE.Mesh(geo, mats.galv);
-  rim.castShadow = true;
-  rim.receiveShadow = true;
-  g.add(rim);
-
-  // Hub barrel.
-  const hub = cyl(hubR, hubR, width * 1.5, 20, mats.steelDark);
-  g.add(hub);
-
-  // Machined hub cap, retaining bolts and rope seat rings: without these the
-  // wheel reads as a plain disc from above.
-  const cap = cyl(hubR * 1.06, hubR * 1.06, 0.016, 20, mats.galv);
-  cap.position.y = halfW * 0.78;
-  g.add(cap);
-  const boltGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.014, 6);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const bolt = new THREE.Mesh(boltGeo, mats.steelDark);
-    bolt.position.set(
-      Math.cos(a) * hubR * 1.34,
-      halfW * 0.78 + 0.012,
-      Math.sin(a) * hubR * 1.34,
-    );
-    g.add(bolt);
-  }
-  for (const sy of [-1, 1]) {
-    const seat = new THREE.Mesh(
-      new THREE.TorusGeometry(radius - rimInset * 0.42, radius * 0.028, 6, 64),
-      mats.rubber,
-    );
-    seat.rotation.x = Math.PI / 2;
-    seat.position.y = sy * halfW * 0.35;
-    seat.castShadow = false;
-    g.add(seat);
-  }
-
-  if (spokeCount > 0) {
-    const spokeLen = radius - rimInset - hubR * 0.7;
-    for (let i = 0; i < spokeCount; i++) {
-      const a = (i / spokeCount) * Math.PI * 2;
-      const spoke = box(
-        spokeLen,
-        width * 0.5,
-        0.018,
-        mats.steel,
-        0,
-        0,
-        0,
-        'spoke',
-      );
-      spoke.position.set(
-        Math.cos(a) * (hubR * 0.7 + spokeLen / 2),
-        0,
-        Math.sin(a) * (hubR * 0.7 + spokeLen / 2),
-      );
-      spoke.rotation.y = -a;
-      g.add(spoke);
-    }
-  }
-  return g;
-}
-
 const uB2 = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** Common individual-support inspector label (exact stakeholder wording). */
+export const SUPPORT_ASSEMBLY_LABEL =
+  'Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer.';
 
 /** Timber loading deck on a steel frame, with produce staged for loading. */
 function buildLowerStation(mats: MaterialSet): THREE.Group {
@@ -191,8 +167,12 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
   const slab = 0.22;
   const deckY = deckTop - slab / 2;
 
-  const uA = -2.05;
-  const uD = 2.55;
+  // Deck span along the incline, 4.3 m in u (uA -1.3 .. uD 3.0, matches
+  // parameters.ts), positioned to cover the lower anchor, bull wheel, four
+  // downhill routing-guide supports, the lower carrier stop (u = 2.8) and
+  // its limit-switch/over-travel stop gear (switch post at u ~ 3.04).
+  const uA = -1.3;
+  const uD = 3.0;
   const toX = (u: number): number =>
     params.terminal.lower.x +
     u * Math.cos(Math.atan2(params.ropeway.haulPlaneRise, params.ropeway.wheelCentreSpanHorizontal));
@@ -254,25 +234,26 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
     g.add(box(0.06, h, 0.06, mats.steelDark, toX(0) + 0.2, h / 2, 1.95));
   }
 
-  // Staged produce: crates and sacks waiting for the carrier.
+  // Staged produce: crates and sacks waiting for the carrier, kept clear of
+  // the routing-guide support bases and the drive headframe.
   const crateGeo = new THREE.BoxGeometry(0.34, 0.22, 0.26);
   const positions: Array<[number, number]> = [
-    [toX(1.1), 0.73],
-    [toX(1.1), 1.03],
-    [toX(0.75), 0.88],
+    [toX(-0.62), -0.78],
+    [toX(-0.62), -1.05],
+    [toX(-0.88), -0.92],
   ];
   for (const [x, y] of positions) {
     const c = new THREE.Mesh(crateGeo, mats.crate);
     c.position.set(x, deckTop + 0.11, y);
-    c.rotation.y = (y - 0.88) * 0.6;
+    c.rotation.y = (y + 0.88) * 0.6;
     c.castShadow = true;
     c.receiveShadow = true;
     g.add(c);
   }
   const sackGeo = new THREE.SphereGeometry(0.13, 12, 10);
   for (const [x, y, rot] of [
-    [toX(0.5), 0.82, 0.4],
-    [toX(0.5), 1.06, -0.5],
+    [toX(-0.3), -0.9, 0.4],
+    [toX(-0.3), -1.08, -0.5],
   ] as const) {
     const s = new THREE.Mesh(sackGeo, mats.burlap);
     s.position.set(x, deckTop + 0.11, y);
@@ -283,10 +264,10 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
   }
 
   // Electrical cabinet feeding the drive.
-  const cabX = toX(-1.55);
-  g.add(box(0.34, 0.62, 0.24, mats.painted, cabX, deckTop + 0.31, 1.0, 'power-cabinet'));
-  g.add(box(0.3, 0.02, 0.02, mats.steelDark, cabX, deckTop + 0.44, 1.13));
-  g.add(box(0.06, 0.08, 0.01, mats.safety, cabX + 0.08, deckTop + 0.22, 1.13, 'cabinet-label'));
+  const cabX = toX(-1.05);
+  g.add(box(0.34, 0.62, 0.24, mats.painted, cabX, deckTop + 0.31, 0.98, 'power-cabinet'));
+  g.add(box(0.3, 0.02, 0.02, mats.steelDark, cabX, deckTop + 0.44, 1.11));
+  g.add(box(0.06, 0.08, 0.01, mats.safety, cabX + 0.08, deckTop + 0.22, 1.11, 'cabinet-label'));
   const cabinetCable = cyl(0.016, 0.016, 0.55, 8, mats.steelDark);
   cabinetCable.rotation.x = Math.PI / 2;
   cabinetCable.position.set(cabX, deckTop + 0.12, 0.72);
@@ -294,7 +275,7 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
 
   // Stand-alone VFD enclosure on a post beside the control cabinet: the
   // schematic drive electronics that would sit between the panel and motor.
-  const vfdX = toX(-1.05);
+  const vfdX = toX(-0.55);
   g.add(cyl(0.035, 0.045, 0.5, 12, mats.steelDark).translateX(vfdX).translateY(deckTop + 0.25).translateZ(0.98));
   const vfd = box(0.24, 0.34, 0.15, mats.painted, vfdX, deckTop + 0.62, 0.98, 'vfd');
   g.add(vfd);
@@ -335,7 +316,7 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
   }
 
   // Earthing conductor, electrode and inspection pit beside the deck leg.
-  const earthX = toX(-1.86);
+  const earthX = toX(-1.18);
   const earthStrip = cyl(0.011, 0.011, deckTop + 0.45, 8, mats.safety, 'earth-strip');
   earthStrip.position.set(earthX, (deckTop + 0.45) / 2, 1.16);
   g.add(earthStrip);
@@ -346,8 +327,11 @@ function buildLowerStation(mats: MaterialSet): THREE.Group {
 }
 
 
-/** Lower drive machinery: motor, brake, coupling, gearbox and vertical output shaft. */
-function buildDrive(mats: MaterialSet): {
+/** Lower drive machinery: motor, brake, coupling, gearbox and inclined output shaft. */
+function buildDrive(
+  mats: MaterialSet,
+  wheelQuat: THREE.Quaternion,
+): {
   group: THREE.Group;
   motorGroup: THREE.Group;
   outputGroup: THREE.Group;
@@ -437,28 +421,39 @@ function buildDrive(mats: MaterialSet): {
   g.add(box(0.075, 0.05, 0.075, mats.safety, -0.25, discTop, 0, 'brake-caliper'));
   g.add(box(0.05, 0.24, 0.05, mats.steelDark, -0.25, discTop - 0.14, 0.0, 'brake-pedestal'));
 
-  // Vertical output shaft, flange and rotating marker.
+  // Inclined output shaft, flange and rotating marker. The shaft runs along
+  // the haul-plane normal ROPE_W (the bull-wheel axle) from inside the gearbox
+  // up to the lower end of the bull-wheel shaft at w = -0.34 m.
   const outputGroup = new THREE.Group();
   outputGroup.name = 'output-shaft';
-  outputGroup.position.set(0, 0.4, 0);
-  const outShaft = cyl(0.042, 0.042, 0.3, 18, mats.galv, 'drive-shaft');
+  const outputFlangePoint = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -0.34);
+  outputGroup.position.copy(outputFlangePoint).addScaledVector(ROPE_W, -0.3);
+  outputGroup.quaternion.copy(wheelQuat);
+  const outShaft = cyl(0.032, 0.032, 0.3, 18, mats.galv, 'drive-shaft');
   outShaft.position.y = 0.15;
   outputGroup.add(outShaft);
-  const flange = cyl(0.1, 0.1, 0.03, 22, mats.steelDark, 'shaft-flange');
+  const flange = cyl(0.07, 0.07, 0.03, 22, mats.steelDark, 'shaft-flange');
   flange.position.y = 0.3;
   outputGroup.add(flange);
   outputGroup.add(box(0.012, 0.09, 0.012, mats.safety, 0.0, 0.2, 0.048, 'shaft-marker'));
   g.add(outputGroup);
 
-  // Bearing pedestal around the shaft with housing, cap and plummer block.
-  const bearing = cyl(0.085, 0.085, 0.1, 20, mats.steelDark, 'shaft-bearing');
-  bearing.position.set(0, 0.52, 0);
-  g.add(bearing);
-  g.add(box(0.26, 0.08, 0.2, mats.steelDark, 0, 0.47, 0, 'bearing-housing'));
-  const bearingCap = cyl(0.07, 0.07, 0.035, 18, mats.galv, 'bearing-cap');
-  bearingCap.position.set(0, 0.6, 0);
-  g.add(bearingCap);
-  g.add(box(0.3, 0.07, 0.24, mats.steel, 0, 0.42, 0, 'plummer-block'));
+  // Static bearing fork cheeks rising from the gearbox cover to the lower
+  // bull-wheel bearing housing (which sits at w = -0.15 m from the wheel).
+  const lowerBearingLocal = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -0.15);
+  for (const sz of [-1, 1]) {
+    const cheek = box(
+      0.16,
+      0.135,
+      0.025,
+      mats.steelDark,
+      lowerBearingLocal.x,
+      0.4975,
+      sz * 0.0875,
+      'bull-bearing-yoke',
+    );
+    g.add(cheek);
+  }
 
   return { group: g, motorGroup, outputGroup };
 }
@@ -480,14 +475,14 @@ function buildUpperStation(mats: MaterialSet): THREE.Group {
     for (let iy = -1; iy <= 1; iy++) {
       minGround = Math.min(
         minGround,
-        mountainHeight(centreX + ix * 1.35, iy * 1.15),
+        mountainHeight(centreX + ix * 1.65, iy * 1.15),
       );
     }
   }
   const plinthBottom = Math.max(0.2, Math.min(minGround, deckTop - 0.65) - 0.12);
   const plinthH = deckTop - 0.16 - plinthBottom;
   const plinth = batteredBox(
-    3.15,
+    3.55,
     plinthH,
     2.75,
     0.13,
@@ -499,81 +494,66 @@ function buildUpperStation(mats: MaterialSet): THREE.Group {
   );
   g.add(plinth);
   // Capping band and formwork joints.
-  g.add(box(3.0, 0.1, 2.6, mats.concrete, centreX, deckTop - 0.11, 0, 'upper-plinth-cap'));
+  g.add(box(3.4, 0.1, 2.6, mats.concrete, centreX, deckTop - 0.11, 0, 'upper-plinth-cap'));
   for (const dz of [-0.58, 0, 0.58]) {
-    g.add(box(0.02, plinthH * 0.82, 0.04, mats.steelDark, centreX - 1.36, plinthBottom + plinthH * 0.45, dz));
+    g.add(box(0.02, plinthH * 0.82, 0.04, mats.steelDark, centreX - 1.56, plinthBottom + plinthH * 0.45, dz));
   }
   // Downhill buttresses keyed into the fill.
   for (const dz of [-0.78, 0.78]) {
-    const rib = box(0.5, plinthH * 0.9, 0.3, mats.concrete, centreX - 1.42, plinthBottom + plinthH * 0.45, dz);
+    const rib = box(0.5, plinthH * 0.9, 0.3, mats.concrete, centreX - 1.62, plinthBottom + plinthH * 0.45, dz);
     rib.rotation.z = -0.08;
     g.add(rib);
   }
 
-  const deck = box(2.8, slab, 2.4, mats.concrete, centreX, deckTop - slab / 2, 0, 'upper-deck');
+  const deckL = params.terminal.upper.deckLength;
+  const deckHalf = deckL / 2;
+  const deck = box(deckL, slab, 2.4, mats.concrete, centreX, deckTop - slab / 2, 0, 'upper-deck');
   deck.receiveShadow = true;
   g.add(deck);
 
   // Perimeter kerb.
   for (const y of [-1.22, 1.22]) {
-    g.add(box(2.8, 0.12, 0.1, mats.concrete, centreX, deckTop + 0.06, y));
+    g.add(box(deckL, 0.12, 0.1, mats.concrete, centreX, deckTop + 0.06, y));
   }
-  for (const x of [centreX - 1.42, centreX + 1.42]) {
+  for (const x of [centreX - deckHalf - 0.02, centreX + deckHalf + 0.02]) {
     g.add(box(0.1, 0.12, 2.44, mats.concrete, x, deckTop + 0.06, 0));
   }
 
   // Railings on the two lateral sides only, so the ropeway stays clear.
   for (const y of [-1.18, 1.18]) {
-    g.add(box(2.75, 0.05, 0.05, mats.safety, centreX, deckTop + 1.0, y));
-    g.add(box(2.75, 0.04, 0.04, mats.safety, centreX, deckTop + 0.55, y));
-    for (let i = 0; i <= 5; i++) {
+    g.add(box(deckL - 0.05, 0.05, 0.05, mats.safety, centreX, deckTop + 1.0, y));
+    g.add(box(deckL - 0.05, 0.04, 0.04, mats.safety, centreX, deckTop + 0.55, y));
+    for (let i = 0; i <= 6; i++) {
       g.add(
-        box(0.05, 1.0, 0.05, mats.safety, centreX - 1.35 + (2.7 * i) / 5, deckTop + 0.5, y),
+        box(0.05, 1.0, 0.05, mats.safety, centreX - deckHalf + 0.05 + ((deckL - 0.1) * i) / 6, deckTop + 0.5, y),
       );
     }
   }
 
-  // Return sheave pedestal column.
-  const wheelZ = params.terminal.lower.bullCentreZ + params.ropeway.haulPlaneRise;
-  const colH = wheelZ - 0.16 - deckTop;
-  g.add(box(0.62, 0.14, 0.62, mats.concrete, centreX, deckTop + 0.07, 0, 'pedestal-plinth'));
-  const col = cyl(0.14, 0.19, colH, 16, mats.steelDark, 'return-pedestal');
-  col.position.set(centreX, deckTop + 0.14 + colH / 2, 0);
-  g.add(col);
+  // The return wheel and the four uphill support rollers are carried by their
+  // own fixed support assemblies built in buildRopeway (portal yoke + lower
+  // pedestal), so no legacy central pedestal is drawn here.
 
-  // Tapered bearing housing.
-  const bearing = cyl(0.11, 0.15, 0.2, 18, mats.painted, 'return-bearing');
-  bearing.position.set(centreX, wheelZ - 0.2, 0);
-  g.add(bearing);
-
-  // Gusset plates.
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    const plate = box(0.05, colH * 0.75, 0.3, mats.steel, 0, 0, 0);
-    plate.position.set(
-      centreX + Math.cos(a) * 0.13,
-      deckTop + 0.16 + colH * 0.4,
-      Math.sin(a) * 0.13,
-    );
-    plate.rotation.y = -a;
-    g.add(plate);
-  }
-
-  // Light shelter frame over the arrival bay.
+  // Light shelter frame over the uphill arrival bay (kept clear of the
+  // support roller portals at the downhill edge of the deck).
   const roofY = deckTop + 1.85;
-  for (const x of [centreX - 1.0, centreX + 1.0]) {
+  const roofX0 = centreX + 0.3;
+  const roofX1 = centreX + 1.45;
+  const roofSpan = roofX1 - roofX0 + 0.12;
+  const roofMid = (roofX0 + roofX1) / 2;
+  for (const x of [roofX0, roofX1]) {
     for (const y of [-1.02, 1.02]) {
       g.add(box(0.08, 1.85, 0.08, mats.steel, x, deckTop + 0.92, y));
     }
   }
   for (const y of [-1.02, 1.02]) {
-    g.add(box(2.12, 0.1, 0.1, mats.steel, centreX, roofY, y));
+    g.add(box(roofSpan, 0.1, 0.1, mats.steel, roofMid, roofY, y));
   }
-  for (const x of [centreX - 1.0, centreX + 1.0]) {
+  for (const x of [roofX0, roofX1]) {
     g.add(box(0.1, 0.1, 2.1, mats.steel, x, roofY, 0));
   }
   for (const y of [-1.16, -0.58, 0, 0.58, 1.16]) {
-    g.add(box(2.26, 0.03, 0.58, mats.galv, centreX, roofY + 0.09, y));
+    g.add(box(roofSpan + 0.14, 0.03, 0.58, mats.galv, roofMid, roofY + 0.09, y));
   }
 
   // Staged produce at the unloading end.
@@ -590,8 +570,7 @@ function buildUpperStation(mats: MaterialSet): THREE.Group {
     g.add(c);
   }
 
-  // Upper-station local control box, E-stop column and pedestal skirt.
-  g.add(box(0.42, 0.32, 0.42, mats.steelDark, centreX, deckTop + 0.3, 0, 'wheel-pedestal'));
+  // Upper-station local control box and E-stop column.
   g.add(box(0.3, 0.48, 0.2, mats.painted, centreX + 1.12, deckTop + 0.24, -1.02, 'control-cabinet'));
   g.add(box(0.22, 0.03, 0.012, mats.galv, centreX + 1.12, deckTop + 0.4, -1.124, 'control-cabinet-label'));
   const upperPost = cyl(0.032, 0.04, 0.95, 12, mats.steelDark);
@@ -761,12 +740,27 @@ interface CartRig {
   gripArmTop: number;
 }
 
+export interface GuideWheelRig {
+  id: string;
+  def: GuideWheelDef;
+  /** Rotating grooved/flanged guide wheel group (spins about ROPE_W). */
+  wheel: THREE.Object3D;
+  /** Fixed individual support assembly group (never rotates). */
+  support: THREE.Group;
+  /** Static parts only (portal yoke, bearings, columns, base plates). */
+  staticGroup: THREE.Group;
+  built: BuiltWheel;
+}
+
 export interface RopewayAssembly {
   group: THREE.Group;
   bull: THREE.Object3D;
   returnWheel: THREE.Object3D;
-  guideA: THREE.Object3D;
-  guideB: THREE.Object3D;
+  bullSupport: THREE.Group;
+  returnSupport: THREE.Group;
+  bullSection: THREE.Group;
+  guideRigs: GuideWheelRig[];
+  guideRigById: Record<string, GuideWheelRig>;
   motorGroup: THREE.Object3D;
   outputGroup: THREE.Object3D;
   haulRope: THREE.Mesh;
@@ -929,6 +923,12 @@ function buildCart(mats: MaterialSet, name: string, arrowMat: THREE.Material): C
   g.add(gripHandle);
 
   // Rear cantilever and hanger pivot post.
+  // Phase 3B: the cantilever, pivot post and the whole gravity-hanger chain
+  // are offset laterally by hangerSideOffset (local +z) so the bar, shackle
+  // and yoke cross the haul-rope plane beside the rope (>= 44 mm edge
+  // clearance) instead of straight through it; the haul-rope grip stays
+  // centred on the rope at local z = 0 where it engages it.
+  const hangerSideOffset = 0.1;
   const frameHalf = t.frameLength / 2;
   const pivotX = -frameHalf - 0.05;
   g.add(
@@ -939,7 +939,7 @@ function buildCart(mats: MaterialSet, name: string, arrowMat: THREE.Material): C
       mats.steelDark,
       -frameHalf + 0.03,
       frameY - 0.02,
-      0,
+      hangerSideOffset,
       'cantilever',
     ),
   );
@@ -954,7 +954,7 @@ function buildCart(mats: MaterialSet, name: string, arrowMat: THREE.Material): C
       mats.steelDark,
       pivotX,
       (pivotTop + pivotBottom) / 2,
-      0,
+      hangerSideOffset,
       'hanger-pivot',
     ),
   );
@@ -970,7 +970,7 @@ function buildCart(mats: MaterialSet, name: string, arrowMat: THREE.Material): C
   // Gravity hanger and cargo.
   const hanger = new THREE.Group();
   hanger.name = 'hanger';
-  hanger.position.set(pivotX, -params.carrier.pivotDrop, 0);
+  hanger.position.set(pivotX, -params.carrier.pivotDrop, hangerSideOffset);
   g.add(hanger);
   hanger.add(
     box(
@@ -1014,85 +1014,119 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
 
   const wheelQuat = new THREE.Quaternion().setFromUnitVectors(UP, ROPE_W);
 
-  const place = (obj: THREE.Object3D, u: number, v: number, w: number): void => {
-    const p = ropeLocalToWorld(u, v, w);
-    obj.position.copy(engToScene(p.x, p.y, p.z));
-  };
-
-  // ---- Wheels -----------------------------------------------------------
-  const bull = makeSheave(
-    params.drive.bullPitchRadius,
-    params.drive.bullWidth,
-    8,
+  // ---- Bull wheels and guide wheels ------------------------------------
+  const bullBuilt = buildGroovedWheel(bullWheelSpec(), mats);
+  const bullWorld = ropeLocalToWorld(0, 0, 0);
+  const bullSupport = buildWheelSupportAssembly({
+    name: 'support-bull',
+    label: 'Lower drive bull-wheel fixed support frame and bearings',
+    wheel: bullBuilt,
     mats,
-    'bull-wheel',
-  );
-  place(bull, 0, 0, 0);
-  bull.quaternion.copy(wheelQuat);
-  group.add(bull);
+    wheelQuat,
+    deckTopWorld: params.terminal.lower.deckElevation,
+    wheelCentreZ: bullWorld.z,
+    bearingOffset: 0.15,
+    housingRadius: 0.075,
+    postLateralOffset: 0.68,
+    beamHeight: 0.07,
+    beamWidthX: 0.09,
+    postSection: 0.08,
+    baseSize: 0.26,
+    includeLowerPedestal: false,
+    includePortal: true,
+  });
+  bullSupport.group.position.copy(engToScene(bullWorld.x, bullWorld.y, bullWorld.z));
+  group.add(bullSupport.group);
+  const bull = bullBuilt.group;
 
-  const returnWheel = makeSheave(
-    params.returnWheel.pitchRadius,
-    params.returnWheel.width,
-    8,
+  const returnBuilt = buildGroovedWheel(returnWheelSpec(), mats);
+  const returnWorld = ropeLocalToWorld(planeDistance, 0, 0);
+  const returnSupport = buildWheelSupportAssembly({
+    name: 'support-return',
+    label: 'Upper passive return-wheel fixed support frame and bearings',
+    wheel: returnBuilt,
     mats,
-    'return-wheel',
-  );
-  place(returnWheel, planeDistance, 0, 0);
-  returnWheel.quaternion.copy(wheelQuat);
-  group.add(returnWheel);
+    wheelQuat,
+    deckTopWorld: params.terminal.upper.deckElevation,
+    wheelCentreZ: returnWorld.z,
+    bearingOffset: 0.15,
+    housingRadius: 0.075,
+    postLateralOffset: 0.68,
+    beamHeight: 0.07,
+    beamWidthX: 0.09,
+    postSection: 0.08,
+    baseSize: 0.26,
+    includeLowerPedestal: true,
+    includePortal: true,
+  });
+  returnSupport.group.position.copy(engToScene(returnWorld.x, returnWorld.y, returnWorld.z));
+  group.add(returnSupport.group);
+  const returnWheel = returnBuilt.group;
 
-  const guideA = makeSheave(
-    params.drive.guidePitchRadius,
-    params.drive.guideWidth,
-    0,
-    mats,
-    'guide-sheave-a',
-  );
-  place(guideA, params.drive.guideA.u, params.drive.guideA.v, 0);
-  guideA.quaternion.copy(wheelQuat);
-  group.add(guideA);
-
-  const guideB = makeSheave(
-    params.drive.guidePitchRadius,
-    params.drive.guideWidth,
-    0,
-    mats,
-    'guide-sheave-b',
-  );
-  place(guideB, params.drive.guideB.u, params.drive.guideB.v, 0);
-  guideB.quaternion.copy(wheelQuat);
-  group.add(guideB);
-
-  // Guide sheave support posts from the deck up to the bearing hubs.
-  for (const [sheave, u, v] of [
-    [guideA, params.drive.guideA.u, params.drive.guideA.v],
-    [guideB, params.drive.guideB.u, params.drive.guideB.v],
-  ] as const) {
-    const p = ropeLocalToWorld(u, v, 0);
-    const deckTop = params.terminal.lower.deckElevation;
-    const h = Math.max(0.1, p.z - 0.055 - deckTop);
-    const post = box(0.11, h, 0.11, mats.steelDark, 0, 0, 0, 'guide-post');
-    post.position.set(p.x, deckTop + h / 2, -p.y);
-    group.add(post);
-    const bearing = cyl(0.06, 0.075, 0.08, 14, mats.painted, 'sheave-bearing');
-    place(bearing, u, v, 0);
-    bearing.quaternion.copy(wheelQuat);
-    group.add(bearing);
-    // Base plate on the deck.
-    group.add(box(0.3, 0.05, 0.3, mats.steelDark, p.x, deckTop + 0.025, -p.y, 'guide-base'));
-    void sheave;
+  // Eight guide wheels (four downhill over/under routing guides + four uphill
+  // zero-wrap support rollers), each carried by its own fixed individual
+  // mechanical support assembly ("transformer" in stakeholder terminology).
+  const guideRigs: GuideWheelRig[] = [];
+  const guideRigById: Record<string, GuideWheelRig> = {};
+  for (const def of guideWheels) {
+    const built = buildGroovedWheel(guideWheelSpec(`guide-${def.id}`), mats);
+    const world = ropeLocalToWorld(def.u, def.v, 0);
+    const deckTop =
+      def.role === 'downhill-routing'
+        ? params.terminal.lower.deckElevation
+        : params.terminal.upper.deckElevation;
+    const assembly = buildWheelSupportAssembly({
+      name: `support-${def.id}`,
+      label: SUPPORT_ASSEMBLY_LABEL,
+      wheel: built,
+      mats,
+      wheelQuat,
+      deckTopWorld: deckTop,
+      wheelCentreZ: world.z,
+      bearingOffset: 0.09,
+      housingRadius: 0.032,
+      postLateralOffset: 0.235,
+      beamHeight: 0.035,
+      beamWidthX: 0.045,
+      postSection: 0.04,
+      baseSize: 0.18,
+      includeLowerPedestal: true,
+      includePortal: true,
+    });
+    assembly.group.position.copy(engToScene(world.x, world.y, world.z));
+    assembly.group.userData.guideId = def.id;
+    assembly.group.userData.role = def.role;
+    assembly.group.userData.route = def.route;
+    group.add(assembly.group);
+    const rig: GuideWheelRig = {
+      id: def.id,
+      def,
+      wheel: built.group,
+      support: assembly.group,
+      staticGroup: assembly.staticGroup,
+      built,
+    };
+    guideRigs.push(rig);
+    guideRigById[def.id] = rig;
   }
+  // ---- Bull-wheel cross-section display model ---------------------------
+  const bullSection = buildBullSectionModel(mats);
+  bullSection.position.set(-13.45, 0, 0);
+  group.add(bullSection);
 
   // ---- Ropes ------------------------------------------------------------
-  const loopPts = sampleLoop(loop.pieces, 0.025).map((s) => {
-    const p = ropeLocalToWorld(s.u, s.v, -0);
+  // Exact closed polyline along the solved loop pieces (arcs at the pitch
+  // radius, straight tangent lines). No smoothing spline is used, so the haul
+  // rope stays seated in the wheel grooves instead of being pulled off the
+  // pitch circle between samples.
+  const loopPts = sampleLoop(loop.pieces, 0.015).map((s) => {
+    const p = ropeLocalToWorld(s.u, s.v, 0);
     return engToScene(p.x, p.y, p.z);
   });
-  const haulCurve = new THREE.CatmullRomCurve3(loopPts, true, 'catmullrom', 0.2);
+  const haulCurve = new PolylineCurve(loopPts);
   const haulGeo = new THREE.TubeGeometry(
     haulCurve,
-    Math.min(1400, loopPts.length),
+    Math.min(2400, loopPts.length),
     params.rope.haulDiameter / 2,
     7,
     true,
@@ -1151,7 +1185,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   // ---- Stations ---------------------------------------------------------
   group.add(buildLowerStation(mats));
   group.add(buildUpperStation(mats));
-  const drive = buildDrive(mats);
+  const drive = buildDrive(mats, wheelQuat);
   group.add(drive.group);
   group.add(buildAnchor(mats, lowerSaddleU, params.terminal.lower.deckElevation, 'lower-anchor', 'A'));
   group.add(buildAnchor(mats, lowerSaddleU, params.terminal.lower.deckElevation, 'lower-anchor-b', 'B'));
@@ -1205,21 +1239,32 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   const wireGuard = (name: string): THREE.Group => {
     const g = new THREE.Group();
     g.name = name;
-    const panel = box(0.5, 0.34, 0.02, guardMat, 0, 0, 0, `${name}-panel`);
-    panel.material = guardMat;
-    g.add(panel);
+    // Open grille: steel perimeter frame with yellow guard bars, so the
+    // rotating parts behind stay visible for inspection instead of being
+    // hidden by a solid plate.
     g.add(box(0.5, 0.03, 0.03, mats.steelDark, 0, 0.17, 0, `${name}-frame`));
     g.add(box(0.5, 0.03, 0.03, mats.steelDark, 0, -0.17, 0, `${name}-frame`));
     for (const x of [-0.235, 0.235]) {
       g.add(box(0.03, 0.37, 0.03, mats.steelDark, x, 0, 0, `${name}-frame`));
     }
+    for (const x of [-0.15, -0.075, 0, 0.075, 0.15]) {
+      g.add(box(0.014, 0.31, 0.018, guardMat, x, 0, 0, `${name}-bar`));
+    }
+    for (const y of [-0.09, 0, 0.09]) {
+      g.add(box(0.44, 0.014, 0.018, guardMat, 0, y, 0, `${name}-bar`));
+    }
     return g;
   };
-  // Coupling / brake guard above the motor–gearbox link.
+  // Coupling / brake guard on the walkway (+v) side of the drive machinery.
+  // Kept below the bull-wheel spokes and on the far side from the -v
+  // inspection views, so the motor, coupling, brake disc, gearbox and output
+  // shaft stay visible; the two legs land on the machinery plinth.
   const guardDrive = wireGuard('guard-drive');
-  // The guard belongs on the drive machinery at the lower terminal, so take
-  // its world x from the terminal parameters rather than the scene origin.
-  guardDrive.position.set(params.terminal.lower.x - 0.35, deckL + 0.62, 0);
+  guardDrive.position.set(params.terminal.lower.x - 0.35, deckL + 0.35, 0.27);
+  for (const lx of [-0.08, 0.2]) {
+    // Legs reach down onto the machinery deck so the guard is mounted.
+    guardDrive.add(box(0.03, 0.16, 0.03, mats.steelDark, lx, -0.25, 0, 'guard-drive-leg'));
+  }
   group.add(guardDrive);
   // Bull-wheel arc guard (outboard side of the wheel).
   const guardBull = wireGuard('guard-bull');
@@ -1235,24 +1280,37 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   );
   guardBull.rotation.y = Math.PI / 2;
   guardBull.scale.set(1.15, 1.25, 1);
+  for (const sx of [-1, 1]) {
+    // Support legs down to the lower deck so the guard is mounted, not floating.
+    guardBull.add(box(0.035, 0.47, 0.035, mats.steelDark, sx * 0.17, -0.4, 0, 'guard-bull-leg'));
+  }
   group.add(guardBull);
-  // Guide-sheave nip guard.
+  // Guide-wheel nip guard: kept low and outboard on the lane A side of the
+  // lower routing cluster so it does not hide the wheels or their supports.
   const guardGuides = wireGuard('guard-guides');
-  const gp = ropeLocalToWorld(params.drive.guideB.u, params.drive.guideB.v, 0);
-  guardGuides.position.set(gp.x, deckL + 0.42, -gp.y + 0.34);
-  guardGuides.rotation.x = -0.35;
-  guardGuides.scale.set(1.3, 0.85, 1);
+  const gp = ropeLocalToWorld(1.95, -0.55, 0);
+  guardGuides.position.set(gp.x, deckL + 0.28, 1.02);
+  guardGuides.rotation.x = -0.25;
+  guardGuides.scale.set(1.25, 0.75, 1);
+  for (const sx of [-1, 1]) {
+    guardGuides.add(box(0.03, 0.24, 0.03, mats.steelDark, sx * 0.17, -0.29, 0, 'guard-guides-leg'));
+  }
   group.add(guardGuides);
-  // Upper return-wheel guard.
+  // Upper return-wheel guard: mirrors the lower bull-wheel guard on the
+  // outboard (+v) side of the upper wheel.
   const guardReturn = wireGuard('guard-return');
-  const rp = ropeLocalToWorld(planeDistance, 0, 0);
+  const rpEng = ropeLocalToWorld(planeDistance, 0, 0);
+  const rp = engToScene(rpEng.x, rpEng.y, rpEng.z);
   guardReturn.position.set(
-    rp.x - 0.2,
+    rp.x - 0.16,
     rp.y,
     rp.z + params.returnWheel.pitchRadius + 0.33,
   );
   guardReturn.rotation.y = Math.PI / 2;
   guardReturn.scale.set(1.15, 1.25, 1);
+  for (const sx of [-1, 1]) {
+    guardReturn.add(box(0.035, 0.7, 0.035, mats.steelDark, sx * 0.17, -0.51, 0, 'guard-return-leg'));
+  }
   group.add(guardReturn);
 
   // ---- Apron drainage channel and grate ----------------------------------
@@ -1359,9 +1417,11 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   const update = (state: SimState): void => {
     spinWheel(bull, state.bullAngle);
     spinWheel(returnWheel, state.returnAngle);
-    spinWheel(guideA, state.guideAngle);
-    // Guide B wraps the opposite sense (CW), so its displayed rotation is negated.
-    spinWheel(guideB, -state.guideAngle);
+    for (const rig of guideRigs) {
+      const angle =
+        state.guideAngles[rig.id] ?? rig.def.sense * (state.guideAngle ?? 0);
+      spinWheel(rig.wheel, angle);
+    }
     drive.motorGroup.rotation.x = state.motorAngle;
     spinWheel(drive.outputGroup, state.bullAngle);
 
@@ -1404,8 +1464,11 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     group,
     bull,
     returnWheel,
-    guideA,
-    guideB,
+    bullSupport: bullSupport.group,
+    returnSupport: returnSupport.group,
+    bullSection,
+    guideRigs,
+    guideRigById,
     motorGroup: drive.motorGroup,
     outputGroup: drive.outputGroup,
     haulRope,
