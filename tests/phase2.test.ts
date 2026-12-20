@@ -17,7 +17,7 @@ import {
   MODEL_STATUS_LABEL,
   searchEngineeringComponents,
 } from '../src/engineering/registry';
-import { PRINCIPLE_STEPS } from '../src/ui/components';
+import { PANEL_PRESET_ORDER, PRINCIPLE_STEPS } from '../src/ui/components';
 
 const DT = 1 / 60;
 
@@ -48,8 +48,16 @@ describe('engineering registry (Phase 2)', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const c of ENGINEERING_COMPONENTS) {
       expect(BOM_BY_ID.has(c.bomCategory), `${c.id} -> ${c.bomCategory}`).toBe(true);
-      expect(c.budgetAllowance).toBe(budgetAllowanceText(c.bomCategory));
-      expect(c.budgetStatus).toBe(budgetStatusText(c.bomCategory));
+      // Independent expectations: the rope allowance is the documented
+      // ₹1.03-1.17 L band (target ₹1.10 L) and every status is the
+      // preliminary-allowance disclaimer, not a supplier quotation.
+      if (c.bomCategory === 'rope') {
+        expect(c.budgetAllowance).toContain('1.03');
+        expect(c.budgetAllowance).toContain('1.10');
+        expect(c.budgetStatus).toContain('not a supplier quotation');
+      }
+      expect(budgetAllowanceText(c.bomCategory)).toContain('preliminary');
+      expect(budgetStatusText(c.bomCategory)).toContain('not a supplier quotation');
     }
   });
 
@@ -216,9 +224,20 @@ describe('Safety reset vs Return to home vs Reset demo', () => {
     sim.dispatch({ kind: 'start' });
     sim.dispatch({ kind: 'uphill' });
     runFor(sim, 6);
-    expect(sim.state.tripCount).toBeGreaterThanOrEqual(0);
+    // No terminal arrival yet, so the arrival counter is still zero.
+    expect(sim.state.tripCount).toBe(0);
     expect(sim.state.s).toBeGreaterThan(0.5);
     expect(sim.state.speedScale).toBe(4);
+
+    // Reset demo is refused while the machine is still moving.
+    sim.dispatch({ kind: 'resetDemo' });
+    expect(sim.state.speedScale).toBe(4);
+    expect(sim.state.s).toBeGreaterThan(0.5);
+    expect(sim.state.message).toContain('refused');
+
+    sim.dispatch({ kind: 'stop' });
+    runFor(sim, 20);
+    expect(Math.abs(sim.state.v)).toBeLessThan(1e-9);
 
     sim.dispatch({ kind: 'resetDemo' });
     expect(sim.state.s).toBe(0);
@@ -263,11 +282,20 @@ describe('working principle tour', () => {
   });
 
   it('every step preset is a real camera preset', () => {
+    // Independent expectation: the eight tour steps pin these camera presets.
+    expect(PRINCIPLE_STEPS.map((s) => s.preset)).toEqual([
+      'motor',
+      'motor',
+      'bull',
+      'guides',
+      'trolley',
+      'cargo',
+      'terminations',
+      'lower',
+    ]);
     for (const step of PRINCIPLE_STEPS) {
-      expect(step.preset).toBeTruthy();
+      expect(PANEL_PRESET_ORDER).toContain(step.preset);
     }
-    const presets = new Set(PRINCIPLE_STEPS.map((s) => s.preset));
-    expect(presets.size).toBeGreaterThanOrEqual(5);
   });
 });
 

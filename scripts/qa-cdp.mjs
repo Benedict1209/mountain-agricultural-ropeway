@@ -12,8 +12,30 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const URL = process.argv[2] ?? 'http://localhost:5180/';
-const OUT = process.argv[3] ?? 'docs/screenshots';
+// A gate accumulator, not a log: the process exits non-zero if anything fails.
+const gates = [];
+const check = (name, ok, detail) => {
+  const pass = Boolean(ok);
+  gates.push({ name, ok: pass, detail: detail ?? null });
+  console.log(`  ${pass ? 'PASS' : 'FAIL'} ${name}${detail == null ? '' : ` (${detail})`}`);
+  return pass;
+};
+const finish = () => {
+  const failed = gates.filter((g) => !g.ok);
+  console.log(`\nQA GATE: ${gates.length - failed.length}/${gates.length} checks passed`);
+  for (const f of failed) console.log(`  FAILED: ${f.name}`);
+  return failed.length === 0 ? 0 : 1;
+};
+
+// `--self-test` proves the harness can fail, without needing a running server.
+if (process.argv.includes('--self-test')) {
+  check('self-test-injected-failure', false, 'deliberate failure');
+  process.exit(finish());
+}
+
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const URL = args[0] ?? 'http://localhost:5180/';
+const OUT = args[1] ?? 'docs/screenshots';
 const EDGE =
   process.env.EDGE_PATH ??
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -132,19 +154,26 @@ const peek = () =>
     const s = v.sim.state;
     const deg = 180 / Math.PI;
     return {
-      state: s.phase, direction: s.direction, position: s.s,
+      state: s.phase, direction: s.direction, position: s.s, positionB: s.sB,
       travel: v.sim.travelLength, speed: s.v, bullAngle: s.bullAngle,
       trips: s.tripCount, brake: s.brakeEngaged, estop: s.estopLatched,
+      overspeedLatched: s.overspeedLatched, overspeedTripCount: s.overspeedTripCount,
+      faultInjection: s.faultInjection,
       message: s.message, ropeTravel: s.ropeTravel, autoStage: s.autoStage,
-      swing: s.swingAngle, speedScale: s.speedScale,
+      swing: s.swingAngle, swingB: s.swingAngleB, speedScale: s.speedScale,
       mode: v.mode, quality: v.quality,
       preset: v.currentPreset, calls: v.renderer.info.render.calls,
       tris: v.renderer.info.render.triangles,
       hudState: document.getElementById('ro-state')?.textContent ?? null,
       hudPosition: document.getElementById('ro-position-m')?.textContent ?? null,
+      hudPositionB: document.getElementById('ro-position-b-m')?.textContent ?? null,
+      hudOverspeed: document.getElementById('ro-overspeed')?.textContent ?? null,
+      hudCartAStatus: document.getElementById('ro-cart-a-status')?.textContent ?? null,
+      hudCartBStatus: document.getElementById('ro-cart-b-status')?.textContent ?? null,
       hudRpm: document.getElementById('ro-bull-rpm')?.textContent ?? null,
       bullAngleDeg: s.bullAngle * deg,
       trolleyWheelAngle: s.trolleyWheelAngle,
+      trolleyWheelAngleB: s.trolleyWheelAngleB,
     };
   })()`);
 
@@ -153,13 +182,15 @@ const record = async (label) => {
   const p = await peek();
   report.push({ label, ...p });
   console.log(
-    `${label.padEnd(26)} phase=${p.state} dir=${p.direction} s=${p.position.toFixed(3)}/${p.travel.toFixed(2)} m  v=${p.speed.toFixed(2)} m/s  bullAngle=${p.bullAngle.toFixed(2)} rad  hudRpm=${p.hudRpm}  trips=${p.trips}  brake=${p.brake} estop=${p.estop} auto=${p.autoStage}  mode=${p.mode}  hud="${p.hudState}"`,
+    `${label.padEnd(26)} phase=${p.state} dir=${p.direction} sA=${p.position.toFixed(3)} sB=${p.positionB.toFixed(3)}/${p.travel.toFixed(2)} m  v=${p.speed.toFixed(2)} m/s  bullAngle=${p.bullAngle.toFixed(2)} rad  hudRpm=${p.hudRpm}  trips=${p.trips}  ovTrips=${p.overspeedTripCount}  brake=${p.brake} estop=${p.estop} ov=${p.overspeedLatched} auto=${p.autoStage}  mode=${p.mode}  hud="${p.hudState}"`,
   );
   return p;
 };
 
 const click = (selector) =>
   evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error('missing ' + ${JSON.stringify(selector)}); el.click(); return true; })()`);
+
+const ovControlsDisabled = (rows) => rows.every(([, disabled]) => disabled === true);
 
 // Identify controls by visible label.
 const clickLabel = (label) =>
@@ -206,12 +237,27 @@ await waitFrames(2);
 await record('after Start (real loop)');
 await shot('02-uphill-running.png');
 
-// Rope/flow texture must have moved, track rope must not.
+// Rope/flow texture must have moved, both stationary track ropes must not.
 const flow0 = await evaluate(`(() => {
   const v = window.ropewayViewer;
   const haul = v.ropeway.group.getObjectByName('haul-rope');
   const track = v.ropeway.group.getObjectByName('track-rope');
-  return { haulOffset: haul.material.map.offset.x, trackHasMap: Boolean(track.material.map), trackOffset: track.material.map ? track.material.map.offset.x : null };
+  const trackB = v.ropeway.group.getObjectByName('track-rope-b');
+  return {
+    haulOffset: haul.material.map.offset.x,
+    trackHasMap: Boolean(track.material.map),
+    trackOffset: track.material.map ? track.material.map.offset.x : null,
+    trackBPresent: Boolean(trackB),
+    trackBHasMap: Boolean(trackB && trackB.material.map),
+    trackBOffset: trackB && trackB.material.map ? trackB.material.map.offset.x : null,
+    trackBSeparateGeometry: Boolean(trackB && trackB.geometry !== track.geometry),
+    trolleyS: v.ropeway.trolley.position.toArray().map(n => Number(n.toFixed(3))),
+    trolleyBS: v.ropeway.trolleyB.position.toArray().map(n => Number(n.toFixed(3))),
+    wheelAngleA: v.sim.state.trolleyWheelAngle,
+    wheelAngleB: v.sim.state.trolleyWheelAngleB,
+    guideQuatA: v.ropeway.guideA.quaternion.toArray().map(n => Number(n.toFixed(4))),
+    guideQuatB: v.ropeway.guideB.quaternion.toArray().map(n => Number(n.toFixed(4))),
+  };
 })()`);
 await advance(4.5);
 await waitFrames(2);
@@ -220,6 +266,7 @@ const flow1 = await evaluate(`(() => {
   const v = window.ropewayViewer;
   const haul = v.ropeway.group.getObjectByName('haul-rope');
   const track = v.ropeway.group.getObjectByName('track-rope');
+  const trackB = v.ropeway.group.getObjectByName('track-rope-b');
   const wheels = ['bull-wheel', 'return-wheel', 'guide-sheave-a', 'guide-sheave-b'];
   const localY = (o) => {
     const { x, y, z, w } = o.quaternion;
@@ -229,13 +276,99 @@ const flow1 = await evaluate(`(() => {
     sim: { bullAngle: v.sim.state.bullAngle, returnAngle: v.sim.state.returnAngle, guideAngle: v.sim.state.guideAngle, motorAngle: v.sim.state.motorAngle },
     wheelAxes: Object.fromEntries(wheels.map(n => [n, localY(v.ropeway.group.getObjectByName(n))])),
     trolleyS: v.ropeway.trolley.position.toArray().map(n => Number(n.toFixed(3))),
+    trolleyBS: v.ropeway.trolleyB.position.toArray().map(n => Number(n.toFixed(3))),
     hangerRotZ: Number(v.ropeway.hanger.rotation.z.toFixed(4)),
+    hangerBRotZ: Number(v.ropeway.hangerB.rotation.z.toFixed(4)),
+    wheelAngleA: v.sim.state.trolleyWheelAngle,
+    wheelAngleB: v.sim.state.trolleyWheelAngleB,
+    guideQuatA: v.ropeway.guideA.quaternion.toArray().map(n => Number(n.toFixed(4))),
+    guideQuatB: v.ropeway.guideB.quaternion.toArray().map(n => Number(n.toFixed(4))),
     haulOffset: haul.material.map.offset.x,
+    trackHasMap: Boolean(track.material.map),
+    trackOffset: track.material.map ? track.material.map.offset.x : null,
+    trackBHasMap: Boolean(trackB && trackB.material.map),
+    trackBOffset: trackB && trackB.material.map ? trackB.material.map.offset.x : null,
   };
 })()`);
 const flow = { before: flow0, running: flow1 };
 console.log('rope flow', JSON.stringify(flow));
+const dWheelA = flow1.wheelAngleA - flow0.wheelAngleA;
+const dWheelB = flow1.wheelAngleB - flow0.wheelAngleB;
+const oppositeWheelSpin = dWheelA * dWheelB < 0;
+const flowOk =
+  flow0.trackHasMap === true &&
+  flow0.trackBPresent === true &&
+  flow0.trackBHasMap === true &&
+  flow0.trackBSeparateGeometry === true &&
+  flow1.trackHasMap === true &&
+  flow1.trackBHasMap === true &&
+  flow0.trackOffset === flow1.trackOffset &&
+  flow0.trackBOffset === flow1.trackBOffset &&
+  flow0.guideQuatA.join(',') !== flow1.guideQuatA.join(',') &&
+  flow0.guideQuatB.join(',') !== flow1.guideQuatB.join(',') &&
+  Math.hypot(...flow0.guideQuatA.map((v, i) => v - flow1.guideQuatA[i])) > 1e-4 &&
+  Math.hypot(...flow0.guideQuatB.map((v, i) => v - flow1.guideQuatB[i])) > 1e-4 &&
+  Math.hypot(...flow0.trolleyS.map((v, i) => v - flow1.trolleyS[i])) > 0.05 &&
+  Math.hypot(...flow0.trolleyBS.map((v, i) => v - flow1.trolleyBS[i])) > 0.05 &&
+  oppositeWheelSpin &&
+  flow0.haulOffset !== flow1.haulOffset;
+console.log(
+  '  track A/B stationary, haul flowing, guides spinning:',
+  flowOk,
+  ' wheel dA/dB:',
+  dWheelA.toFixed(3),
+  dWheelB.toFixed(3),
+  ' opposite spin:',
+  oppositeWheelSpin,
+);
 await shot('03-uphill-mid.png');
+
+// Phase 3A: drive to the travel midpoint and inspect both carts on their
+// parallel lanes. At the midpoint both carts sit at the same station u, so the
+// straight-line distance between them is the lane separation (0.90 m).
+console.log('\n> Phase 3A: counterbalanced dual-cart kinematics');
+await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const half = v.sim.travelLength / 2;
+  let guard = 0;
+  while (v.sim.state.s < half && guard++ < 5000) v.sim.update(0.02);
+  return v.sim.state.s;
+})()`);
+await waitFrames(2);
+const midState = await record('travel midpoint');
+const midCart = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const a = v.ropeway.trolley.position;
+  const b = v.ropeway.trolleyB.position;
+  const d = { x: Number((b.x - a.x).toFixed(3)), y: Number((b.y - a.y).toFixed(3)), z: Number((b.z - a.z).toFixed(3)) };
+  return {
+    separation: Number(a.distanceTo(b).toFixed(3)),
+    delta: d,
+    wheelCountA: v.ropeway.trolleyWheels.length,
+    wheelCountB: v.ropeway.trolleyWheelsB.length,
+    wheelRadiiOk: v.ropeway.trolleyWheels.every(w => w.name.includes('trolley-wheel')),
+    retainerA: Boolean(v.ropeway.trolley.getObjectByName('retainer-plate')),
+    retainerB: Boolean(v.ropeway.trolleyB.getObjectByName('retainer-plate')),
+  };
+})()`);
+const dualCartOk =
+  Math.abs(midState.position + midState.positionB - midState.travel) < 1e-6 &&
+  Math.abs(midState.position - midState.travel / 2) < 0.05 &&
+  midCart.wheelCountA >= 2 &&
+  midCart.wheelCountB >= 2 &&
+  midCart.retainerA &&
+  midCart.retainerB &&
+  midCart.separation > 0.86 &&
+  midCart.separation < 0.94 &&
+  midState.hudCartAStatus.includes('Uphill') &&
+  midState.hudCartBStatus.includes('Downhill') &&
+  midState.hudPosition === `${midState.position.toFixed(2)} m` &&
+  midState.hudPositionB === `${midState.positionB.toFixed(2)} m`;
+console.log(
+  '  dual cart at midpoint:', JSON.stringify({ mid: { s: midState.position, sB: midState.positionB, travel: midState.travel }, cart: midCart, hudA: midState.hudCartAStatus, hudB: midState.hudCartBStatus }),
+  ' ok:', dualCartOk,
+);
+await shot('18-dual-cart-midpoint.png');
 
 const movingPhase = (ph) => ph === 'MOVING_UP' || ph === 'MOVING_DOWN' || ph === 'ACCEL_UP' || ph === 'ACCEL_DOWN' || ph === 'DECEL_UP' || ph === 'DECEL_DOWN';
 
@@ -246,12 +379,20 @@ await waitFrames(2);
 await record('4x selected');
 await advance(4);
 await waitFrames(2);
-await record('4x +4s sim');
+const fourX = await record('4x +4s sim');
+const fourXOk = fourX.overspeedLatched === false && fourX.overspeedTripCount === 0;
+console.log('  4x time-scale does not trip overspeed supervision:', fourXOk, ' monitoredHud:', await evaluate(`document.getElementById('ro-monitored-speed').textContent`));
 await advance(30);
 await waitFrames(2);
 const upper = await record('upper arrival');
 await shot('04-upper-arrival.png');
-console.log('  stopped exactly at travel end:', Math.abs(upper.position - upper.travel) < 1e-4, ' trips:', upper.trips, ' brake:', upper.brake, ' hud:', upper.hudState);
+const upperOk =
+  Math.abs(upper.position - upper.travel) < 1e-4 &&
+  Math.abs(upper.positionB) < 1e-4 &&
+  upper.overspeedTripCount === 0 &&
+  upper.speed === 0 &&
+  upper.brake === true;
+console.log('  stopped exactly at travel end (A upper, B lower):', upperOk, ' trips:', upper.trips, ' brake:', upper.brake, ' hud:', upper.hudState);
 
 console.log('\n> Downhill');
 await clickLabel('Downhill');
@@ -259,7 +400,13 @@ await advance(40);
 await waitFrames(2);
 const lower = await record('lower arrival');
 await shot('05-lower-return.png');
-console.log('  stopped exactly at lower end:', Math.abs(lower.position) < 1e-4, ' trips:', lower.trips, ' brake:', lower.brake, ' hud:', lower.hudState);
+const lowerOk =
+  Math.abs(lower.position) < 1e-4 &&
+  Math.abs(lower.positionB - lower.travel) < 1e-4 &&
+  lower.overspeedTripCount === 0 &&
+  lower.speed === 0 &&
+  lower.brake === true;
+console.log('  stopped exactly at lower end (A lower, B upper):', lowerOk, ' trips:', lower.trips, ' brake:', lower.brake, ' hud:', lower.hudState);
 
 console.log('\n> E-stop latching');
 await clickLabel('Uphill');
@@ -272,7 +419,7 @@ await waitFrames(2);
 const estop = await record('after E-stop settled');
 // The HUD must disable the drive buttons while latched, and even commands
 // pushed straight into the controller (bypassing the HUD) must be ignored.
-const disabledWhileLatched = await evaluate(`['btn-start','btn-up','btn-down','btn-stop','btn-auto'].map(id => [id, document.getElementById(id).disabled])`);
+const disabledWhileLatched = await evaluate(`['btn-start','btn-up','btn-down','btn-stop','btn-auto','btn-fault-overspeed'].map(id => [id, document.getElementById(id).disabled])`);
 await evaluate(`(() => { const sim = window.ropewayViewer.sim; sim.dispatch({ kind: 'uphill' }); sim.dispatch({ kind: 'start' }); return true; })()`);
 await advance(3);
 await waitFrames(2);
@@ -298,6 +445,88 @@ await clickLabel('Safety reset');
 await waitFrames(2);
 const afterReset = await record('after Safety reset');
 console.log('  reset cleared latch:', afterReset.state === 'STOPPED' && afterReset.estop === false && afterReset.brake === true && afterReset.hudState === 'Stopped');
+
+console.log('\n> Phase 3A: simulated overspeed protection');
+// Run the fault-injection test at 1x so the unscaled threshold is reached in
+// ~1.5 s of simulated acceleration.
+await click('[data-speed="1"]');
+await waitFrames(2);
+const ovBefore = await record('before overspeed fault');
+// The button injects an unscaled runaway above the 0.375 m/s threshold.
+await clickLabel('Simulate overspeed');
+// Step to the exact trip frame and stop there. Previously the run advanced
+// 1.6 s past the trip, so the screenshot showed a settled machine and the
+// assertion `speed >= 0` could never fail.
+const tripStep = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  let steps = 0;
+  while (!v.sim.state.overspeedLatched && steps++ < 600) v.sim.update(0.02);
+  // Freeze the simulation clock so the frame survives at active braking speed
+  // while the HUD is painted; the harness restores the clock right after the
+  // screenshot (the real RAF loop would otherwise brake to rest first).
+  window.__realSimUpdate = v.sim.update.bind(v.sim);
+  v.sim.update = () => {};
+  v.onFrame?.(v.sim.state);
+  return { steps, latched: v.sim.state.overspeedLatched, v: v.sim.state.v };
+})()`);
+await waitFrames(2);
+const ovBraking = await record('overspeed tripped / braking');
+await shot('19-fault-overspeed-braking.png');
+const ovDisabled = await evaluate(`['btn-start','btn-up','btn-down','btn-stop','btn-auto','btn-fault-overspeed'].map(id => [id, document.getElementById(id).disabled])`);
+const ovHud = await evaluate(`(() => ({
+  state: document.getElementById('ro-state').textContent,
+  overspeed: document.getElementById('ro-overspeed').textContent,
+  resetDisabled: document.getElementById('btn-reset').disabled,
+  live: document.getElementById('live-text').textContent,
+}))()`);
+await evaluate(`(() => { const v = window.ropewayViewer; v.sim.update = window.__realSimUpdate; delete window.__realSimUpdate; return true; })()`);
+await advance(3);
+await waitFrames(2);
+const ovSettled = await record('overspeed settled / latched');
+// Commands pushed straight into the controller while the fault latch is set
+// must not move the drive or clear the latch.
+await evaluate(`(() => { const sim = window.ropewayViewer.sim; sim.dispatch({ kind: 'uphill' }); sim.dispatch({ kind: 'start' }); return true; })()`);
+await advance(2);
+await waitFrames(2);
+const ovBlocked = await record('commands while fault latched');
+await shot('20-fault-overspeed-latched.png');
+const overspeedOk =
+  ovBefore.overspeedLatched === false &&
+  ovBefore.overspeedTripCount === 0 &&
+  ovBraking.state === 'FAULT' &&
+  ovBraking.overspeedLatched === true &&
+  ovBraking.overspeedTripCount === 1 &&
+  tripStep.latched === true &&
+  ovBraking.speed > 0 &&
+  ovBraking.brake === true &&
+  ovBraking.hudState?.includes('Overspeed') === true &&
+  ovControlsDisabled(ovDisabled) &&
+  ovHud.state.includes('Overspeed') &&
+  ovHud.overspeed.includes('TRIPPED') &&
+  ovHud.resetDisabled === false &&
+  ovHud.live === 'OVERSPEED' &&
+  ovSettled.state === 'FAULT' &&
+  ovSettled.speed === 0 &&
+  ovSettled.brake === true &&
+  ovSettled.overspeedLatched === true &&
+  ovBlocked.state === 'FAULT' &&
+  ovBlocked.position === ovSettled.position &&
+  ovBlocked.speed === 0 &&
+  ovBlocked.overspeedLatched === true &&
+  ovBlocked.overspeedTripCount === 1;
+console.log('  overspeed trip:', JSON.stringify({ tripped: { state: ovBraking.state, speed: ovBraking.speed, ovTrips: ovBraking.overspeedTripCount, hud: ovHud }, settled: { s: ovSettled.position, speed: ovSettled.speed, latched: ovSettled.overspeedLatched }, blockedPos: ovBlocked.position }), ' ok:', overspeedOk);
+
+await clickLabel('Safety reset');
+await waitFrames(2);
+const ovReset = await record('after overspeed Safety reset');
+const overspeedResetOk =
+  ovReset.state === 'STOPPED' &&
+  ovReset.overspeedLatched === false &&
+  ovReset.overspeedTripCount === 1 &&
+  ovReset.brake === true &&
+  ovReset.hudOverspeed.includes('Armed') &&
+  ovReset.hudOverspeed.includes('1 trip');
+console.log('  overspeed latch cleared by Safety reset:', overspeedResetOk, ' hud:', JSON.stringify(ovReset.hudOverspeed));
 
 console.log('\n> Component inspector (engineering registry)');
 await clickLabel('Drive bull wheel (traction sheave)');
@@ -421,22 +650,36 @@ await evaluate(`(() => { const el = document.getElementById('explode-range'); el
 const explodeRestored = await evaluate(`window.ropewayViewer.explode`);
 await clickLabel('Isolate (hide mountain)');
 await waitFrames(2);
-const isolate = await evaluate(`({ isolated: window.ropewayViewer.isolated, label: document.getElementById('btn-isolate').textContent.trim() })`);
+const isolateState = () => evaluate(`(() => { const b = document.getElementById('btn-isolate'); return { isolated: window.ropewayViewer.isolated, label: b.textContent.trim(), pressed: b.getAttribute('aria-pressed') }; })()`);
+const isolate = await isolateState();
 await shot('16-isolate.png');
 await clickLabel('Isolate: mountain hidden');
-const isolateBack = await evaluate(`window.ropewayViewer.isolated`);
-const assemblyOk = dims.mode === 'dimensions' && dims.dimVisible === true && explode.t === 0.6 && explodeRestored === 0 && isolate.isolated === true && isolateBack === false;
+await waitFrames(2);
+const isolateBack = await isolateState();
+const assemblyOk =
+  dims.mode === 'dimensions' &&
+  dims.dimVisible === true &&
+  explode.t === 0.6 &&
+  explodeRestored === 0 &&
+  isolate.isolated === true &&
+  isolate.label === 'Isolate: mountain hidden' &&
+  isolate.pressed === 'true' &&
+  isolateBack.isolated === false &&
+  isolateBack.label === 'Isolate (hide mountain)' &&
+  isolateBack.pressed === 'false';
 console.log('  assembly tools:', JSON.stringify({ dims, explode, explodeRestored, isolate, isolateBack }), ' ok:', assemblyOk);
 
 console.log('\n> Phase 2: extra presets + home / reset demo');
 const extraPresets = [];
-for (const name of ['Isometric', 'Front elevation', 'Side elevation', 'Return wheel', 'Cargo close-up', 'Terminations']) {
+for (const name of ['Isometric', 'Front elevation', 'Side elevation', 'Return wheel', 'Cargo close-up', 'Terminations', 'Cart A', 'Cart B']) {
   await clickLabel(name);
   await waitFrames(2);
+  if (name === 'Terminations') await shot('17-preset-terminations.png');
+  if (name === 'Cart A') await shot('17a-preset-cart-a.png');
+  if (name === 'Cart B') await shot('17b-preset-cart-b.png');
   extraPresets.push(await evaluate(`window.ropewayViewer.currentPreset`));
 }
-await shot('17-preset-terminations.png');
-const extraPresetsOk = extraPresets.join(',') === 'isometric,front,side,return,cargo,terminations';
+const extraPresetsOk = extraPresets.join(',') === 'isometric,front,side,return,cargo,terminations,cartA,cartB';
 console.log('  extra presets:', extraPresets.join(','), ' ok:', extraPresetsOk);
 
 // Return to home travels the carrier down from wherever it is.
@@ -454,10 +697,27 @@ console.log('  return to home:', homeOk, ' s:', beforeHome.position.toFixed(2), 
 await evaluate(`(() => { const v = window.ropewayViewer; v.sim.dispatch({ kind: 'speed', scale: 4 }); v.sim.dispatch({ kind: 'start' }); v.sim.dispatch({ kind: 'uphill' }); return true; })()`);
 await advance(6);
 const beforeDemoReset = await record('before Reset demo');
+// A moving machine must NOT be teleported: the reset is refused with a reason.
+await clickLabel('Reset demo');
+await waitFrames(2);
+const refusedDemoReset = await evaluate(`({ s: window.ropewayViewer.sim.state.s, v: window.ropewayViewer.sim.state.v, message: window.ropewayViewer.sim.state.message })`);
+const demoResetRefusedOk =
+  Math.abs(refusedDemoReset.s) > 0.5 &&
+  Math.abs(refusedDemoReset.v) > 0.01 &&
+  /refused/i.test(refusedDemoReset.message);
+// Stop, wait for rest, then the reset is accepted and restores the initial state.
+await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  v.sim.dispatch({ kind: 'stop' });
+  let steps = 0;
+  while (Math.abs(v.sim.state.v) > 0.01 && steps++ < 4000) v.sim.update(0.02);
+  return { steps, v: v.sim.state.v };
+})()`);
 await clickLabel('Reset demo');
 await waitFrames(2);
 const afterDemoReset = await record('after Reset demo');
 const demoResetOk =
+  demoResetRefusedOk &&
   afterDemoReset.position === 0 &&
   afterDemoReset.state === 'IDLE' &&
   afterDemoReset.speedScale === 1 &&
@@ -564,7 +824,281 @@ await sleep(500);
 const modalOpen = await evaluate(`!document.getElementById('modal').hidden`);
 console.log('  modal open:', modalOpen);
 await shot('10-notes.png');
-await evaluate(`document.querySelector('[data-close]').click()`);
+// Dialog accessibility: inert background, focus moved in, Tab trap, Escape
+// restore. These run while the Notes dialog is still open from the step above.
+const dialogA11y = await evaluate(`(() => {
+  const modal = document.getElementById('modal');
+  const app = document.getElementById('app');
+  const card = modal.querySelector('.modal-card');
+  const active = document.activeElement;
+  const focusables = [...card.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+    .filter((n) => n.getClientRects().length > 0);
+  return {
+    open: !modal.hidden,
+    role: card.getAttribute('role'),
+    ariaModal: card.getAttribute('aria-modal'),
+    inert: app.inert === true,
+    focusInside: card.contains(active),
+    focusables: focusables.length,
+  };
+})()`);
+// Tab from the last focusable must wrap back to the first (trap), not escape.
+await evaluate(`(() => {
+  const card = document.querySelector('#modal .modal-card');
+  const list = [...card.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+    .filter((n) => n.getClientRects().length > 0);
+  list[list.length - 1].focus();
+  return true;
+})()`);
+await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+const tabTrap = await evaluate(`(() => {
+  const card = document.querySelector('#modal .modal-card');
+  const list = [...card.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+    .filter((n) => n.getClientRects().length > 0);
+  return { focusInside: card.contains(document.activeElement), wrappedToFirst: document.activeElement === list[0] };
+})()`);
+await pressKey('Escape', 'Escape', 27);
+await sleep(200);
+const dialogClosed = await evaluate(`(() => {
+  const modal = document.getElementById('modal');
+  const active = document.activeElement;
+  return {
+    closed: modal.hidden,
+    inertCleared: document.getElementById('app').inert === false,
+    focusRestored: active?.id === 'btn-notes' || active?.id === 'btn-notes-2',
+  };
+})()`);
+const dialogOk =
+  dialogA11y.open &&
+  dialogA11y.role === 'dialog' &&
+  dialogA11y.ariaModal === 'true' &&
+  dialogA11y.inert &&
+  dialogA11y.focusInside &&
+  dialogA11y.focusables >= 2 &&
+  tabTrap.focusInside &&
+  tabTrap.wrappedToFirst &&
+  dialogClosed.closed &&
+  dialogClosed.inertCleared &&
+  dialogClosed.focusRestored;
+console.log('\n> Dialog accessibility:', JSON.stringify({ dialogA11y, tabTrap, dialogClosed }), ' ok:', dialogOk);
+
+// Space must be left to the focused control: the shortcut handler must not
+// claim or cancel it, while the page itself still takes it as the stop key.
+const spaceGuard = await evaluate(`(() => {
+  const make = () => new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+  const btn = document.getElementById('btn-auto');
+  btn.focus();
+  const onButton = make();
+  btn.dispatchEvent(onButton);
+  const onBody = make();
+  document.body.dispatchEvent(onBody);
+  return { buttonNotPrevented: onButton.defaultPrevented === false, bodyPrevented: onBody.defaultPrevented === true };
+})()`);
+const spaceOk = spaceGuard.buttonNotPrevented && spaceGuard.bodyPrevented;
+console.log('  Space guard:', JSON.stringify(spaceGuard), ' ok:', spaceOk);
+
+// ------------------------------------------------------- responsive gate
+// Every viewport in the brief is exercised on the same live page: no
+// horizontal overflow, the always-reachable controls present, both carts
+// readable, and the drawer panels reachable and inside the viewport.
+const VIEWPORTS = [
+  [390, 844, '20-mobile-390x844.png'],
+  [430, 932, '20-mobile-430x932.png'],
+  [834, 1194, '21-tablet-834x1194.png'],
+  [1366, 768, '22-desktop-1366x768.png'],
+  [1440, 900, null],
+  [1600, 950, null],
+  [1920, 1080, null],
+];
+
+const visibleExpr = (selector) => `(() => {
+  const el = document.querySelector(${JSON.stringify(selector)});
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  const s = getComputedStyle(el);
+  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' &&
+    r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+})()`;
+
+const responsive = [];
+// CSS transitions advance per rendered frame, and SwiftShader frames are slow
+// and irregular, so wait for the computed state instead of a fixed sleep.
+const waitForStyle = async (expr, tries = 20) => {
+  for (let i = 0; i < tries; i++) {
+    if (await evaluate(expr)) return true;
+    await waitFrames(1);
+  }
+  return false;
+};
+for (const [width, height, shotName] of VIEWPORTS) {
+  await send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: width < 700,
+  });
+  await sleep(350);
+  await waitFrames(2);
+  await evaluate(`(() => { window.ropewayViewer.sim.dispatch({ kind: 'stop' }); return true; })()`);
+  await sleep(120);
+  // Start every viewport from a known drawer state.
+  await evaluate(`(() => { document.body.classList.remove('drawer-left', 'drawer-right'); document.getElementById('btn-drawer-left').setAttribute('aria-expanded', 'false'); document.getElementById('btn-drawer-right').setAttribute('aria-expanded', 'false'); return true; })()`);
+  await waitForStyle(`getComputedStyle(document.getElementById('left-panel')).visibility === 'hidden' && getComputedStyle(document.getElementById('right-panel')).visibility === 'hidden'`);
+
+  const layout = await evaluate(`(() => {
+    const doc = document.documentElement;
+    const nar = matchMedia('(max-width: 940px)').matches;
+    const rect = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+    return {
+      narrow: nar,
+      innerW: innerWidth,
+      innerH: innerHeight,
+      scrollW: Math.max(doc.scrollWidth, document.body.scrollWidth),
+      bodyOverflowX: getComputedStyle(document.body).overflowX,
+      modeButtons: ['#mode-realistic', '#mode-technical', '#mode-principle', '#mode-dimensions'].map((s) => Boolean(document.querySelector(s))),
+      speedButtons: document.querySelectorAll('[data-speed]').length,
+      drawerButtons: [Boolean(document.querySelector('#btn-drawer-left')), Boolean(document.querySelector('#btn-drawer-right'))],
+      leftPanel: rect('#left-panel'),
+      rightPanel: rect('#right-panel'),
+      mobileCartText: document.getElementById('ro-mobile-cart')?.textContent ?? '',
+      cartA: rect('#ro-cart-a-status'),
+      cartB: rect('#ro-cart-b-status'),
+    };
+  })()`);
+
+  const alwaysVisible = [];
+  for (const sel of ['#mode-realistic', '#mode-technical', '#mode-principle', '#mode-dimensions', '[data-speed="0.5"]', '[data-speed="1"]', '[data-speed="2"]', '[data-speed="4"]', '#btn-auto', '#btn-quality']) {
+    alwaysVisible.push([sel, await evaluate(visibleExpr(sel))]);
+  }
+  const missing = alwaysVisible.filter(([, ok]) => !ok).map(([sel]) => sel);
+
+  let drawerOk = true;
+  let drawerState = null;
+  if (layout.narrow) {
+    await evaluate(`document.getElementById('btn-drawer-left').click()`);
+    await waitForStyle(`getComputedStyle(document.getElementById('left-panel')).visibility === 'visible'`);
+    const left = await evaluate(`(() => {
+      const p = document.getElementById('left-panel');
+      const r = p.getBoundingClientRect();
+      const s = getComputedStyle(p);
+      return {
+        visible: s.visibility === 'visible' && r.width > 0,
+        inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
+        controls: [...p.querySelectorAll('button')].filter((b) => b.getClientRects().length > 0).length,
+        estop: Boolean(p.querySelector('#btn-estop')?.getClientRects().length),
+        speed: p.querySelectorAll('[data-speed]').length,
+        expanded: document.getElementById('btn-drawer-left').getAttribute('aria-expanded'),
+      };
+    })()`);
+    if (shotName) await shot(shotName);
+    await evaluate(`document.getElementById('btn-drawer-right').click()`);
+    await waitForStyle(`getComputedStyle(document.getElementById('right-panel')).visibility === 'visible' && getComputedStyle(document.getElementById('left-panel')).visibility === 'hidden'`);
+    const right = await evaluate(`(() => {
+      const p = document.getElementById('right-panel');
+      const r = p.getBoundingClientRect();
+      const s = getComputedStyle(p);
+      return {
+        visible: s.visibility === 'visible' && r.width > 0,
+        inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
+        presets: p.querySelectorAll('.view').length,
+        leftClosed: getComputedStyle(document.getElementById('left-panel')).visibility !== 'visible',
+        scrollW: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      };
+    })()`);
+    drawerOk =
+      left.visible && left.inside && left.controls > 2 && left.estop && left.expanded === 'true' &&
+      right.visible && right.inside && right.presets >= 18 && right.leftClosed && right.scrollW <= layout.innerW;
+    drawerState = { left, right };
+    await evaluate(`(() => { document.body.classList.remove('drawer-left', 'drawer-right'); document.getElementById('btn-drawer-left').setAttribute('aria-expanded', 'false'); document.getElementById('btn-drawer-right').setAttribute('aria-expanded', 'false'); return true; })()`);
+    await waitForStyle(`getComputedStyle(document.getElementById('left-panel')).visibility === 'hidden' && getComputedStyle(document.getElementById('right-panel')).visibility === 'hidden'`);
+  } else {
+    drawerOk = Boolean(layout.leftPanel && layout.rightPanel) &&
+      layout.leftPanel.w > 0 && layout.leftPanel.r <= layout.innerW + 1 &&
+      layout.rightPanel.w > 0 && layout.rightPanel.r <= layout.innerW + 1;
+    if (shotName) await shot(shotName);
+  }
+
+  const cartsOk = layout.narrow
+    ? /A\s+-?\d/.test(layout.mobileCartText) && /B\s+-?\d/.test(layout.mobileCartText) &&
+      await evaluate(visibleExpr('#ro-mobile-cart'))
+    : Boolean(
+        layout.cartA && layout.cartA.w > 0 && layout.cartA.t >= 0 && layout.cartA.b <= layout.innerH &&
+        layout.cartB && layout.cartB.w > 0 && layout.cartB.t >= 0 && layout.cartB.b <= layout.innerH,
+      );
+
+  const noOverflow = layout.scrollW <= layout.innerW + 1 && layout.bodyOverflowX === 'hidden';
+
+  const ok = noOverflow && missing.length === 0 && drawerOk && cartsOk &&
+    layout.modeButtons.every(Boolean) && layout.speedButtons === 4 &&
+    layout.drawerButtons.every(Boolean);
+  responsive.push({ width, height, narrow: layout.narrow, ok, noOverflow, missing, drawerOk, cartsOk, drawerState, scrollW: layout.scrollW, innerW: layout.innerW });
+  console.log(`  viewport ${width}x${height}: ${ok ? 'PASS' : 'FAIL'} overflow=${layout.scrollW}/${layout.innerW} missing=${JSON.stringify(missing)} drawer=${drawerOk} carts=${cartsOk}`);
+}
+
+await send('Emulation.clearDeviceMetricsOverride');
+await sleep(300);
+const responsiveOk = responsive.every((r) => r.ok);
+check('dialog-a11y', dialogOk, `focusables=${dialogA11y.focusables} trap=${tabTrap.wrappedToFirst} restore=${dialogClosed.focusRestored}`);
+check('space-activation', spaceOk);
+check('responsive-viewports', responsiveOk, responsive.map((r) => `${r.width}x${r.height}:${r.ok ? 'ok' : 'fail'}`).join(' '));
+
+// ------------------------------------------------------------- disposal
+// The last probe of the run: disposing the viewer must leave no live
+// geometry, texture or label DOM behind. Nothing renders after this point.
+const disposal = await evaluate(`(() => {
+  const v = window.ropewayViewer;
+  const before = {
+    geo: v.renderer.info.memory.geometries,
+    tex: v.renderer.info.memory.textures,
+    labels: document.getElementById('labels').childElementCount,
+  };
+  v.dispose();
+  return {
+    before,
+    after: {
+      geo: v.renderer.info.memory.geometries,
+      tex: v.renderer.info.memory.textures,
+      labels: document.getElementById('labels').childElementCount,
+      canvases: document.querySelectorAll('canvas').length,
+    },
+  };
+})()`);
+console.log('\n> Disposal:', JSON.stringify(disposal));
+check(
+  'disposal-leaks',
+  disposal.after.geo === 0 && disposal.after.tex === 0 && disposal.after.labels === 0 && disposal.after.canvases === 0,
+  JSON.stringify(disposal),
+);
+
+// ---------------------------------------------------------------- verdicts
+
+// Every probe computed above is promoted to a named gate here. The list is
+// explicit so a forgotten probe cannot silently pass.
+const consoleErrors = consoleLines.filter((l) => /^\[(error|exception|assert)\]/.test(l));
+check('viewer-rendered', idle.calls > 0 && idle.tris > 1000, `calls=${idle.calls} tris=${idle.tris}`);
+check('invalid-command-guard', invalidOk);
+check('rope-flow-direction', flowOk);
+check('dual-cart-midpoint', dualCartOk, `separation=${midCart.separation} m`);
+check('speed-preset-no-false-trip', fourXOk);
+check('upper-terminal-stop', upperOk, `trips=${upper.trips}`);
+check('lower-terminal-stop', lowerOk, `trips=${lower.trips}`);
+check('estop-latch', latchHolds);
+check('estop-safety-reset', afterReset.state === 'STOPPED' && afterReset.estop === false && afterReset.brake === true && afterReset.hudState === 'Stopped');
+check('overspeed-trip', overspeedOk);
+check('overspeed-active-braking', tripStep.latched === true && ovBraking.speed > 0, `v=${ovBraking.speed}`);
+check('overspeed-safety-reset', overspeedResetOk);
+check('inspector-card', inspectorOk);
+check('directory-search', directoryOk);
+check('bom-modal', bomOk);
+check('principle-tour', principleOk);
+check('assembly-tools', assemblyOk);
+check('extra-presets', extraPresetsOk);
+check('return-home', homeOk);
+check('reset-demo-refused-while-moving', demoResetRefusedOk);
+check('reset-demo', demoResetOk);
+check('keyboard-shortcuts', keyboardOk);
+check('orbit-input', orbitTest.dragMoved && orbitTest.zoomChangedDistance && orbitTest.panMovedTarget);
+check('auto-demo', auto1.autoStage !== 'none' && auto2.autoStage !== 'none' && autoOff.autoStage === 'none', `${auto1.autoStage} -> ${auto2.autoStage}`);
+check('notes-modal', modalOpen);
+check('console-clean', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 
 writeFileSync(
   join(OUT, 'report.json'),
@@ -572,6 +1106,21 @@ writeFileSync(
     {
       report,
       flow,
+      flowOk,
+      dualCart: { midState, midCart, dualCartOk },
+      phase3a: {
+        fourXOk,
+        upperOk,
+        lowerOk,
+        overspeedOk,
+        overspeedResetOk,
+        ovBefore,
+        ovBraking,
+        ovSettled,
+        ovBlocked,
+        ovReset,
+        ovHud,
+      },
       latchHolds,
       inspector,
       inspectorOk,
@@ -579,6 +1128,12 @@ writeFileSync(
       keyboard: { keyModeOn, keyModeOff, keyPreset, keyboardOk },
       orbitTest,
       modalOpen,
+      dialogA11y,
+      tabTrap,
+      dialogClosed,
+      spaceGuard,
+      responsive,
+      disposal,
       phase2: {
         directoryOk,
         search: setSearchRes,
@@ -602,6 +1157,7 @@ writeFileSync(
         demoResetOk,
       },
       consoleLines,
+      gates,
     },
     null,
     2,
@@ -610,6 +1166,7 @@ writeFileSync(
 console.log('\nconsole lines:', consoleLines.length);
 if (consoleLines.length) console.log(consoleLines.slice(0, 30).join('\n'));
 
+writeFileSync(join(OUT, 'qa-gates.json'), JSON.stringify(gates, null, 2));
 ws.close();
 edge.kill();
-process.exit(0);
+process.exit(finish());

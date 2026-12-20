@@ -8,7 +8,7 @@
     <title>Mountain Agricultural Goods Ropeway — Interactive Prototype</title>
     <meta
       name="description"
-      content="Interactive 3D kinematic prototype of a single-span reversible bicable agricultural goods ropeway."
+      content="Interactive 3D kinematic prototype of a single-span reversible bicable agricultural goods ropeway with two counterbalanced carts on parallel fixed track ropes."
     />
   </head>
   <body>
@@ -23,18 +23,18 @@
           </svg>
           <div class="brand-text">
             <h1>Mountain Agricultural Goods Ropeway</h1>
-            <p>Single-span reversible bicable · interactive kinematic prototype</p>
+            <p>Single-span reversible bicable · counterbalanced twin-cart prototype</p>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <div class="live-pill" id="live-pill"><span class="dot"></span><span id="live-text">LIVE</span></div>
+          <div class="live-pill" id="live-pill" role="status" aria-live="polite" aria-atomic="true"><span class="dot"></span><span id="live-text">LIVE</span></div>
 
           <div class="segmented" role="group" aria-label="Visual mode">
-            <button id="mode-realistic" class="seg active" type="button">Realistic</button>
-            <button id="mode-technical" class="seg" type="button">Technical</button>
-            <button id="mode-principle" class="seg" type="button">Principle</button>
-            <button id="mode-dimensions" class="seg" type="button">Dimensions</button>
+            <button id="mode-realistic" class="seg active" type="button" aria-pressed="true">Realistic</button>
+            <button id="mode-technical" class="seg" type="button" aria-pressed="false">Technical</button>
+            <button id="mode-principle" class="seg" type="button" aria-pressed="false">Principle</button>
+            <button id="mode-dimensions" class="seg" type="button" aria-pressed="false">Dimensions</button>
           </div>
 
           <button id="btn-bom" class="icon-btn" type="button" title="Preliminary bill of materials">BOM</button>
@@ -47,6 +47,17 @@
       <main id="stage">
         <div id="viewport"></div>
         <div id="labels"></div>
+        <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+        <div class="mobile-bar" id="mobile-bar">
+          <div class="mobile-module-host" id="mobile-module-host"></div>
+          <div class="mobile-row">
+            <span class="mobile-cart-status mono" id="ro-mobile-cart">A 0.00 m | B 12.01 m</span>
+            <button id="btn-drawer-left" class="ctrl small" type="button" aria-expanded="false" aria-controls="left-panel">Controls</button>
+            <button id="btn-drawer-right" class="ctrl small" type="button" aria-expanded="false" aria-controls="right-panel">Views</button>
+          </div>
+        </div>
+
         <div id="scene-fallback" hidden>
           <p>WebGL is unavailable in this browser, so the 3D scene cannot be displayed.</p>
         </div>
@@ -62,6 +73,34 @@
 
         <aside id="left-panel" class="panel">
           <section class="panel-section">
+            <h2>Cart positions <span class="hint">parallel lanes</span></h2>
+            <div class="cart-readout" id="cart-a-readout">
+              <div class="cart-head">
+                <span class="cart-name">Cart A · lane A</span>
+                <span id="ro-cart-a-status" class="cart-status">At lower terminal · Stationary</span>
+              </div>
+              <div class="position-row">
+                <span id="ro-position-m">0.00 m</span>
+                <span id="ro-position-ft">0.0 ft</span>
+              </div>
+              <div class="progress"><div id="ro-progress" class="progress-fill"></div></div>
+              <div class="position-ends"><span>Lower</span><span id="ro-progress-pct">0%</span><span>Upper</span></div>
+            </div>
+            <div class="cart-readout" id="cart-b-readout">
+              <div class="cart-head">
+                <span class="cart-name">Cart B · lane B</span>
+                <span id="ro-cart-b-status" class="cart-status">At upper terminal · Stationary</span>
+              </div>
+              <div class="position-row">
+                <span id="ro-position-b-m">12.01 m</span>
+                <span id="ro-position-b-ft">39.4 ft</span>
+              </div>
+              <div class="progress"><div id="ro-progress-b" class="progress-fill lane-b"></div></div>
+              <div class="position-ends"><span>Lower</span><span id="ro-progress-b-pct">100%</span><span>Upper</span></div>
+            </div>
+          </section>
+
+          <section class="panel-section">
             <h2>Drive control</h2>
             <div class="btn-row">
               <button id="btn-start" class="ctrl" type="button">Start</button>
@@ -72,8 +111,16 @@
             <button id="btn-estop" class="ctrl estop" type="button">
               <span class="estop-ring"></span> Emergency stop
             </button>
+            <button
+              id="btn-fault-overspeed"
+              class="ctrl ghost debug-ctrl"
+              type="button"
+              title="Debug: inject a simulated overspeed runaway (unscaled nominal speed) to demonstrate the protective trip"
+            >
+              Simulate overspeed <span class="debug-tag">debug</span>
+            </button>
             <div class="btn-row three">
-              <button id="btn-reset" class="ctrl ghost" type="button" title="Clear the E-stop latch without moving the carrier">Safety reset</button>
+              <button id="btn-reset" class="ctrl ghost" type="button" title="Clear the E-stop or overspeed latch without moving the carts">Safety reset</button>
               <button id="btn-home" class="ctrl ghost" type="button" title="Controlled travel back to the lower terminal">Return to home</button>
               <button id="btn-reset-demo" class="ctrl ghost" type="button" title="Restore the complete demo state">Reset demo</button>
             </div>
@@ -88,17 +135,17 @@
             </label>
             <div class="btn-row two">
               <button id="btn-isolate" class="ctrl ghost" type="button" aria-pressed="false">Isolate (hide mountain)</button>
-              <button id="btn-principle-run" class="ctrl ghost" type="button">Run principle tour</button>
+              <button id="btn-principle-run" class="ctrl ghost" type="button" aria-pressed="false">Run principle tour</button>
             </div>
           </section>
 
-          <section class="panel-section">
+          <section class="panel-section" id="speed-section">
             <h2>Speed preset <span class="hint">time scaling only</span></h2>
             <div class="segmented full" id="speed-group" role="group" aria-label="Speed preset">
-              <button class="seg" data-speed="0.5" type="button">0.5×</button>
-              <button class="seg active" data-speed="1" type="button">1×</button>
-              <button class="seg" data-speed="2" type="button">2×</button>
-              <button class="seg" data-speed="4" type="button">4×</button>
+              <button class="seg" data-speed="0.5" type="button" aria-pressed="false">0.5×</button>
+              <button class="seg active" data-speed="1" type="button" aria-pressed="true">1×</button>
+              <button class="seg" data-speed="2" type="button" aria-pressed="false">2×</button>
+              <button class="seg" data-speed="4" type="button" aria-pressed="false">4×</button>
             </div>
             <button id="btn-auto" class="ctrl toggle" type="button" aria-pressed="false">
               <span class="toggle-indicator"></span> Auto demonstration
@@ -110,20 +157,11 @@
             <dl class="readout">
               <div><dt>State</dt><dd id="ro-state">Idle</dd></div>
               <div><dt>Direction</dt><dd id="ro-direction">Stationary</dd></div>
-              <div><dt>Terminal</dt><dd id="ro-terminal">At lower terminal</dd></div>
+              <div><dt>Terminal</dt><dd id="ro-terminal">A lower · B upper</dd></div>
+              <div><dt>Overspeed</dt><dd id="ro-overspeed" class="ok">Armed · 0 trips</dd></div>
               <div><dt>Brake</dt><dd id="ro-brake" class="ok">Applied</dd></div>
             </dl>
-            <p id="ro-message" class="message">Ready. Carrier parked at the lower terminal.</p>
-          </section>
-
-          <section class="panel-section">
-            <h2>Carrier position</h2>
-            <div class="position-row">
-              <span id="ro-position-m">0.00 m</span>
-              <span id="ro-position-ft">0.0 ft</span>
-            </div>
-            <div class="progress"><div id="ro-progress" class="progress-fill"></div></div>
-            <div class="position-ends"><span>Lower</span><span id="ro-progress-pct">0%</span><span>Upper</span></div>
+            <p id="ro-message" class="message">Ready. Cart A parked at the lower terminal; Cart B at the upper terminal.</p>
           </section>
 
           <section class="panel-section telemetry">
@@ -131,11 +169,13 @@
             <dl class="readout compact">
               <div><dt>Line speed</dt><dd id="ro-speed">0.00 m/s</dd></div>
               <div><dt>Line speed</dt><dd id="ro-speed-fpm">0 ft/min</dd></div>
+              <div><dt>Monitored speed</dt><dd id="ro-monitored-speed">0.00 m/s</dd></div>
+              <div><dt>Trip threshold</dt><dd id="ro-overspeed-threshold">0.375 m/s</dd></div>
               <div><dt>Bull wheel</dt><dd id="ro-bull-rpm">0.0 rpm</dd></div>
               <div><dt>Motor shaft</dt><dd id="ro-motor-rpm">0 rpm</dd></div>
               <div><dt>Trips</dt><dd id="ro-trips">0</dd></div>
             </dl>
-            <p class="micro">Kinematic figures derived from simulated motion, not hardware ratings.</p>
+            <p class="micro">Kinematic figures derived from simulated motion, not hardware ratings. Overspeed supervision compares unscaled monitored speed against an illustrative threshold.</p>
           </section>
         </aside>
 
@@ -152,6 +192,8 @@
               <button class="view" data-preset="guides" type="button">Guide sheaves</button>
               <button class="view" data-preset="trolley" type="button">Trolley / hanger</button>
               <button class="view" data-preset="follow" type="button">Follow carrier</button>
+              <button class="view" data-preset="cartA" type="button">Cart A</button>
+              <button class="view" data-preset="cartB" type="button">Cart B</button>
               <button class="view" data-preset="top" type="button">Top / site plan</button>
               <button class="view" data-preset="isometric" type="button">Isometric</button>
               <button class="view" data-preset="front" type="button">Front elevation</button>
@@ -162,7 +204,7 @@
             </div>
             <div class="btn-row two">
               <button id="btn-reset-view" class="ctrl ghost" type="button">Reset view</button>
-              <button id="btn-orbit" class="ctrl ghost" type="button">Orbit: on</button>
+              <button id="btn-orbit" class="ctrl ghost" type="button" aria-pressed="true">Orbit: on</button>
             </div>
           </section>
 
@@ -182,7 +224,7 @@
           </section>
 
           <section class="panel-section">
-            <h2>Component directory <span class="hint" id="dir-count">38 parts</span></h2>
+            <h2>Component directory <span class="hint" id="dir-count">41 parts</span></h2>
             <div class="dir-tools">
               <input
                 id="dir-search"
@@ -223,7 +265,7 @@
           <strong>Illustrative kinematic prototype only.</strong> Goods-only. Not certified, not for real hardware, and not for passenger use.
         </p>
         <div class="footer-right">
-          <span class="legend"><i class="swatch track"></i> Fixed track rope</span>
+          <span class="legend"><i class="swatch track"></i> Fixed track ropes ×2</span>
           <span class="legend"><i class="swatch haul"></i> Moving haul rope</span>
           <span class="legend dim">1 unit = 1 m · displays ft / m</span>
           <button id="btn-notes-2" class="link-btn" type="button">Assumptions &amp; budget</button>
@@ -244,9 +286,10 @@
         <div class="modal-body">
           <h3>Scope</h3>
           <p>
-            This is an interactive digital prototype of a single-span, reversible bicable material ropeway intended to carry
-            agricultural produce between a lower collection terminal and an upper hillside terminal. It demonstrates
-            kinematics, layout and presentation only. It is not a design for construction.
+            This is an interactive digital prototype of a single-span, reversible bicable material ropeway with two
+            counterbalanced carts on stationary parallel track ropes, intended to carry agricultural produce between a
+            lower collection terminal and an upper hillside terminal. It demonstrates kinematics, layout and presentation
+            only. It is not a design for construction.
           </p>
 
           <h3>Parameter classification used throughout</h3>
@@ -263,6 +306,8 @@
           <dl class="facts">
             <div><dt>Site radius</dt><dd>≈ 100 ft / 30.48 m (site boundary, not the ropeway span)</dd></div>
             <div><dt>Wheel-centre span</dt><dd>14.60 m horizontal · 2.45 m rise · 14.80 m along the incline (≈ 47.9 ft)</dd></div>
+            <div><dt>Track-rope lanes</dt><dd>Two stationary parallel ropes at lane offset ±0.45 m from the centreline (lane separation 0.90 m; illustrative, enlarged)</dd></div>
+            <div><dt>Bull / return pitch radius</dt><dd>0.45 m illustrative (matching lane offset), haul-loop length ≈ 32.57 m</dd></div>
             <div><dt>Mountain height</dt><dd>≈ 3.35 m (≈ 11.0 ft) before local ridges, inside the stated 10–15 ft range</dd></div>
             <div><dt>Lower terminal</dt><dd>0.90 m deck (≈ 3.0 ft), inside the stated 3–4 ft range</dd></div>
             <div><dt>Waypoint / lower terminal</dt><dd>Illustrative only; no survey, geotech or access data supplied</dd></div>
@@ -277,10 +322,12 @@
 
           <h3>Deliberately undefined engineering values</h3>
           <p>
-            Payload capacity, carrier dead weight, motor power and torque, brake holding torque, gearbox rating, track and
+            Payload capacity, cart dead weight, motor power and torque, brake holding torque, gearbox rating, track and
             haul rope tensions, foundation loads, tower/footing design, slope stability, wind load and rope certification are
-            all <code>null</code> in the parameter registry. No value has been invented anywhere in the prototype or its
-            documentation. These require a qualified engineer and supplier data.
+            all <code>null</code> in the parameter registry. Final wheel/gauge dimensions, offset retention/guide-wheel
+            detail, the support-wheel linkage, counterweight purpose/coupling/travel and overspeed hardware also remain
+            unresolved. No value has been invented anywhere in the prototype or its documentation; these require a
+            qualified engineer and supplier data.
           </p>
 
           <h3>Budget allocation</h3>
@@ -289,21 +336,60 @@
             budget. The prototype does not price hardware, and no figure here is a quotation.
           </p>
 
-          <h3>Haul-loop engineering correction</h3>
+          <h3>Haul-loop and dual-cart geometry (Phase 3A)</h3>
           <p>
-            The source plan shows two guide sheaves with an estimated 19° wrap on a straight carrier leg. Geometrically, a
-            straight lane tangent to two equal wheels at the same offset cannot wrap an intermediate sheave. This prototype
-            therefore places both guide/deflection sheaves on the <em>return</em> (unloaded) haul-rope leg, where they develop
-            measurable wrap, and solves the closed loop numerically. Wrap angles are reported live in the test suite, not
-            copied from the plan.
+            The source plan shows two guide sheaves with an estimated 19° wrap on a straight carrier leg. A straight lane
+            tangent to two equal wheels at the same offset cannot wrap an intermediate sheave, so the prototype solves a
+            mixed-sense closed loop around the bull wheel, return wheel and two guide sheaves and keeps the two fixed track
+            ropes exactly parallel at v = ±0.45 m (Cart A on lane A, Cart B on lane B). The solved illustrative haul loop is
+            ≈ 32.57 m long with wraps of ≈ 155.2° (bull), 180° (return), −32.6° (guide B) and +57.4° (guide A); these values
+            are computed by the loop solver and asserted in the geometry tests, not copied from the plan. Full derivation:
+            <code>docs/DUAL_CART_GEOMETRY_DERIVATION.md</code>.
+          </p>
+          <p>
+            The two carts are mechanically linked only by the counter-moving haul-rope loop: Cart A grips the carry leg at
+            lane A while Cart B grips the return leg at lane B, so their travel positions always sum to the lane travel length.
+            Wheels (radius 0.12 m, wheelbase 0.38 m) are deliberately enlarged and clearly illustrative for visibility; the
+            under-rope retention keepers are placeholder geometry. Neither is a final mechanical design. Simulated overspeed
+            protection monitors unscaled line speed (simulated speed ÷ time-scale) against an illustrative 1.25 × nominal
+            (0.375 m/s) threshold, so the 4× demo preset does not trip it; the “Simulate overspeed” debug button injects a
+            runaway above the threshold and latches a fault until Safety reset. This is software simulation only — no
+            physical governor, counterweight or certified safety circuit is modelled in Phase 3A.
+          </p>
+
+          <h3>Uncosted Phase 3A hardware (disclosure)</h3>
+          <p>
+            Phase 3A is a simulation change, not a priced scope change. The preliminary Phase 2 allowances and totals in
+            <code>docs/BILL_OF_MATERIALS.md</code> (INR 9.00 L low / 9.50 L target / 10.00 L high) are unchanged and were
+            not re-costed for the second lane. The following items are implied by the dual-cart layout and are
+            <strong>not costed anywhere in this prototype</strong>: the second fixed track rope and its terminations; a
+            third and fourth saddle per terminal; the second cart, its four wheels, two grips and retention keepers; the
+            second set of cart/hanger hardware; duplicated upper and lower limit switches and wiring; and any dual-lane
+            station steelwork widening. Until those are engineered and tendered, the budget figures must be read as
+            Phase 2 allowances for a single-lane scheme, not as the cost of what is drawn.
+          </p>
+
+          <h3>Simulation time scaling and safety resets</h3>
+          <p>
+            The 0.5x / 1x / 2x / 4x presets scale elapsed simulation time, not the monitored line speed: the integrator
+            advances by <code>dt &#215; scale</code>, so a run at 4x covers the same physical trajectory in a quarter of
+            the wall-clock time and the overspeed supervision still compares true unscaled speed against its threshold.
+            Changing the preset mid-run re-bases the speed continuously and cannot produce a false trip. Safety reset is
+            only accepted once the machine is at rest (<code>|v| &#8804; 0.01 m/s</code>); while it is still moving the
+            command is refused and the status line says so. Reset-demo is refused on the same condition rather than
+            teleporting a moving machine.
           </p>
 
           <h3>Controls</h3>
           <ul class="key-list">
-            <li><kbd>1</kbd>–<kbd>0</kbd> camera presets</li>
+            <li><kbd>1</kbd>–<kbd>0</kbd> camera presets in panel order: 1 Overview, 2 Mountain, 3 Lower station,
+              4 Upper station, 5 Motor, 6 Bull wheel, 7 Guide sheaves, 8 Trolley, 9 Follow carrier, 0 Cart A.
+              The later presets (Cart B, Top, Isometric, Front, Side, Return wheel, Cargo, Terminations) are pointer-only.</li>
             <li><kbd>U</kbd> / <kbd>D</kbd> uphill / downhill, <kbd>Space</kbd> stop</li>
             <li><kbd>E</kbd> emergency stop, <kbd>R</kbd> reset, <kbd>A</kbd> auto demo</li>
             <li><kbd>F</kbd> fullscreen, <kbd>T</kbd> technical mode</li>
+            <li>“Simulate overspeed” is a QA control: it is only present in a development build or when the page is
+              opened with <code>?qa=1</code> / <code>?debug</code>, and is hidden on a production page</li>
             <li>Drag to orbit · wheel to zoom · right-drag or two-finger to pan</li>
           </ul>
 

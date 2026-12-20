@@ -1,64 +1,112 @@
-initial                    phase=IDLE dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  brake=true estop=false auto=none  mode=realistic  hud="Idle"
+initial                    phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\01-overview-idle.png
 
 > Invalid command guard
-downhill at lower stop (ignored) phase=IDLE dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  brake=true estop=false auto=none  mode=realistic  hud="Idle"
-  invalid command ignored: true  message: "Carrier is already at the lower terminal."
+downhill at lower stop (ignored) phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
+  invalid command ignored: true  message: "Cart A is already at the lower terminal."
 
 > Start
-after Start (real loop)    phase=ACCEL_UP dir=up s=0.011/12.01 m  v=0.07 m/s  bullAngle=0.04 rad  hudRpm=2.4 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
+after Start (real loop)    phase=ACCEL_UP dir=up sA=0.008 sB=11.999/12.01 m  v=0.06 m/s  bullAngle=0.02 rad  hudRpm=1.3 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Accelerating uphill"
   shot docs\screenshots\02-uphill-running.png
-uphill +4.5s sim           phase=MOVING_UP dir=up s=1.425/12.01 m  v=0.30 m/s  bullAngle=4.75 rad  hudRpm=9.5 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Running uphill"
-rope flow {"before":{"haulOffset":0.0022305175510524237,"trackHasMap":true,"trackOffset":0},"running":{"sim":{"bullAngle":4.749958333333336,"returnAngle":4.749958333333336,"guideAngle":8.906171875000004,"motorAngle":94.99916666666672},"wheelAxes":{"bull-wheel":[-0.1655,0.9862,0],"return-wheel":[-0.1655,0.9862,0],"guide-sheave-a":[-0.1655,0.9862,0],"guide-sheave-b":[-0.1655,0.9862,0]},"trolleyS":[-7.88,2.515,0.3],"hangerRotZ":-0.1496,"haulOffset":0.045204759164875624}}
+uphill +4.5s sim           phase=MOVING_UP dir=up sA=1.410 sB=10.597/12.01 m  v=0.30 m/s  bullAngle=3.13 rad  hudRpm=6.4 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Running uphill"
+rope flow {"before":{"haulOffset":0.966145408742972,"trackHasMap":true,"trackOffset":0,"trackBPresent":true,"trackBHasMap":true,"trackBOffset":0,"trackBSeparateGeometry":true,"trolleyS":[-9.227,2.303,0.45],"trolleyBS":[2.491,4.268,-0.45],"wheelAngleA":-0.5104166666666666,"wheelAngleB":-99.54831331836947,"guideQuatA":[-0.0158,0.1896,0.0815,0.9783],"guideQuatB":[0.0158,-0.1896,0.0815,0.9783]},"running":{"sim":{"bullAngle":3.133333333333335,"returnAngle":3.133333333333335,"guideAngle":8.812500000000005,"motorAngle":62.6666666666667},"wheelAxes":{"bull-wheel":[-0.1655,0.9862,0],"return-wheel":[-0.1655,0.9862,0],"guide-sheave-a":[-0.1655,0.9862,0],"guide-sheave-b":[-0.1655,0.9862,0]},"trolleyS":[-7.895,2.513,0.45],"trolleyBS":[1.164,4.024,-0.45],"hangerRotZ":-0.1499,"hangerBRotZ":-0.1871,"wheelAngleA":-11.750000000000007,"wheelAngleB":-88.30872998503612,"guideQuatA":[0.0792,-0.9502,-0.025,-0.3003],"guideQuatB":[-0.0792,0.9502,-0.025,-0.3003],"haulOffset":0.2206534910626997,"trackHasMap":true,"trackOffset":0,"trackBHasMap":true,"trackBOffset":0}}
+  track A/B stationary, haul flowing, guides spinning: true  wheel dA/dB: -11.240 11.240  opposite spin: true
   shot docs\screenshots\03-uphill-mid.png
 
+> Phase 3A: counterbalanced dual-cart kinematics
+travel midpoint            phase=MOVING_UP dir=up sA=6.039 sB=5.968/12.01 m  v=0.30 m/s  bullAngle=13.42 rad  hudRpm=6.4 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Running uphill"
+  dual cart at midpoint: {"mid":{"s":6.039000000000003,"sB":5.968047598204331,"travel":12.007047598204334},"cart":{"separation":0.903,"delta":{"x":-0.07,"y":-0.012,"z":-0.9},"wheelCountA":2,"wheelCountB":2,"wheelRadiiOk":true,"retainerA":true,"retainerB":true},"hudA":"On line · Uphill ▲","hudB":"On line · Downhill ▼"}  ok: true
+  shot docs\screenshots\18-dual-cart-midpoint.png
+
 > 4x speed, run to auto-stop
-4x selected                phase=ACCEL_UP dir=up s=1.591/12.01 m  v=0.33 m/s  bullAngle=5.30 rad  hudRpm=10.3 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
-4x +4s sim                 phase=MOVING_UP dir=up s=4.980/12.01 m  v=1.20 m/s  bullAngle=16.60 rad  hudRpm=38.2 rpm  trips=0  brake=false estop=false auto=none  mode=realistic  hud="Running uphill"
-upper arrival              phase=UPPER_ARRIVAL dir=none s=12.007/12.01 m  v=0.00 m/s  bullAngle=40.02 rad  hudRpm=0.0 rpm  trips=1  brake=true estop=false auto=none  mode=realistic  hud="Upper terminal arrival"
+4x selected                phase=MOVING_UP dir=up sA=6.294 sB=5.713/12.01 m  v=1.20 m/s  bullAngle=13.99 rad  hudRpm=25.5 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Running uphill"
+4x +4s sim                 phase=MOVING_UP dir=up sA=11.214 sB=0.793/12.01 m  v=1.20 m/s  bullAngle=24.92 rad  hudRpm=25.5 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Running uphill"
+  4x time-scale does not trip overspeed supervision: true  monitoredHud: 0.30 m/s
+upper arrival              phase=UPPER_ARRIVAL dir=none sA=12.007 sB=0.000/12.01 m  v=0.00 m/s  bullAngle=26.68 rad  hudRpm=0.0 rpm  trips=1  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Upper terminal arrival"
   shot docs\screenshots\04-upper-arrival.png
-  stopped exactly at travel end: true  trips: 1  brake: true  hud: Upper terminal arrival
+  stopped exactly at travel end (A upper, B lower): true  trips: 1  brake: true  hud: Upper terminal arrival
 
 > Downhill
-lower arrival              phase=LOWER_ARRIVAL dir=none s=0.000/12.01 m  v=0.00 m/s  bullAngle=80.05 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Lower terminal arrival"
+lower arrival              phase=LOWER_ARRIVAL dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=2  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Lower terminal arrival"
   shot docs\screenshots\05-lower-return.png
-  stopped exactly at lower end: true  trips: 2  brake: true  hud: Lower terminal arrival
+  stopped exactly at lower end (A lower, B upper): true  trips: 2  brake: true  hud: Lower terminal arrival
 
 > E-stop latching
-uphill again               phase=ACCEL_UP dir=up s=0.878/12.01 m  v=0.66 m/s  bullAngle=82.97 rad  hudRpm=21.1 rpm  trips=2  brake=false estop=false auto=none  mode=realistic  hud="Accelerating uphill"
-after E-stop settled       phase=ESTOP dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=true auto=none  mode=realistic  hud="Emergency stop"
-Uphill+Start while latched phase=ESTOP dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=true auto=none  mode=realistic  hud="Emergency stop"
+uphill again               phase=MOVING_UP dir=up sA=2.940 sB=9.067/12.01 m  v=1.20 m/s  bullAngle=6.53 rad  hudRpm=25.5 rpm  trips=2  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Running uphill"
+after E-stop settled       phase=ESTOP dir=none sA=3.302 sB=8.705/12.01 m  v=0.00 m/s  bullAngle=7.34 rad  hudRpm=0.0 rpm  trips=2  ovTrips=0  brake=true estop=true ov=false auto=none  mode=realistic  hud="Emergency stop"
+Uphill+Start while latched phase=ESTOP dir=none sA=3.302 sB=8.705/12.01 m  v=0.00 m/s  bullAngle=7.34 rad  hudRpm=0.0 rpm  trips=2  ovTrips=0  brake=true estop=true ov=false auto=none  mode=realistic  hud="Emergency stop"
   shot docs\screenshots\06-estop.png
-  e-stop latching holds: true  settled at s= 0.988  estop HUD: Emergency stop
+  e-stop latching holds: true  settled at s= 3.302  estop HUD: Emergency stop
 
 > Reset
-after Reset                phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+after Safety reset         phase=STOPPED dir=none sA=3.302 sB=8.705/12.01 m  v=0.00 m/s  bullAngle=7.34 rad  hudRpm=0.0 rpm  trips=2  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Stopped"
   reset cleared latch: true
 
-> Component inspector
-  inspector card: {"name":"Bull wheel (drive sheave)","category":"Drive · ILL","preset":"bull","focusHidden":false,"active":1}  ok: true
+> Phase 3A: simulated overspeed protection
+before overspeed fault     phase=STOPPED dir=none sA=3.302 sB=8.705/12.01 m  v=0.00 m/s  bullAngle=7.34 rad  hudRpm=0.0 rpm  trips=2  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Stopped"
+overspeed tripped / braking phase=FAULT dir=up sA=3.590 sB=8.417/12.01 m  v=0.38 m/s  bullAngle=7.98 rad  hudRpm=8.1 rpm  trips=2  ovTrips=1  brake=true estop=false ov=true auto=none  mode=realistic  hud="Overspeed fault — braking"
+  shot docs\screenshots\19-fault-overspeed-braking.png
+overspeed settled / latched phase=FAULT dir=none sA=3.627 sB=8.380/12.01 m  v=0.00 m/s  bullAngle=8.06 rad  hudRpm=0.0 rpm  trips=2  ovTrips=1  brake=true estop=false ov=true auto=none  mode=realistic  hud="Overspeed fault"
+commands while fault latched phase=FAULT dir=none sA=3.627 sB=8.380/12.01 m  v=0.00 m/s  bullAngle=8.06 rad  hudRpm=0.0 rpm  trips=2  ovTrips=1  brake=true estop=false ov=true auto=none  mode=realistic  hud="Overspeed fault"
+  shot docs\screenshots\20-fault-overspeed-latched.png
+  overspeed trip: {"tripped":{"state":"FAULT","speed":0.3800000000000002,"ovTrips":1,"hud":{"state":"Overspeed fault — braking","overspeed":"TRIPPED · 1 trip","resetDisabled":false,"live":"OVERSPEED"}},"settled":{"s":3.6266000000000025,"speed":0,"latched":true},"blockedPos":3.6266000000000025}  ok: true
+after overspeed Safety reset phase=STOPPED dir=none sA=3.627 sB=8.380/12.01 m  v=0.00 m/s  bullAngle=8.06 rad  hudRpm=0.0 rpm  trips=2  ovTrips=1  brake=true estop=false ov=false auto=none  mode=realistic  hud="Stopped"
+  overspeed latch cleared by Safety reset: true  hud: "Armed · 1 trip"
+
+> Component inspector (engineering registry)
+  inspector card: {"name":"Drive bull wheel (traction sheave)","category":"Drive train · BOM: mechanical","status":"Modelled in 3D","rows":16,"preset":"bull","highlighted":"bull-wheel"}  ok: true
   shot docs\screenshots\06b-inspector-bull-wheel.png
 
+> Phase 2: searchable directory
+  directory search/filter: {"searchEmergency":3,"emergencyNames":["Variable frequency drive (VFD)","Simulated overspeed protection (speed supervision)","Emergency-stop station (E-stop)"],"searchCopper":2}  fuzzy: 4  category: {"n":5,"all":["electrical","electrical","safety","safety","electrical"],"restored":41}  ok: true
+
+> Phase 2: BOM browser
+  BOM modal: {"open":true,"cats":10,"summary":"Low₹9.00 LTarget₹9.50 LHigh₹10.00 LFrameworkINR 9–10 L ✓","status":10}  ok: true
+  shot docs\screenshots\11-bom-browser.png
+
+> Phase 2: Working principle tour
+  shot docs\screenshots\12-principle-step1.png
+  shot docs\screenshots\13-principle-step8.png
+  principle tour: {"principle1":{"count":"Step 1 of 8","title":"1 · Motor operation","preset":"motor"},"principle8":{"count":"Step 8 of 8","title":"8 · Reverse transportation","nextDisabled":true,"activeDot":7},"principleExit":{"mode":"realistic","count":"Step 0 of 8"}}  ok: true
+
+> Phase 2: dimensions mode + exploded view + isolate
+  shot docs\screenshots\14-dimensions.png
+  shot docs\screenshots\15-exploded.png
+  shot docs\screenshots\16-isolate.png
+  assembly tools: {"dims":{"mode":"dimensions","dimVisible":true},"explode":{"pct":"60%","t":0.6},"explodeRestored":0,"isolate":{"isolated":true,"label":"Isolate: mountain hidden","pressed":"true"},"isolateBack":{"isolated":false,"label":"Isolate (hide mountain)","pressed":"false"}}  ok: true
+
+> Phase 2: extra presets + home / reset demo
+  shot docs\screenshots\17-preset-terminations.png
+  shot docs\screenshots\17a-preset-cart-a.png
+  shot docs\screenshots\17b-preset-cart-b.png
+  extra presets: isometric,front,side,return,cargo,terminations,cartA,cartB  ok: true
+before Return to home      phase=STOPPED dir=none sA=3.627 sB=8.380/12.01 m  v=0.00 m/s  bullAngle=8.06 rad  hudRpm=0.0 rpm  trips=2  ovTrips=1  brake=true estop=false ov=false auto=none  mode=realistic  hud="Stopped"
+after Return to home       phase=LOWER_ARRIVAL dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=3  ovTrips=1  brake=true estop=false ov=false auto=none  mode=realistic  hud="Lower terminal arrival"
+  return to home: true  s: 3.63 -> 0.000
+before Reset demo          phase=MOVING_UP dir=up sA=7.020 sB=4.987/12.01 m  v=1.20 m/s  bullAngle=15.60 rad  hudRpm=0.0 rpm  trips=3  ovTrips=1  brake=false estop=false ov=false auto=none  mode=realistic  hud="Lower terminal arrival"
+after Reset demo           phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
+  reset demo: true {"before":{"s":7.020000000000006,"scale":4},"after":{"s":0,"state":"IDLE","scale":1}}
+
 > Presets + modes
-preset: Mountain           phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Mountain           phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-mountain.png
-preset: Lower station      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Lower station      phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-lower-station.png
-preset: Upper station      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Upper station      phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-upper-station.png
-preset: Motor / gearbox    phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Motor / gearbox    phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-motor-gearbox.png
-preset: Bull wheel         phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Bull wheel         phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-bull-wheel.png
-preset: Guide sheaves      phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Guide sheaves      phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-guide-sheaves.png
-preset: Trolley / hanger   phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Trolley / hanger   phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-trolley-hanger.png
-preset: Follow carrier     phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Follow carrier     phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-follow-carrier.png
-preset: Top / site plan    phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Top / site plan    phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
   shot docs\screenshots\07-preset-top-site-plan.png
-preset: Overview           phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=realistic  hud="Stopped"
+preset: Overview           phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=realistic  hud="Idle"
 
 > Keyboard shortcuts
   T toggled mode: technical -> realistic | key 3 preset: {"preset":"lower","active":"lower"}  ok: true
@@ -72,18 +120,66 @@ preset: Overview           phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  b
   shot docs\screenshots\07-preset-orbit-drag.png
 
 > Technical mode
-technical                  phase=STOPPED dir=none s=0.988/12.01 m  v=0.00 m/s  bullAngle=83.34 rad  hudRpm=0.0 rpm  trips=2  brake=true estop=false auto=none  mode=technical  hud="Stopped"
+technical                  phase=IDLE dir=none sA=0.000 sB=12.007/12.01 m  v=0.00 m/s  bullAngle=0.00 rad  hudRpm=0.0 rpm  trips=0  ovTrips=0  brake=true estop=false ov=false auto=none  mode=technical  hud="Idle"
   shot docs\screenshots\08-technical.png
 
 > Auto demo
-auto demo +8s sim          phase=MOVING_UP dir=up s=7.828/12.01 m  v=1.20 m/s  bullAngle=106.14 rad  hudRpm=38.2 rpm  trips=2  brake=false estop=false auto=toUpper  mode=realistic  hud="Running uphill"
-auto demo +53s sim         phase=MOVING_DOWN dir=down s=7.663/12.01 m  v=-1.20 m/s  bullAngle=214.61 rad  hudRpm=38.2 rpm  trips=5  brake=false estop=false auto=toLower  mode=realistic  hud="Running downhill"
+auto demo +8s sim          phase=MOVING_UP dir=up sA=2.250 sB=9.757/12.01 m  v=0.30 m/s  bullAngle=5.00 rad  hudRpm=6.4 rpm  trips=0  ovTrips=0  brake=false estop=false ov=false auto=toUpper  mode=realistic  hud="Running uphill"
+auto demo +53s sim         phase=MOVING_DOWN dir=down sA=9.019 sB=2.988/12.01 m  v=-0.30 m/s  bullAngle=20.04 rad  hudRpm=6.4 rpm  trips=1  ovTrips=0  brake=false estop=false ov=false auto=toLower  mode=realistic  hud="Running downhill"
   shot docs\screenshots\09-auto-demo.png
-auto demo switched off     phase=DECEL_DOWN dir=down s=7.064/12.01 m  v=-1.18 m/s  bullAngle=216.61 rad  hudRpm=37.4 rpm  trips=5  brake=false estop=false auto=none  mode=realistic  hud="Braking downhill"
-  auto demo progressed: toUpper -> toLower  trips: 2 -> 5  off: none
+auto demo switched off     phase=DECEL_DOWN dir=down sA=8.870 sB=3.137/12.01 m  v=-0.27 m/s  bullAngle=19.71 rad  hudRpm=5.8 rpm  trips=1  ovTrips=0  brake=false estop=false ov=false auto=none  mode=realistic  hud="Braking downhill"
+  auto demo progressed: toUpper -> toLower  trips: 0 -> 1  off: none
 
 > Notes modal
   modal open: true
   shot docs\screenshots\10-notes.png
 
+> Dialog accessibility: {"dialogA11y":{"open":true,"role":"dialog","ariaModal":"true","inert":true,"focusInside":true,"focusables":2},"tabTrap":{"focusInside":true,"wrappedToFirst":true},"dialogClosed":{"closed":true,"inertCleared":true,"focusRestored":true}}  ok: true
+  Space guard: {"buttonNotPrevented":true,"bodyPrevented":true}  ok: true
+  shot docs\screenshots\20-mobile-390x844.png
+  viewport 390x844: PASS overflow=390/390 missing=[] drawer=true carts=true
+  shot docs\screenshots\20-mobile-430x932.png
+  viewport 430x932: PASS overflow=430/430 missing=[] drawer=true carts=true
+  shot docs\screenshots\21-tablet-834x1194.png
+  viewport 834x1194: PASS overflow=834/834 missing=[] drawer=true carts=true
+  shot docs\screenshots\22-desktop-1366x768.png
+  viewport 1366x768: PASS overflow=1366/1366 missing=[] drawer=true carts=true
+  viewport 1440x900: PASS overflow=1440/1440 missing=[] drawer=true carts=true
+  viewport 1600x950: PASS overflow=1600/1600 missing=[] drawer=true carts=true
+  viewport 1920x1080: PASS overflow=1920/1920 missing=[] drawer=true carts=true
+  PASS dialog-a11y (focusables=2 trap=true restore=true)
+  PASS space-activation
+  PASS responsive-viewports (390x844:ok 430x932:ok 834x1194:ok 1366x768:ok 1440x900:ok 1600x950:ok 1920x1080:ok)
+
+> Disposal: {"before":{"geo":431,"tex":17,"labels":21},"after":{"geo":0,"tex":0,"labels":0,"canvases":0}}
+  PASS disposal-leaks ({"before":{"geo":431,"tex":17,"labels":21},"after":{"geo":0,"tex":0,"labels":0,"canvases":0}})
+  PASS viewer-rendered (calls=854 tris=279922)
+  PASS invalid-command-guard
+  PASS rope-flow-direction
+  PASS dual-cart-midpoint (separation=0.903 m)
+  PASS speed-preset-no-false-trip
+  PASS upper-terminal-stop (trips=1)
+  PASS lower-terminal-stop (trips=2)
+  PASS estop-latch
+  PASS estop-safety-reset
+  PASS overspeed-trip
+  PASS overspeed-active-braking (v=0.3800000000000002)
+  PASS overspeed-safety-reset
+  PASS inspector-card
+  PASS directory-search
+  PASS bom-modal
+  PASS principle-tour
+  PASS assembly-tools
+  PASS extra-presets
+  PASS return-home
+  PASS reset-demo-refused-while-moving
+  PASS reset-demo
+  PASS keyboard-shortcuts
+  PASS orbit-input
+  PASS auto-demo (toUpper -> toLower)
+  PASS notes-modal
+  PASS console-clean ()
+
 console lines: 0
+
+QA GATE: 30/30 checks passed

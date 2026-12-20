@@ -1,0 +1,152 @@
+[
+  {
+    "name": "dialog-a11y",
+    "ok": true,
+    "detail": "focusables=2 trap=true restore=true"
+  },
+  {
+    "name": "space-activation",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "responsive-viewports",
+    "ok": true,
+    "detail": "390x844:ok 430x932:ok 834x1194:ok 1366x768:ok 1440x900:ok 1600x950:ok 1920x1080:ok"
+  },
+  {
+    "name": "disposal-leaks",
+    "ok": true,
+    "detail": "{\"before\":{\"geo\":431,\"tex\":17,\"labels\":21},\"after\":{\"geo\":0,\"tex\":0,\"labels\":0,\"canvases\":0}}"
+  },
+  {
+    "name": "viewer-rendered",
+    "ok": true,
+    "detail": "calls=854 tris=279922"
+  },
+  {
+    "name": "invalid-command-guard",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "rope-flow-direction",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "dual-cart-midpoint",
+    "ok": true,
+    "detail": "separation=0.902 m"
+  },
+  {
+    "name": "speed-preset-no-false-trip",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "upper-terminal-stop",
+    "ok": true,
+    "detail": "trips=1"
+  },
+  {
+    "name": "lower-terminal-stop",
+    "ok": true,
+    "detail": "trips=2"
+  },
+  {
+    "name": "estop-latch",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "estop-safety-reset",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "overspeed-trip",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "overspeed-active-braking",
+    "ok": true,
+    "detail": "v=0.3800000000000002"
+  },
+  {
+    "name": "overspeed-safety-reset",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "inspector-card",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "directory-search",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "bom-modal",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "principle-tour",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "assembly-tools",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "extra-presets",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "return-home",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "reset-demo-refused-while-moving",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "reset-demo",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "keyboard-shortcuts",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "orbit-input",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "auto-demo",
+    "ok": true,
+    "detail": "toUpper -> toLower"
+  },
+  {
+    "name": "notes-modal",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "console-clean",
+    "ok": true,
+    "detail": ""
+  }
+]

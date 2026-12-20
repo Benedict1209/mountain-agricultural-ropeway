@@ -1,0 +1,67 @@
+{
+  "base": "http://127.0.0.1:5180",
+  "gates": [
+    {
+      "name": "prod-no-debug-handle",
+      "ok": true,
+      "detail": "handle=absent"
+    },
+    {
+      "name": "prod-no-fault-button",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "prod-no-debug-overlay",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "qa-handle-exposed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "qa-fault-button-visible",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "debug-overlay-opt-in",
+      "ok": true,
+      "detail": "calls 854 tris 279922 shadow true map 20"
+    },
+    {
+      "name": "debug-fault-button-visible",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "plain": {
+    "ready": true,
+    "handle": "absent",
+    "faultHidden": true,
+    "faultVisible": false,
+    "docsDebugButton": true,
+    "overlay": false,
+    "overlayText": null
+  },
+  "qa": {
+    "ready": true,
+    "handle": "object",
+    "faultHidden": false,
+    "faultVisible": true,
+    "docsDebugButton": true,
+    "overlay": false,
+    "overlayText": null
+  },
+  "dbg": {
+    "ready": true,
+    "handle": "object",
+    "faultHidden": false,
+    "faultVisible": true,
+    "docsDebugButton": true,
+    "overlay": true,
+    "overlayText": "calls 854 tris 279922 shadow true map 20"
+  }
+}

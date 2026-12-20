@@ -18,6 +18,11 @@ export type Phase =
 
 export type Direction = 'up' | 'down' | 'none';
 
+/** Which of the two stationary parallel track-rope lanes a cart runs on. */
+export type Lane = 'A' | 'B';
+
+export type FaultKind = 'overspeed';
+
 export type Command =
   | { kind: 'start' }
   | { kind: 'uphill' }
@@ -28,11 +33,16 @@ export type Command =
   | { kind: 'reset' }
   | { kind: 'resetDemo' }
   | { kind: 'speed'; scale: number }
-  | { kind: 'auto'; enabled: boolean };
+  | { kind: 'auto'; enabled: boolean }
+  | { kind: 'injectFault'; fault: FaultKind };
 
 export interface SimState {
   phase: Phase;
+  /** Cart A arc-length travel along lane A (0 = lower stop, travelLength = upper stop). */
   s: number;
+  /** Cart B arc-length travel along lane B; synchronized counter-motion: travelLength - s. */
+  sB: number;
+  /** Signed line speed for cart A (+ uphill, - downhill). Cart B moves at -v. */
   v: number;
   ropeTravel: number;
   direction: Direction;
@@ -42,16 +52,26 @@ export interface SimState {
   dwellRemaining: number;
   swingAngle: number;
   swingRate: number;
+  swingAngleB: number;
+  swingRateB: number;
   brakeEngaged: boolean;
   estopLatched: boolean;
+  /** Simulated overspeed protection latch; blocks drive until Safety reset. */
+  overspeedLatched: boolean;
+  /** True while the debug fault injection is driving the line above the trip threshold. */
+  faultInjection: boolean;
+  overspeedTripCount: number;
   message: string;
+  /** Wall-clock seconds since the controller was created (not time-scaled). */
   elapsed: number;
   arrivalFlash: number;
   motorAngle: number;
   bullAngle: number;
   returnAngle: number;
+  /** CCW-positive guide sheave rotation magnitude; guide B rotates CW (-value). */
   guideAngle: number;
   trolleyWheelAngle: number;
+  trolleyWheelAngleB: number;
   tripCount: number;
 }
 
@@ -91,6 +111,8 @@ export type CameraPresetId =
   | 'return'
   | 'guides'
   | 'trolley'
+  | 'cartA'
+  | 'cartB'
   | 'cargo'
   | 'terminations'
   | 'follow';

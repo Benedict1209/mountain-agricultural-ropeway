@@ -30,11 +30,11 @@ prices, no certifications and no approvals appear anywhere in this document.
 | 4 | Mechanical transmission | ₹1.08 L | **₹1.15 L** | ₹1.22 L | 12 |
 | 5 | Carrier assembly | ₹0.42 L | **₹0.45 L** | ₹0.48 L | 7 |
 | 6 | Electrical and control systems | ₹0.80 L | **₹0.85 L** | ₹0.90 L | 3 |
-| 7 | Safety equipment | ₹0.28 L | **₹0.30 L** | ₹0.32 L | 3 |
+| 7 | Safety equipment | ₹0.28 L | **₹0.30 L** | ₹0.32 L | 4 |
 | 8 | Installation and testing | ₹0.76 L | **₹0.80 L** | ₹0.84 L | 0 |
 | 9 | Engineering review | ₹0.53 L | **₹0.55 L** | ₹0.57 L | 0 |
 | 10 | Contingency | ₹0.68 L | **₹0.70 L** | ₹0.72 L | 0 |
-| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 40 |
+| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 41 |
 
 ## 4. Category detail
 
@@ -79,7 +79,7 @@ prices, no certifications and no approvals appear anywhere in this document.
 **Purpose.** Track rope, haul rope, hanger rope, terminations, anchors and tensioning hardware.
 
 **Includes**
-- Fixed track rope and moving haul rope (certified, with test certificates)
+- Fixed track rope and moving haul rope (test certificates required at procurement; none are included in this study)
 - Hanger rope / sling assembly
 - Rope sockets, ferrules, turnbuckles and tensioning hardware
 - Anchor saddles, rope clips and corrosion protection
@@ -162,7 +162,7 @@ prices, no certifications and no approvals appear anywhere in this document.
 
 **Status.** Preliminary allowance — risk assessment and safety-rating review required
 
-**Mapped registry components (3):** `safety-barriers`, `emergency-stop`, `machine-guards`
+**Mapped registry components (4):** `safety-barriers`, `overspeed-protection`, `emergency-stop`, `machine-guards`
 
 ### 8. Installation and testing — ₹0.76 L / ₹0.80 L / ₹0.84 L
 
@@ -225,7 +225,26 @@ prices, no certifications and no approvals appear anywhere in this document.
 - Certified third-party safety control systems (SIL/rated PLC) beyond the concept allowance.
 - Operator training, PPE and routine spares.
 
-## 6. Controls
+## 6. Dual-cart (Phase 3A) hardware that is NOT costed
+
+Phase 3A adds a second lane and a second cart to the simulation. The totals in section 2 are
+**unchanged Phase 2 allowances for a single-lane scheme** and were not re-costed. The following
+items are implied by the dual-cart layout and carry **no price anywhere in this document**:
+
+- Second fixed track rope, its terminations and tensioning allowance
+- Third and fourth track-rope saddles at each terminal
+- Second cart body, hanger, four wheels, two grips and retention keepers
+- Duplicated upper and lower limit switches, cabling and interlocking
+- Any station steelwork widening required by two parallel lanes
+
+Until these are engineered, quantified and tendered, no total here is the cost of the dual-cart
+arrangement drawn in the prototype.
+
+**Lane terminology.** The two fixed track ropes are described as *lane offset 0.45 m from the centreline (lane separation 0.90 m)*. Earlier
+wording mixed "lane offset" and "lane separation"; this document uses offset for the
+centreline-to-rope distance and separation for the rope-to-rope distance only.
+
+## 7. Controls
 
 - Low ≤ target ≤ high for every category (asserted in `tests/phase2.test.ts`).
 - Totals must stay within INR 9–10 lakh with a ₹9.50 L target (asserted in tests).

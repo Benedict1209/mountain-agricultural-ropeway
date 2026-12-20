@@ -14,6 +14,7 @@ import { mountainMetrics, surfaceHeight } from '../simulation/terrain';
 import type { CameraPresetId, SimState, VisualMode } from '../types';
 import { ENGINEERING_COMPONENTS } from '../engineering/registry';
 import { engToScene } from './frame';
+import { disposeTree } from './dispose';
 import { createMaterials, setTechnicalMode, type MaterialSet } from './materials';
 import { buildRopeway, type RopewayAssembly } from './ropeway';
 import { buildTerrain, type TerrainBundle } from './terrainMesh';
@@ -21,12 +22,14 @@ import { skyTexture } from './textures';
 
 type Quality = 'high' | 'performance';
 
+type FollowTarget = 'trolley' | 'trolleyB' | 'follow';
+
 interface Preset {
   id: CameraPresetId;
   label: string;
   eye: [number, number, number];
   target: [number, number, number];
-  follow?: 'trolley' | 'follow';
+  follow?: FollowTarget;
 }
 
 const vec = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -119,6 +122,20 @@ const PRESETS: Record<string, Preset> = {
     target: [0, 0, 0],
     follow: 'trolley',
   },
+  cartA: {
+    id: 'cartA',
+    label: 'Cart A · uphill lane',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'trolley',
+  },
+  cartB: {
+    id: 'cartB',
+    label: 'Cart B · downhill lane',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'trolleyB',
+  },
   follow: {
     id: 'follow',
     label: 'Follow carrier',
@@ -134,8 +151,9 @@ const PRESETS: Record<string, Preset> = {
   },
 };
 
-const FOLLOW_OFFSETS = {
+const FOLLOW_OFFSETS: Record<FollowTarget, THREE.Vector3> = {
   trolley: vec(2.2, 1.05, 2.35),
+  trolleyB: vec(2.2, 1.05, -2.35),
   follow: vec(4.6, 2.6, 5.2),
 };
 
@@ -173,7 +191,7 @@ export class Viewer {
     start: number;
     duration: number;
   } | null = null;
-  private followMode: 'trolley' | 'follow' | null = null;
+  private followMode: FollowTarget | null = null;
   private lastCarrier = new THREE.Vector3();
   private presetId: CameraPresetId = 'overview';
   private running = false;
@@ -454,7 +472,12 @@ export class Viewer {
   }
 
   private layoutLabels(): void {
-    if (this.mode !== 'technical') {
+    // Labels are visible in technical, dimensions and principle modes. The
+    // de-clutter pass has to run in all three; gating it on `technical` alone
+    // let the principle and dimension callouts pile up on each other.
+    const labelsShown =
+      this.mode === 'technical' || this.mode === 'dimensions' || this.mode === 'principle';
+    if (!labelsShown) {
       for (const obj of this.techLabels) (obj.element as HTMLElement).style.translate = '';
       this.leaderSvg.style.display = 'none';
       return;
@@ -493,6 +516,40 @@ export class Viewer {
         x1: r.right - hostRect.left + 6,
         y1: r.bottom - hostRect.top + 6,
       });
+    }
+
+    // The painted site sign is part of the story, not a label anchor: reserve
+    // its projected screen rectangle so no callout is nudged on top of it.
+    const sign = this.scene.getObjectByName('site-sign');
+    if (sign) {
+      const signBox = new THREE.Box3().setFromObject(sign);
+      if (!signBox.isEmpty()) {
+        const corners: Array<[number, number]> = [];
+        const corner = new THREE.Vector3();
+        let behind = false;
+        for (const x of [signBox.min.x, signBox.max.x]) {
+          for (const y of [signBox.min.y, signBox.max.y]) {
+            for (const z of [signBox.min.z, signBox.max.z]) {
+              corner.set(x, y, z).project(this.camera);
+              if (corner.z < -1 || corner.z > 1) behind = true;
+              corners.push([
+                (corner.x * 0.5 + 0.5) * W,
+                (-corner.y * 0.5 + 0.5) * H,
+              ]);
+            }
+          }
+        }
+        if (!behind) {
+          const xs = corners.map((c) => c[0]);
+          const ys = corners.map((c) => c[1]);
+          blockers.push({
+            x0: Math.min(...xs) - 4,
+            y0: Math.min(...ys) - 4,
+            x1: Math.max(...xs) + 4,
+            y1: Math.max(...ys) + 4,
+          });
+        }
+      }
     }
 
     const v = new THREE.Vector3();
@@ -573,6 +630,22 @@ export class Viewer {
         if (score === 0) break;
       }
       if (!chosen) continue;
+      // Hard-clamp into the viewport: the scoring above only penalises an
+      // off-screen placement, so a crowded frame could still push a callout
+      // past the edge. A label wider than the viewport keeps its offset.
+      const clampAxis = (offset: number, anchor: number, size: number, limit: number): number => {
+        const lo = 4 + size / 2 - anchor;
+        const hi = limit - 4 - size / 2 - anchor;
+        return lo <= hi ? Math.min(Math.max(offset, lo), hi) : offset;
+      };
+      chosenX = clampAxis(chosenX, it.ax, it.w, W);
+      chosenY = clampAxis(chosenY, it.ay, it.h, H);
+      chosen = {
+        x0: it.ax + chosenX - it.w / 2,
+        y0: it.ay + chosenY - it.h / 2,
+        x1: it.ax + chosenX + it.w / 2,
+        y1: it.ay + chosenY + it.h / 2,
+      };
       placed.push(chosen);
       it.el.style.translate = chosenX === 0 && chosenY === 0 ? '' : `${chosenX}px ${chosenY}px`;
 
@@ -650,14 +723,17 @@ export class Viewer {
     this.label('GUIDE SHEAVE A', worldPoint(params.drive.guideA.u, params.drive.guideA.v, 0.12), this.techGroup, 'dim');
     this.label('GUIDE SHEAVE B', worldPoint(params.drive.guideB.u, params.drive.guideB.v, 0.12), this.techGroup, 'dim');
     this.label('MOTOR + GEARBOX', vec(-11.75, 1.55, 0.55), this.techGroup, 'dim');
-    this.label('FIXED TRACK ROPE', worldPoint(planeDistance * 0.52, -0.3, 0.72), this.techGroup);
-    this.label('MOVING HAUL ROPE', worldPoint(planeDistance * 0.62, -0.3, -0.1), this.techGroup);
+    const lane = params.ropeway.laneOffset;
+    this.label('TRACK ROPE A · FIXED', worldPoint(planeDistance * 0.46, -lane, 0.72), this.techGroup);
+    this.label('TRACK ROPE B · FIXED', worldPoint(planeDistance * 0.56, lane, 0.72), this.techGroup);
+    this.label('MOVING HAUL ROPE', worldPoint(planeDistance * 0.62, 0, -0.1), this.techGroup);
     this.label('UPPER RETURN WHEEL · TENSION SIDE', vec(3.9, 4.75, 0.3), this.techGroup, 'dim');
     this.label('UPPER TERMINAL', vec(3.6, 3.45, -1.5), this.techGroup);
-    this.label('UPPER TRACK ANCHOR', worldPoint(upperSaddleU, -0.3, 0.55), this.techGroup, 'dim');
-    this.label('LOWER TRACK ANCHOR', worldPoint(lowerSaddleU, -0.3, 0.55), this.techGroup, 'dim');
+    this.label('UPPER ANCHORS A/B', worldPoint(upperSaddleU, 0, 0.55), this.techGroup, 'dim');
+    this.label('LOWER ANCHORS A/B', worldPoint(lowerSaddleU, 0, 0.55), this.techGroup, 'dim');
     this.label('TERRACED CROPS', vec(2.1, 2.15, -2.2), this.techGroup, 'dim');
-    this.label('CARRIER', vec(0.35, 0.62, 0), this.ropeway.trolley, 'dim');
+    this.label('CARRIER A', vec(0.35, 0.62, 0), this.ropeway.trolley, 'dim');
+    this.label('CARRIER B', vec(0.35, 0.62, 0), this.ropeway.trolleyB, 'dim');
 
     this.techGroup.visible = false;
     this.techGroup.traverse((o) => {
@@ -719,11 +795,15 @@ export class Viewer {
 
   // --------------------------------------------------------------- camera
 
+  private followObject(mode: FollowTarget | null): THREE.Object3D {
+    return mode === 'trolleyB' ? this.ropeway.trolleyB : this.ropeway.trolley;
+  }
+
   private applyPreset(preset: Preset, duration = 900, animate = true): void {
     const target = vec(...preset.target);
     let eye: THREE.Vector3;
     if (preset.follow) {
-      const c = this.ropeway.trolley.position;
+      const c = this.followObject(preset.follow).position;
       const offset = FOLLOW_OFFSETS[preset.follow];
       eye = c.clone().add(offset);
       target.copy(c).add(vec(0, 0.35, 0));
@@ -731,12 +811,16 @@ export class Viewer {
       eye = vec(...preset.eye);
     }
 
-    if (!animate) {
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+    if (!animate || reduceMotion) {
+      this.tween = null;
       this.camera.position.copy(eye);
       this.controls.target.copy(target);
       this.controls.update();
       this.followMode = preset.follow ?? null;
-      this.lastCarrier.copy(this.ropeway.trolley.position);
+      this.lastCarrier.copy(this.followObject(this.followMode).position);
       return;
     }
 
@@ -749,7 +833,7 @@ export class Viewer {
       duration,
     };
     this.followMode = preset.follow ?? null;
-    this.lastCarrier.copy(this.ropeway.trolley.position);
+    this.lastCarrier.copy(this.followObject(this.followMode).position);
   }
 
   setPreset(id: CameraPresetId): void {
@@ -835,13 +919,16 @@ export class Viewer {
     this.techGroup.visible = technical || mode === 'principle';
     this.dimensionGroup.visible = showDims;
     this.ropeway.setTechnical(technical || mode === 'principle');
-    this.ropeway.directionArrow.visible = technical || mode === 'principle';
+    const showArrows = technical || mode === 'principle';
+    this.ropeway.directionArrow.visible = showArrows;
+    this.ropeway.directionArrowB.visible = showArrows;
     for (const label of this.techLabels) {
       label.visible = showLabels;
     }
-    if (technical || mode === 'principle') {
+    if (showArrows) {
       this.ropeway.haulRope.castShadow = false;
       this.ropeway.trackRope.castShadow = false;
+      this.ropeway.trackRopeB.castShadow = false;
     }
   }
 
@@ -934,15 +1021,22 @@ export class Viewer {
     add(byName('guard-return'), vec(0, 1, 0), 0.3);
     add(byName('vfd'), vec(0, 1, 0), 0.26);
 
-    // Carrier: rollers lift off the rope, frame rises, grip drops clear,
-    // hanger and cargo separate downward along the local (world-vertical) axis.
-    for (const w of this.ropeway.trolleyWheels) add(w, vec(0, 1, 0), 0.26);
-    add(byName('trolley-body'), vec(0, 1, 0), 0.16);
-    add(byName('trolley-cap'), vec(0, 1, 0), 0.16);
-    add(byName('haul-grip'), vec(0, -1, 0), 0.2);
-    add(byName('grip-arm'), vec(0, -1, 0), 0.2);
+    // Both carts: wheels lift off their track rope, frame rises, placeholder
+    // retention clears, hangers and cargo separate downward. The grip and grip
+    // arm are re-posed every frame by the ropeway to stay on the rope, so they
+    // are not explode targets.
+    for (const cart of [this.ropeway.trolley, this.ropeway.trolleyB]) {
+      cart.traverse((o) => {
+        const n = o.name;
+        if (n === 'trolley-wheel') add(o, vec(0, 1, 0), 0.26);
+        else if (n === 'trolley-body' || n === 'trolley-cap') add(o, vec(0, 1, 0), 0.16);
+        else if (n === 'retainer-plate') add(o, vec(0, -1, 0), 0.14);
+      });
+    }
     add(this.ropeway.hanger, vec(0, -1, 0), 0.3);
     add(this.ropeway.cargo, vec(0, -1, 0), 0.34);
+    add(this.ropeway.hangerB, vec(0, -1, 0), 0.3);
+    add(this.ropeway.cargoB, vec(0, -1, 0), 0.34);
   }
 
   /** 0 = assembled (exact original positions), 1 = fully exploded. */
@@ -1049,7 +1143,7 @@ export class Viewer {
       this.controls.target.lerpVectors(this.tween.t0, this.tween.t1, e);
       if (t >= 1) this.tween = null;
     } else if (this.followMode) {
-      const carrier = this.ropeway.trolley.position;
+      const carrier = this.followObject(this.followMode).position;
       const delta = carrier.clone().sub(this.lastCarrier);
       this.camera.position.add(delta);
       this.controls.target.add(delta);
@@ -1081,10 +1175,18 @@ export class Viewer {
     this.controls.dispose();
     this.terrain.dispose();
     this.ropeway.dispose();
+    // Sky dome, lights and anything else added straight to the scene.
+    disposeTree(this.scene);
+    if (this.sun.shadow.map) {
+      this.sun.shadow.map.dispose();
+      this.sun.shadow.map = null;
+    }
     this.scene.environment = null;
     this.envTexture?.dispose();
+    this.leaderPool.length = 0;
+    this.techLabels.length = 0;
     this.renderer.dispose();
-    this.labelHost.innerHTML = '';
+    this.labelHost.replaceChildren();
     this.renderer.domElement.remove();
   }
 

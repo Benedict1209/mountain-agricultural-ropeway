@@ -1,5 +1,5 @@
 import './styles.css';
-import { PRESET_ORDER, PRINCIPLE_STEPS } from './ui/components';
+import { DIGIT_PRESET_ORDER, PRESET_ORDER, PRINCIPLE_STEPS } from './ui/components';
 import {
   COMPONENT_CATEGORIES,
   ENGINEERING_BY_ID,
@@ -72,14 +72,23 @@ function boot(): void {
   const roState = $('ro-state');
   const roDirection = $('ro-direction');
   const roTerminal = $('ro-terminal');
+  const roOverspeed = $('ro-overspeed');
   const roBrake = $('ro-brake');
   const roMessage = $('ro-message');
   const roPosM = $('ro-position-m');
   const roPosFt = $('ro-position-ft');
   const roProgress = $('ro-progress');
   const roProgressPct = $('ro-progress-pct');
+  const roCartAStatus = $('ro-cart-a-status');
+  const roCartBStatus = $('ro-cart-b-status');
+  const roPosBM = $('ro-position-b-m');
+  const roPosBFt = $('ro-position-b-ft');
+  const roProgressB = $('ro-progress-b');
+  const roProgressBPct = $('ro-progress-b-pct');
   const roSpeed = $('ro-speed');
   const roSpeedFpm = $('ro-speed-fpm');
+  const roMonitoredSpeed = $('ro-monitored-speed');
+  const roOverspeedThreshold = $('ro-overspeed-threshold');
   const roBullRpm = $('ro-bull-rpm');
   const roMotorRpm = $('ro-motor-rpm');
   const roTrips = $('ro-trips');
@@ -89,11 +98,18 @@ function boot(): void {
   const btnDown = $<HTMLButtonElement>('btn-down');
   const btnStop = $<HTMLButtonElement>('btn-stop');
   const btnEstop = $<HTMLButtonElement>('btn-estop');
+  const btnFaultOverspeed = $<HTMLButtonElement>('btn-fault-overspeed');
   const btnReset = $<HTMLButtonElement>('btn-reset');
   const btnHome = $<HTMLButtonElement>('btn-home');
   const btnResetDemo = $<HTMLButtonElement>('btn-reset-demo');
   const btnAuto = $<HTMLButtonElement>('btn-auto');
   const speedGroup = $('speed-group');
+  const mobileHost = $('mobile-module-host');
+  const btnDrawerLeft = $<HTMLButtonElement>('btn-drawer-left');
+  const btnDrawerRight = $<HTMLButtonElement>('btn-drawer-right');
+  const mobileCart = $('ro-mobile-cart');
+  const srStatus = $('sr-status');
+  const app = $('app');
   const modeRealistic = $<HTMLButtonElement>('mode-realistic');
   const modeTechnical = $<HTMLButtonElement>('mode-technical');
   const modePrinciple = $<HTMLButtonElement>('mode-principle');
@@ -307,19 +323,40 @@ function boot(): void {
 
   // -------------------------------------------------------------- modals
 
-  const openModal = (el: HTMLElement): void => {
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const anyModalOpen = (): boolean => !modal.hidden || !bomModal.hidden;
+  const activeModal = (): HTMLElement | null => (!modal.hidden ? modal : !bomModal.hidden ? bomModal : null);
+  let modalReturnFocus: HTMLElement | null = null;
+  const openModal = (el: HTMLElement, trigger?: HTMLElement | null): void => {
+    if (anyModalOpen()) return;
+    const activeEl = document.activeElement;
+    // Programmatic opens (a click dispatched without moving focus) leave the
+    // body focused; fall back to the button that owns the dialog so Escape
+    // always returns the keyboard somewhere sensible.
+    modalReturnFocus =
+      activeEl instanceof HTMLElement && activeEl !== document.body
+        ? activeEl
+        : (trigger ?? null);
     el.hidden = false;
+    // The dialogs live outside #app, so the whole application behind them can
+    // be made inert: no tabbing, no click targets, no screen-reader bleed.
+    app.inert = true;
     document.body.style.overflow = 'hidden';
+    el.querySelector<HTMLElement>(FOCUSABLE)?.focus();
   };
   const closeModals = (): void => {
     modal.hidden = true;
     bomModal.hidden = true;
+    app.inert = false;
     document.body.style.overflow = '';
+    const back = modalReturnFocus;
+    modalReturnFocus = null;
+    back?.focus();
   };
-  const anyModalOpen = (): boolean => !modal.hidden || !bomModal.hidden;
 
-  btnNotes.addEventListener('click', () => openModal(modal));
-  btnNotes2.addEventListener('click', () => openModal(modal));
+  btnNotes.addEventListener('click', () => openModal(modal, btnNotes));
+  btnNotes2.addEventListener('click', () => openModal(modal, btnNotes2));
   for (const el of [modal, bomModal]) {
     el.addEventListener('click', (event) => {
       if ((event.target as HTMLElement).hasAttribute('data-close')) closeModals();
@@ -379,7 +416,7 @@ function boot(): void {
 
   btnBom.addEventListener('click', () => {
     renderBom();
-    openModal(bomModal);
+    openModal(bomModal, btnBom);
   });
 
   // -------------------------------------------------------- drive input
@@ -394,6 +431,9 @@ function boot(): void {
   btnDown.addEventListener('click', () => dispatch({ kind: 'downhill' }));
   btnStop.addEventListener('click', () => dispatch({ kind: 'stop' }));
   btnEstop.addEventListener('click', () => dispatch({ kind: 'estop' }));
+  btnFaultOverspeed.addEventListener('click', () =>
+    dispatch({ kind: 'injectFault', fault: 'overspeed' }),
+  );
   btnReset.addEventListener('click', () => dispatch({ kind: 'reset' }));
   btnHome.addEventListener('click', () => dispatch({ kind: 'returnHome' }));
   btnResetDemo.addEventListener('click', () => dispatch({ kind: 'resetDemo' }));
@@ -436,7 +476,57 @@ function boot(): void {
     orbitEnabled = !orbitEnabled;
     viewer.setOrbitEnabled(orbitEnabled);
     btnOrbit.textContent = orbitEnabled ? 'Orbit: on' : 'Orbit: off';
+    btnOrbit.setAttribute('aria-pressed', String(orbitEnabled));
   });
+
+  // ------------------------------------------------------ responsive drawers
+
+  // On narrow viewports the mode/speed/auto controls are moved out of the
+  // desktop panels into a bar that is always on screen. Moving the live nodes
+  // (rather than duplicating them) keeps one set of listeners and one source
+  // of truth for the pressed state.
+  const modeGroupEl = document.querySelector<HTMLElement>('#topbar .segmented');
+  const modeHome = modeGroupEl?.parentElement ?? null;
+  const modeAnchor = modeGroupEl?.nextSibling ?? null;
+  const speedHome = speedGroup.parentElement;
+  const autoHome = btnAuto.parentElement;
+  const qualityHome = btnQuality.parentElement;
+  const qualityAnchor = btnQuality.nextSibling;
+  const speedSection = document.getElementById('speed-section');
+
+  const setDrawer = (side: 'left' | 'right', open: boolean): void => {
+    document.body.classList.toggle(`drawer-${side}`, open);
+    (side === 'left' ? btnDrawerLeft : btnDrawerRight).setAttribute('aria-expanded', String(open));
+  };
+  btnDrawerLeft.addEventListener('click', () => {
+    const open = !document.body.classList.contains('drawer-left');
+    setDrawer('left', open);
+    if (open) setDrawer('right', false);
+  });
+  btnDrawerRight.addEventListener('click', () => {
+    const open = !document.body.classList.contains('drawer-right');
+    setDrawer('right', open);
+    if (open) setDrawer('left', false);
+  });
+
+  const applyResponsive = (): void => {
+    const narrow = window.matchMedia('(max-width: 940px)').matches;
+    if (!modeGroupEl) return;
+    if (narrow && modeGroupEl.parentElement !== mobileHost) {
+      mobileHost.append(modeGroupEl, speedGroup, btnAuto, btnQuality);
+      speedSection?.classList.add('stripped');
+    } else if (!narrow && modeGroupEl.parentElement === mobileHost) {
+      if (speedHome) speedHome.appendChild(speedGroup);
+      if (autoHome) autoHome.appendChild(btnAuto);
+      if (qualityHome) qualityHome.insertBefore(btnQuality, qualityAnchor);
+      if (modeHome) modeHome.insertBefore(modeGroupEl, modeAnchor);
+      speedSection?.classList.remove('stripped');
+      setDrawer('left', false);
+      setDrawer('right', false);
+    }
+  };
+  window.addEventListener('resize', applyResponsive);
+  applyResponsive();
 
   // ------------------------------------------------------------ visual mode
 
@@ -450,9 +540,11 @@ function boot(): void {
   const setMode = (mode: VisualMode): void => {
     viewer.setMode(mode);
     for (const [key, btn] of modeButtons) {
-      btn.classList.toggle('active', key === mode);
+      const active = key === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     }
-    if (mode !== 'principle') stopPrincipleRun();
+    if (mode !== 'principle') resetPrincipleState();
   };
 
   for (const [mode, btn] of modeButtons) {
@@ -534,7 +626,11 @@ function boot(): void {
   // setMode without the run-stop side effect (used while a step applies)
   const setModeSilently = (mode: VisualMode): void => {
     viewer.setMode(mode);
-    for (const [key, btn] of modeButtons) btn.classList.toggle('active', key === mode);
+    for (const [key, btn] of modeButtons) {
+      const active = key === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
   };
 
   function stopPrincipleRun(): void {
@@ -543,6 +639,19 @@ function boot(): void {
       runTimer = 0;
       btnPrincipleRun.textContent = 'Run principle tour';
       btnPrincipleRun.classList.remove('active');
+      btnPrincipleRun.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  // Leaving Principle mode must also drop the step state, otherwise the panel
+  // keeps showing "Step 5 of 8" with live Prev/Next buttons for a mode the
+  // viewer is no longer in.
+  function resetPrincipleState(): void {
+    stopPrincipleRun();
+    if (stepIndex >= 0) {
+      stepIndex = -1;
+      viewer.setHighlight(selectedId);
+      renderStepText();
     }
   }
 
@@ -566,6 +675,7 @@ function boot(): void {
     applyStep(0);
     btnPrincipleRun.textContent = 'Stop tour';
     btnPrincipleRun.classList.add('active');
+    btnPrincipleRun.setAttribute('aria-pressed', 'true');
     runTimer = window.setInterval(() => {
       if (stepIndex >= PRINCIPLE_STEPS.length - 1) {
         stopPrincipleRun();
@@ -574,6 +684,7 @@ function boot(): void {
       applyStep(stepIndex + 1);
       btnPrincipleRun.textContent = 'Stop tour';
       btnPrincipleRun.classList.add('active');
+      btnPrincipleRun.setAttribute('aria-pressed', 'true');
     }, 6000);
   });
 
@@ -603,6 +714,36 @@ function boot(): void {
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented) return;
+
+    // A dialog owns the keyboard: trap Tab inside it, close on Escape, and
+    // suppress every application shortcut until it closes.
+    if (anyModalOpen()) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModals();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const el = activeModal();
+        if (el) {
+          const list = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((n) => n.getClientRects().length > 0);
+          if (list.length) {
+            const first = list[0];
+            const last = list[list.length - 1];
+            const active = document.activeElement as HTMLElement | null;
+            if (event.shiftKey && (active === first || !el.contains(active))) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && (active === last || !el.contains(active))) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
+      return;
+    }
+
     const target = event.target as HTMLElement | null;
     if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -610,8 +751,12 @@ function boot(): void {
     const key = event.key.toLowerCase();
 
     if (event.key === 'Escape') {
-      if (anyModalOpen()) {
-        closeModals();
+      if (document.body.classList.contains('drawer-left')) {
+        setDrawer('left', false);
+        return;
+      }
+      if (document.body.classList.contains('drawer-right')) {
+        setDrawer('right', false);
         return;
       }
       if (document.fullscreenElement) void document.exitFullscreen();
@@ -619,6 +764,12 @@ function boot(): void {
     }
 
     if (event.key === ' ') {
+      // Space is the platform activation key for buttons and links; only take
+      // it for the emergency stop when focus is not on an interactive element.
+      const interactive = target?.closest<HTMLElement>(
+        'button, a, input, select, textarea, [role="button"], [contenteditable="true"]',
+      );
+      if (interactive) return;
       event.preventDefault();
       dispatch({ kind: 'stop' });
       return;
@@ -626,7 +777,7 @@ function boot(): void {
 
     const digit = '1234567890'.indexOf(event.key);
     if (digit >= 0) {
-      const id = PRESET_ORDER[digit];
+      const id = DIGIT_PRESET_ORDER[digit];
       if (id) {
         viewer.setPreset(id);
         setPresetButton(id);
@@ -660,7 +811,7 @@ function boot(): void {
         btnQuality.click();
         break;
       case 'h':
-        openModal(modal);
+        openModal(modal, btnNotes);
         break;
       default:
         return;
@@ -676,71 +827,121 @@ function boot(): void {
     if (tone) el.classList.add(tone);
   };
 
+  const arrowLabel = (direction: string): string =>
+    direction === 'Uphill' ? 'Uphill ▲' : direction === 'Downhill' ? 'Downhill ▼' : 'Stationary';
+
+  const shortTerminal = (status: string): string =>
+    status === 'At lower terminal' ? 'Lower' : status === 'At upper terminal' ? 'Upper' : 'On line';
+
   const paint = (state: SimState): void => {
     const estop = state.estopLatched;
+    const overspeed = state.overspeedLatched;
+    const latched = estop || overspeed;
     const moving = Math.abs(state.v) > 0.01;
 
     // Live pill.
-    const pillClass = estop ? 'estop' : moving ? 'moving' : 'idle';
+    const pillClass = estop ? 'estop' : overspeed ? 'fault' : moving ? 'moving' : 'idle';
     if (livePill.dataset.state !== pillClass) {
       livePill.dataset.state = pillClass;
       liveText.textContent = estop
         ? 'E-STOP'
-        : moving
-          ? 'RUNNING'
-          : state.autoDemo
-            ? 'AUTO'
-            : 'STANDBY';
-      livePill.classList.toggle('danger', estop);
-      livePill.classList.toggle('accent', moving || state.autoDemo);
+        : overspeed
+          ? 'OVERSPEED'
+          : moving
+            ? 'RUNNING'
+            : state.autoDemo
+              ? 'AUTO'
+              : 'STANDBY';
+      livePill.classList.toggle('danger', estop || overspeed);
+      livePill.classList.toggle('accent', !estop && !overspeed && (moving || state.autoDemo));
+      srStatus.textContent = `${liveText.textContent}. ${state.message}`;
     }
+    document.body.classList.toggle('estop', estop);
 
     // State readouts.
-    setStatus(
-      roState,
-      estop ? 'Emergency stop' : phaseLabel(state.phase, state.direction),
-      estop ? 'bad' : moving ? 'warn' : '',
-    );
+    const stateText = estop
+      ? 'Emergency stop'
+      : overspeed
+        ? moving
+          ? 'Overspeed fault — braking'
+          : 'Overspeed fault'
+        : phaseLabel(state.phase, state.direction);
+    setStatus(roState, stateText, latched ? 'bad' : moving ? 'warn' : '');
+    const dirA = viewer.sim.directionLabel;
+    const dirB = viewer.sim.directionLabelB;
     setStatus(
       roDirection,
-      state.direction === 'up' ? 'Uphill ▲' : state.direction === 'down' ? 'Downhill ▼' : 'Stationary',
+      state.direction === 'none' ? 'Stationary' : `A ${arrowLabel(dirA)} · B ${arrowLabel(dirB)}`,
       state.direction === 'none' ? '' : 'warn',
     );
-    setStatus(roTerminal, viewer.sim.terminalStatus, '');
+    const termA = viewer.sim.terminalStatus;
+    const termB = viewer.sim.terminalStatusB;
+    setStatus(
+      roTerminal,
+      `A ${shortTerminal(termA)} · B ${shortTerminal(termB)}`,
+      '',
+    );
+    const tripWord = state.overspeedTripCount === 1 ? 'trip' : 'trips';
+    setStatus(
+      roOverspeed,
+      overspeed
+        ? `TRIPPED · ${state.overspeedTripCount} ${tripWord}`
+        : state.faultInjection
+          ? 'Fault injection active'
+          : `Armed · ${state.overspeedTripCount} ${tripWord}`,
+      overspeed ? 'bad' : state.faultInjection ? 'warn' : 'ok',
+    );
     setStatus(roBrake, state.brakeEngaged ? 'Applied' : 'Released', state.brakeEngaged ? 'ok' : 'warn');
     roMessage.textContent = state.message;
 
-    // Carrier position.
-    const metres = state.s;
-    roPosM.textContent = formatM(metres);
-    roPosFt.textContent = formatFeet(metres);
+    // Cart A position / progress / direction / terminal.
+    roPosM.textContent = formatM(state.s);
+    roPosFt.textContent = formatFeet(state.s);
     const progress = Math.max(0, Math.min(1, viewer.sim.progress));
     roProgress.style.width = `${(progress * 100).toFixed(1)}%`;
     roProgressPct.textContent = `${Math.round(progress * 100)}%`;
+    roCartAStatus.textContent = `${termA} · ${arrowLabel(dirA)}`;
+
+    // Cart B position / progress / direction / terminal (synchronized counter-motion).
+    roPosBM.textContent = formatM(state.sB);
+    roPosBFt.textContent = formatFeet(state.sB);
+    const progressB = Math.max(0, Math.min(1, viewer.sim.progressB));
+    roProgressB.style.width = `${(progressB * 100).toFixed(1)}%`;
+    roProgressBPct.textContent = `${Math.round(progressB * 100)}%`;
+    roCartBStatus.textContent = `${termB} · ${arrowLabel(dirB)}`;
 
     // Telemetry.
     roSpeed.textContent = formatSpeed(Math.abs(state.v));
     roSpeedFpm.textContent = formatFeetPerMinute(Math.abs(state.v));
+    roMonitoredSpeed.textContent = formatSpeed(viewer.sim.monitoredSpeed);
+    roOverspeedThreshold.textContent = `${viewer.sim.overspeedThreshold.toFixed(3)} m/s`;
     roBullRpm.textContent = `${Math.abs(viewer.sim.bullRpm).toFixed(1)} rpm`;
     roMotorRpm.textContent = `${Math.round(Math.abs(viewer.sim.motorRpm))} rpm`;
     roTrips.textContent = String(state.tripCount);
 
     // Control enablement.
-    btnUp.disabled = estop || state.s >= viewer.sim.travelLength - 1e-6;
-    btnDown.disabled = estop || state.s <= 1e-3;
-    btnStop.disabled = estop;
-    btnStart.disabled = estop;
-    btnAuto.disabled = estop;
+    btnUp.disabled = latched || state.s >= viewer.sim.travelLength - 1e-6;
+    btnDown.disabled = latched || state.s <= 1e-3;
+    btnStop.disabled = latched;
+    btnStart.disabled = latched;
+    btnAuto.disabled = latched;
+    btnFaultOverspeed.disabled = latched;
+    btnFaultOverspeed.classList.toggle('active', state.faultInjection);
     btnAuto.setAttribute('aria-pressed', String(state.autoDemo));
     btnAuto.classList.toggle('active', state.autoDemo);
     btnEstop.classList.toggle('latched', estop);
-    btnReset.disabled = !estop;
-    btnHome.disabled = estop || state.s <= 1e-3;
+    btnReset.disabled = !latched;
+    btnHome.disabled = latched || state.s <= 1e-3;
 
     // Speed preset highlight.
     for (const btn of speedGroup.querySelectorAll<HTMLButtonElement>('[data-speed]')) {
-      btn.classList.toggle('active', Number(btn.dataset.speed) === state.speedScale);
+      const active = Number(btn.dataset.speed) === state.speedScale;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     }
+
+    // Compact dual-cart status, visible at every breakpoint.
+    mobileCart.textContent = `A ${formatM(state.s)} | B ${formatM(state.sB)}`;
 
     // Auto label.
     const autoState = btnAuto.querySelector<HTMLElement>('.auto-state');
@@ -790,10 +991,18 @@ function boot(): void {
     setMode(requestedMode);
   }
 
-  // Expose the viewer for manual browser inspection and QA scripting.
-  (window as unknown as { ropewayViewer: Viewer }).ropewayViewer = viewer;
+  // Debug/QA surfaces are opt-in: a production page exposes no viewer handle
+  // and no fault-injection control unless the visitor explicitly asks for it.
+  const bootParams = new URLSearchParams(location.search);
+  const devBuild = import.meta.env.DEV;
+  const qaAccess = devBuild || bootParams.has('qa') || bootParams.has('debug');
+  if (qaAccess) {
+    (window as unknown as { ropewayViewer: Viewer }).ropewayViewer = viewer;
+  } else {
+    btnFaultOverspeed.hidden = true;
+  }
 
-  if (new URLSearchParams(location.search).has('debug')) {
+  if (bootParams.has('debug')) {
     const dbg = document.createElement('pre');
     dbg.style.cssText =
       'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:100;background:rgba(0,0,0,.86);color:#7fe3f0;padding:8px 10px;font:11px monospace;border-radius:4px;margin:0';

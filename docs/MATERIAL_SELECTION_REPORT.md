@@ -24,7 +24,7 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | 5 | `loading-platforms` Loading and unloading platforms | Hot-dip galvanised steel framing with galvanised grating / checkered plate deck… | See detail |
 | 6 | `structural-supports` Structural support frames and pedestals | Hot-dip galvanised structural steel… | No — explicitly undefined |
 | 7 | `safety-barriers` Handrails, guards and safety barriers | Galvanised / powder-coated steel tube and mesh… | No — explicitly undefined |
-| 8 | `track-rope` Fixed track rope | Galvanised high-strength steel wire rope… | No — explicitly undefined |
+| 8 | `track-rope` Fixed track ropes (two parallel lanes) | Galvanised high-strength steel wire rope… | No — explicitly undefined |
 | 9 | `haul-rope` Moving haul rope | Galvanised 6×36 IWRC steel wire rope… | See detail |
 | 10 | `hanger-rope` Hanger rope / sling | Certified galvanised steel wire rope sling… | No — explicitly undefined |
 | 11 | `rope-terminations` Rope sockets and terminations | Forged / cast steel sockets and galvanised steel saddle shoes… | No — explicitly undefined |
@@ -43,10 +43,10 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | 24 | `return-wheel` Return wheel (upper sheave) | Fabricated / cast steel sheave with machined groove and sealed hub bearings… | See detail |
 | 25 | `guide-sheave-a` Guide sheave A (lower return-leg deflection) | Fabricated / cast steel grooved sheave with sealed bearings… | See detail |
 | 26 | `guide-sheave-b` Guide sheave B (return-leg alignment) | Fabricated / cast steel grooved sheave with sealed bearings… | See detail |
-| 27 | `trolley-wheels` Grooved trolley rollers | Hardened steel or wear-resistant cast steel rollers with sealed bearings… | No — explicitly undefined |
+| 27 | `trolley-wheels` Grooved / flanged trolley wheels (illustrative enlarged) | Hardened steel or wear-resistant cast steel wheels with sealed bearings… | No — explicitly undefined |
 | 28 | `trolley-frame` Trolley frame and axle brackets | Galvanised / painted structural steel plate and sections… | See detail |
 | 29 | `haul-grip` Haul-rope grip (clamp) | Machined / fabricated steel clamp with hardened serrated or friction jaws… | No — explicitly undefined |
-| 30 | `retention` Trolley retention and anti-derailment device | Galvanised steel retainer plates / keeper fingers with stainless fasteners… | See detail |
+| 30 | `retention` Trolley retention placeholder (under-rope keeper) | Galvanised steel retainer plate placeholder with stainless fasteners… | See detail |
 | 31 | `hanger` Hanger assembly and gravity pivot | Galvanised steel hanger bar, forged shackles and pin… | No — explicitly undefined |
 | 32 | `cargo-basket` Agricultural cargo basket | Galvanised steel mesh / sheet basket with replaceable timber or polymer liner an… | No — explicitly undefined |
 | 33 | `cargo-straps` Cargo securing straps and tie-downs | Polyester webbing straps with steel ratchets/buckles or stainless hooks… | No — explicitly undefined |
@@ -54,9 +54,10 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | 35 | `maintenance-path` Maintenance and porter path | Compacted gravel / earth trail with worn edging… | No — explicitly undefined |
 | 36 | `terrace-crops` Terrace crops and cultivated beds | Representative low leafy crop clumps in worked soil beds… | No — explicitly undefined |
 | 37 | `limit-switches` Travel limit switches and over-travel stops | Industrial roller-lever / inductive proximity switch in a sealed housing with a … | No — explicitly undefined |
-| 38 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
-| 39 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
-| 40 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
+| 38 | `overspeed-protection` Simulated overspeed protection (speed supervision) | Simulated speed-supervision function in the controller; no physical governor, en… | No — explicitly undefined |
+| 39 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
+| 40 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
+| 41 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
 
 ## 3. Material detail by component
 
@@ -235,30 +236,31 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** Fixed tubular barriers are proposed for general deck edges; any gate in a machine guard should be interlocked and risk-assessed rather than relying on a removable chain.
 
-### track-rope — Fixed track rope
+### track-rope — Fixed track ropes (two parallel lanes)
 
 | Field | Value |
 | --- | --- |
 | Candidate material / component type | Galvanised high-strength steel wire rope (locked-coil or full-locked-coil candidate; stranded alternative to be compared) |
 | Grade & standard status | Grade, construction, diameter and minimum breaking force not selected — engineering calculation and certified test required |
 | Outdoor exposure | Fully exposed; galvanising plus a compatible surface dressing is typical, with attention to corrosion at terminations and saddles. |
-| Maintenance | Daily visual check; periodic inspection for broken wires, wear, corrosion, tension and termination slip; lubricate only as recommended by the rope supplier. |
+| Maintenance | Daily visual check of both lanes; periodic inspection for broken wires, wear, corrosion, tension, sag equality and termination slip; lubricate only as recommended by the rope supplier. |
 
 **Advantages**
+- Two independent parallel load paths satisfy the fixed dual-track requirement
 - Smooth running surface with locked-coil construction
-- High strength and stiffness for a given diameter
-- Familiar technology for material ropeways
+- Lane separation keeps counter-moving carts clear of each other
 
 **Disadvantages / risks**
-- Higher cost and longer lead time than simple stranded rope
+- Doubles rope, anchor and termination hardware
 - Sensitive to bending, corrosion and broken wires
+- Requires matched tensioning and alignment across both lanes
 - Needs certified terminations and tensioning
 
 **Alternatives considered**
 - **Galvanised 6×36 IWRC stranded rope** — Cheaper and widely available, but less smooth for rolling contact and more prone to fatigue at the rollers.
-- **Two parallel track ropes / track rail** — Can improve stability or durability, but doubles rope/termination cost or adds a rigid rail system.
+- **Single centred track rope with twin trolleys** — Half the rope and anchor hardware, but violates the two-parallel-track-rope requirement and cannot separate the counter-moving carts laterally.
 
-**Comparison with the current concept.** A locked-coil track rope is the preferred candidate for a small passenger-free goods carrier; a galvanised stranded rope may be adequate only if the calculated contact stress and fatigue life prove acceptable.
+**Comparison with the current concept.** Two parallel locked-coil track ropes are the preferred candidate for the twin-cart goods prototype; a galvanised stranded rope may be adequate only if the calculated contact stress and fatigue life prove acceptable.
 
 ### haul-rope — Moving haul rope
 
@@ -714,30 +716,30 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** Two matching guide sheaves are preferred for a clean, symmetrical return-leg route; fewer or different guides require a fresh loop geometry and clearance check.
 
-### trolley-wheels — Grooved trolley rollers
+### trolley-wheels — Grooved / flanged trolley wheels (illustrative enlarged)
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Hardened steel or wear-resistant cast steel rollers with sealed bearings (candidate) |
-| Grade & standard status | Roller steel and groove hardness not selected |
-| Outdoor exposure | Exposed to weather; hardened, corrosion-protected rollers and sealed bearings are recommended. Park under the station canopy where possible. |
-| Maintenance | Check groove wear, flat spots, bearing play, flange clearance and debris before use; replace rollers as matched pairs. |
+| Candidate material / component type | Hardened steel or wear-resistant cast steel wheels with sealed bearings (candidate) |
+| Grade & standard status | Wheel steel and groove hardness not selected |
+| Outdoor exposure | Exposed to weather; hardened, corrosion-protected wheels and sealed bearings are recommended. Park under the station canopy where possible. |
+| Maintenance | Check groove wear, flat spots, bearing play, flange clearance and debris before use; replace wheels as matched pairs. |
 
 **Advantages**
 - Low rolling friction and predictable kinematics
-- Two rollers share load and resist tilting
-- Groove flanges aid tracking
+- Two wheels per cart share load and resist pitching
+- Flanges and groove aid tracking on the fixed rope
 
 **Disadvantages / risks**
-- Roller contact fatigue and groove wear
-- Small rollers have high rotational speed and bearing duty
+- Wheel contact fatigue and groove wear
+- Illustrative enlarged radius and wheelbase are not final hardware dimensions
 - Sensitive to debris / ice in the groove
 
 **Alternatives considered**
-- **Single large roller** — Fewer parts, but higher contact load and less resistance to trolley pitching.
+- **Single large wheel per cart** — Fewer parts, but higher contact load and less resistance to cart pitching.
 - **Plain sliding saddle** — Very simple, but high friction, rapid wear and poor smooth motion.
 
-**Comparison with the current concept.** Two grooved steel rollers are the preferred candidate for smooth gravity-loaded travel; the final wheel diameter and bearing type need a contact-stress and life calculation.
+**Comparison with the current concept.** Two flanged steel wheels per cart are the preferred candidate for smooth gravity-loaded travel; the final wheel diameter, gauge and bearing type are placeholder illustrative values pending mechanical design and a contact-stress/life calculation.
 
 ### trolley-frame — Trolley frame and axle brackets
 
@@ -789,30 +791,31 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** A bolted mechanical clamp with controlled torque is the preferred low-cost candidate for a prototype; a forged/swaged grip should be considered if higher reliability or a certified product is required.
 
-### retention — Trolley retention and anti-derailment device
+### retention — Trolley retention placeholder (under-rope keeper)
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Galvanised steel retainer plates / keeper fingers with stainless fasteners (candidate) |
+| Candidate material / component type | Galvanised steel retainer plate placeholder with stainless fasteners (illustrative only) |
 | Grade & standard status | Steel grade and fastener grade pending |
 | Outdoor exposure | Galvanised or stainless to avoid seizure; drain and clean before and after wet periods. |
-| Maintenance | Check clearance to the rope, roller and groove; remove trapped debris; ensure fasteners are locked and plates are not worn. |
+| Maintenance | Check clearance to the rope, wheel and groove; remove trapped debris; ensure fasteners are locked and plates are not worn. |
 
 **Advantages**
 - Passive and independent of power
 - Easy to inspect visually
-- Low cost and replaceable
+- Placeholder geometry makes the missing design decision visible
 
 **Disadvantages / risks**
+- Final offset retention guide-wheel / keeper detail is unconfirmed (UNC)
 - Can trap debris or ice if clearance is too tight
-- Adds a part that must not rub the rope in normal running
+- Must not rub the rope in normal running
 - Does not prevent rope jumping at anchors or sheaves
 
 **Alternatives considered**
 - **Deep-groove flanges only** — Simplest and no extra parts, but offers less capture if the trolley unloads.
 - **Spring-loaded retaining roller** — Maintains contact and captures the rope, but adds parts and seizure risk.
 
-**Comparison with the current concept.** Fixed keeper plates are the preferred simple candidate for this slow-speed goods trolley; final clearance and material need rope-supplier and safety-review input.
+**Comparison with the current concept.** A fixed keeper is a simple candidate for a slow-speed goods cart, but the final retention/guide-wheel arrangement and clearance remain unresolved and require rope-supplier and mechanical-design input (Phase 3B).
 
 ### hanger — Hanger assembly and gravity pivot
 
@@ -989,6 +992,32 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 - **Mechanical weight / slack-rope switch only** — Simple and robust, but detects rope conditions rather than the carrier position at the ends.
 
 **Comparison with the current concept.** A sealed roller-lever or proximity limit at each terminal backed by a mechanical end stop is the preferred candidate. Final switch type and safety integrity depend on the control concept and risk assessment.
+
+### overspeed-protection — Simulated overspeed protection (speed supervision)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Simulated speed-supervision function in the controller; no physical governor, encoder or safety relay is selected in Phase 3A |
+| Grade & standard status | Hardware type, safety integrity level and trip characteristics are unconfirmed |
+| Outdoor exposure | Not applicable to the simulated function; physical device selection, enclosure and environment limits are pending Phase 3B. |
+| Maintenance | Simulation function only: exercise the fault-injection trip and reset in QA. Any real device would need a periodic test and inspection schedule. |
+
+**Advantages**
+- Demonstrates latched overspeed trip and reset behaviour
+- Independent of the 0.5×–4× demo time-scale presets
+- Fault injection makes the protection testable in browser QA and unit tests
+
+**Disadvantages / risks**
+- Simulation only — no physical governor, counterweight or safety-rated hardware in Phase 3A
+- Trip threshold is an illustrative scene value, not an engineering setting
+- A real safety function needs hardware selection, risk assessment and validation
+
+**Alternatives considered**
+- **Mechanical overspeed governor / counterweight** — A physical trip mechanism is the likely real-hardware direction, but its purpose, coupling and travel are unresolved and deferred to Phase 3B.
+- **Encoder plus safety relay / safety PLC** — Provides continuous speed supervision and diagnostics, but adds cost, wiring and safety-integrity requirements that have not been engineered.
+- **No overspeed protection (demo only)** — Simplest, but hides a required safety behaviour and gives no demonstration of a latched fault.
+
+**Comparison with the current concept.** Simulated supervision is the Phase 3A teaching implementation. Final mechanical governor/counterweight and any safety-rated electrical supervision remain unresolved (UNC) and must be defined and validated in Phase 3B.
 
 ### emergency-stop — Emergency-stop station (E-stop)
 

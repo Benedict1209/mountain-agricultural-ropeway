@@ -1,8 +1,15 @@
 # Test & acceptance checklist — recorded results
 
 **Project:** Mountain Agricultural Goods Ropeway — interactive 3D prototype
-**Recorded:** 16 December 2026, evening session
+**Recorded:** 16 December 2026, evening session (Phase 1/2); Phase 3A final run 18 December 2026
 **Workspace:** `C:\Hardware Project\mountain-ropeway`
+
+> **Note on scope.** Sections 1–6 preserve the Phase 1 and Phase 2 sign-off records (50 tests,
+> 27 screenshots, 40 registry entries at those points). Section 7 records the earlier Phase 3A
+> run (66 tests in 5 files, 32 screenshots). The **current final results for the Phase 3A
+> two-track-rope / two-cart prototype** are at the end of this file under **Phase 3A remediation
+> verification**: 89 tests in 6 files, 41 registry entries, 36 screenshots, 30/30 QA gates, 7/7
+> production-surface gates, 0 console lines, BOM totals unchanged.
 
 ## Environment used for verification
 
@@ -185,33 +192,33 @@ Status key: **PASS** (verified as stated) · **PASS-V** (visual check of screens
 
 ---
 
-## 6. Phase 2 verification (final run)
+## 6. Phase 2 verification (Phase 2 sign-off; superseded for current counts by §7)
 
 ### 6.1 Automated checks
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Typecheck | `npm run typecheck` (`tsc --noEmit`) | **PASS** � 0 errors |
-| Unit tests | `npm run test` (`vitest run`) | **PASS** � 50 / 50 in 4 files: `geometry` 11, `simulation` 12, `terrain` 5, `phase2` 22 |
-| Production build | `npm run build` (`tsc --noEmit && vite build`) | **PASS** � `dist/index.html` 19,365 B, `assets/index-BV1F3-l4.js` 790,766 B, `assets/index-Ds0AMMUk.css` 20,140 B, `favicon.svg` 549 B |
-| Doc generation | `node scripts/gen-docs.mjs` | **PASS** � 3 documents regenerated from source |
-| Browser QA | `node scripts/qa-cdp.mjs http://127.0.0.1:4173/ docs/screenshots` | **PASS** � all probes true, **0 console lines**, 27 screenshots |
+| Typecheck | `npm run typecheck` (`tsc --noEmit`) | **PASS** — 0 errors |
+| Unit tests | `npm run test` (`vitest run`) | **PASS** — 50 / 50 in 4 files: `geometry` 11, `simulation` 12, `terrain` 5, `phase2` 22 |
+| Production build | `npm run build` (`tsc --noEmit && vite build`) | **PASS** — `dist/index.html` 19,365 B, `assets/index-BV1F3-l4.js` 790,766 B, `assets/index-Ds0AMMUk.css` 20,140 B, `favicon.svg` 549 B |
+| Doc generation | `node scripts/gen-docs.mjs` | **PASS** — 3 documents regenerated from source |
+| Browser QA | `node scripts/qa-cdp.mjs http://127.0.0.1:4173/ docs/screenshots` | **PASS** — all probes true, **0 console lines**, 27 screenshots |
 
 ### 6.2 New Phase 2 unit tests (`tests/phase2.test.ts`, 22 tests)
 
 - Registry completeness: every entry fully populated (function, principle, material,
   advantages, disadvantages, validation), unique ids, resolvable BOM links, budget text
   derived (not hard-coded), mandatory components present (`limit-switches`,
-  `emergency-stop`, `earthing`, `machine-guards`, `vfd`�), no `vfd-note` placeholder,
+  `emergency-stop`, `earthing`, `machine-guards`, `vfd`…), no `vfd-note` placeholder,
   search across full entries, modelled components have scene selectors.
 - BOM: 10 ordered categories with low = target = high, totals **9.00 / 9.50 / 10.00 lakh**
-  inside the INR 9�10 lakh framework with a 9.5 target, helper text derived from categories.
+  inside the INR 9–10 lakh framework with a 9.5 target, helper text derived from categories.
 - Mountain consistency: `mountainMetrics()` equals the geometry parameters, nominal height
-  inside 10�15 ft, and the unresolved width discrepancy still asserted to exist.
+  inside 10–15 ft, and the unresolved width discrepancy still asserted to exist.
 - Safety semantics: E-stop latch blocks commands; safety reset refused while moving; safety
   reset clears latch without moving the carrier and keeps the speed preset; Return to home
   travels exactly to s = 0 with brake applied; Reset demo restores IDLE / s = 0 / trips = 0 /
-  speed 1�.
+  speed 1×.
 - Working principle: exactly 8 steps, every highlighted id exists in the registry, every step
   preset is real.
 
@@ -220,20 +227,238 @@ Status key: **PASS** (verified as stated) · **PASS-V** (visual check of screens
 | Probe | Assertion |
 | --- | --- |
 | Rich inspector | name/category/status/classification correct; 16 spec rows incl. *How it works*, *Budget allowance*, *Validation still required*; camera preset `bull`; scene highlight `bull-wheel` |
-| Searchable directory | `emergency` ? 2 hits incl. E-stop; `copper` ? 2 hits; multi-term `limit switch` ? 4 hits; category filter `Electrical & safety` ? 4 rows all electrical/safety; clearing restores 40 rows |
-| BOM browser | modal opens, exactly 10 categories, totals ?9.00 L / ?9.50 L / ?10.00 L, framework verdict `INR 9�10 L ?`, 10 status notes |
+| Searchable directory | At Phase 2 sign-off: `emergency` → 2 hits incl. E-stop; `copper` → 2 hits; multi-term `limit switch` → 4 hits; category filter `Electrical & safety` → 4 rows; clearing restored 40 rows. **After Phase 3A** registry addition: `emergency` → 3 hits (incl. simulated overspeed protection), category filter 5 rows, clearing restores 41 rows — see §7.3 |
+| BOM browser | modal opens, exactly 10 categories, totals ?9.00 L / ?9.50 L / ?10.00 L, framework verdict `INR 9–10 L ?`, 10 status notes |
 | Working principle | Next starts at *Step 1 of 8* (motor preset, mode `principle`, dot 0); seven more Next clicks reach *Step 8 of 8* with Next disabled; Exit returns to `realistic` |
 | Dimensions mode | mode `dimensions`, dimension group visible, screenshot captured |
 | Exploded view | slider at 60 % ? `viewer.explode === 0.6`; back to 0 ? exact restore `0` |
 | Isolate | mountain hidden + label change; second click restores |
 | Extra presets | Isometric, Front, Side, Return wheel, Cargo close-up, Terminations all reached |
 | Return to home | s 7.67 m ? 0.000 m, brake applied, arrival reported |
-| Reset demo | speed 4� mid-run ? after reset: s = 0, phase IDLE, trips 0, speed 1� |
-| Regression probes | invalid-command guard, E-stop latch + HUD disabling, safety reset, presets, keyboard `T`/`3`, orbit/zoom/pan, technical mode, auto demo, notes modal � all still PASS |
+| Reset demo | speed 4× mid-run ? after reset: s = 0, phase IDLE, trips 0, speed 1× |
+| Regression probes | invalid-command guard, E-stop latch + HUD disabling, safety reset, presets, keyboard `T`/`3`, orbit/zoom/pan, technical mode, auto demo, notes modal — all still PASS |
 
-### 6.4 Screenshot set (27 files in `docs/screenshots/`)
+### 6.4 Screenshot set at Phase 2 sign-off (27 files in `docs/screenshots/`)
 
-Phase 1 set (01�10, refreshed) plus Phase 2: `06b-inspector-bull-wheel.png`,
+Phase 1 set (01–10, refreshed) plus Phase 2: `06b-inspector-bull-wheel.png`,
 `11-bom-browser.png`, `12-principle-step1.png`, `13-principle-step8.png`,
 `14-dimensions.png`, `15-exploded.png`, `16-isolate.png`, `17-preset-terminations.png`,
 and the full `report.json` with every probe value.
+
+---
+
+## 7. Phase 3A verification (final run — two-track-rope / two-cart prototype)
+
+**Recorded:** 18 December 2026. Branch `phase-3a-dual-cart` (uncommitted at time of writing;
+no commit, push, deploy or Phase 3B work performed).
+
+### 7.1 Automated checks
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `npm run typecheck` (`tsc --noEmit`) | **PASS** — 0 errors |
+| Unit tests | `npm run test` (`vitest run`) | **PASS** — **66 / 66** in 5 files: `terrain` 5, `simulation` 12, `phase2` 22, `dualCart` 12, `geometry` 15 |
+| Production build | `npm run build` (`tsc --noEmit && vite build`) | **PASS** — 25 modules, built in 2.52 s; `dist/index.html` 23.48 kB (gzip 6.68), CSS `assets/index-B11xNZfg.css` 21.29 kB (gzip 5.34), JS `assets/index-S5teaCTB.js` 804.41 kB (gzip 218.22) |
+| Doc generation | `node scripts/gen-docs.mjs` | **PASS** — `ENGINEERING_COMPONENT_REPORT.md` (41 entries), `MATERIAL_SELECTION_REPORT.md`, `BILL_OF_MATERIALS.md` regenerated; BOM totals remain **Low ₹9.00 L / Target ₹9.50 L / High ₹10.00 L** with zero Phase 3A BOM lines |
+| Browser QA | `node scripts/qa-cdp.mjs http://127.0.0.1:5180/ docs/screenshots` | **PASS** — exit 0, all probe flags true, **0 console lines**, **32 screenshots** against production preview |
+
+Selected geometry output from the final Vitest run:
+
+```text
+wraps: bull 155.2deg return 180.0deg guideA 57.4deg guideB -32.6deg loop 32.57m
+PASS bull-radius-matches-lane: bull R 0.450 m vs lane 0.450 m
+PASS return-radius-matches-lane: return R 0.450 m vs lane 0.450 m
+PASS guide-b-return-tangent: guide B v 0.610 m vs lane+guideR 0.610 m
+PASS bull-wrap: 155.2 deg
+PASS return-wrap: 180.0 deg
+PASS guide-a-wrap: 57.4 deg (CCW)
+PASS guide-b-wrap: -32.6 deg (CW)
+PASS closed-loop-turning: total signed wrap 360.0 deg (must be +360)
+PASS carry-leg-straight: v -0.4500 -> -0.4500, u 0.00 -> 14.80
+PASS return-leg-straight: v 0.4500 -> 0.4500, u 14.80 -> 1.00
+PASS parallel-track-lanes: two stationary parallel ropes at v = -0.450 and +0.450 m (separation 0.900 m)
+PASS track-rope-clears-wheels: normal offset 0.380 m clears axial stack 0.050 m by 0.331 m
+PASS lower-stop-clear-of-guides: stop u 1.80 m vs guide B outer edge 1.16 m
+PASS upper-stop-inside-return-wheel: stop u 13.80 m vs return wheel 14.80 m
+PASS sag-starts-beyond-guides: sag start u 1.90 m vs guide B outer edge 1.16 m
+PASS guides-separated: guide centres 0.50 m apart, need 0.32 m
+PASS guide-a-clear-of-bull: 0.74 m vs 0.61 m
+PASS guide-b-clear-of-bull: 1.17 m vs 0.61 m
+PASS bull-wheel-clears-deck: wheel underside z 1.17 m vs deck 0.90 m
+PASS travel-length: 12.01 m of carrier travel per lane
+PASS lower-basket-above-deck: basket floor 1.65 m vs deck 0.90 m
+PASS upper-basket-above-deck: basket floor 3.64 m vs deck 3.00 m
+```
+
+### 7.2 Unit-test coverage (`geometry` 15, `dualCart` 12)
+
+- `tests/geometry.test.ts` (15, up from 11): incline consistency; matching wheel radii/lane
+  offset; total signed turning 360°; mixed-sense topology (CW guide B, CCW guide A); straight
+  carry lane A at `v = −laneOffset`; straight lane B at `v = +laneOffset` spanning travel;
+  both lanes parallel with identical normal offset/sag; a different wheel-radius/lane-spacing
+  parameter set solved coherently; signed arcs and point tangents consistent with travel
+  direction; non-self-intersection; axial track-rope clearance from wheel discs; zero sag
+  outside the free span; all structural checks; monotonic travel parameterisation on both
+  lanes; guides on the positive-v side only.
+- `tests/dualCart.test.ts` (12): starts with cart A lower / cart B upper; `sB = travelLength − s`
+  on every step; cart B opposite motion and exact terminal swap; both cart wheel angles from
+  their own lane travel; damped swing simulated on both carts within clamp; no overspeed trip
+  at any speed preset including the 4× demo; monitored speed is unscaled nominal speed;
+  injected runaway trips, brakes to rest, latches and blocks drive commands; injected runaway
+  still trips at 4×; safety reset refused while overspeed braking is in progress; service stop
+  clears fault injection before any trip; `resetDemo` clears overspeed and E-stop state and
+  re-parks both carts.
+- Existing `simulation` (12), `phase2` (22) and `terrain` (5) tests remain green.
+
+### 7.3 Browser QA probes added/updated in Phase 3A (all PASS)
+
+| Probe | Observed in final run |
+| --- | --- |
+| Two stationary track ropes | `track-rope` and `track-rope-b` both present with strand maps and separate geometry; both texture offsets remain **0** before and after motion; haul-rope offset advances (0.0019 → 0.0433) |
+| Wheel/guide rotation | guide A and guide B quaternions both change during travel with mirrored local Y (opposite sense); guide axes align with the plane normal `[−0.1655, 0.9862, 0]`; trolley wheel deltas **−11.289 / +11.289 rad** (opposite spin) |
+| Dual-cart midpoint | `sA = 6.036 m`, `sB = 5.971 m`, sum **12.007 m = travelLength**; cart-centre separation **0.902 m** (lateral Δz = −0.900 m); HUD Cart A “On line · Uphill ▲”, Cart B “On line · Downhill ▼” |
+| Cart construction | two `trolley-wheel` meshes per cart, placeholder `retainer-plate` present on both carts; Cart A at scene z = +0.45, Cart B at −0.45 |
+| 4× speed preset | 4× run does not trip supervision (`overspeedLatched: false`, `overspeedTripCount: 0`); runs to the upper terminal; HUD monitored speed at capture 0.28 m/s (inside 1.2 m/s actual decel envelope / 4) |
+| Terminal swap | upper arrival: `sA = 12.007`, `sB = 0.000`, speed 0, brake applied, trips 1; downhill lower arrival: `sA = 0.000`, `sB = 12.007`, speed 0, brake applied, trips 2; no overspeed trips |
+| Overspeed fault injection | at 1×, clicking **Simulate overspeed**: `FAULT`, `overspeedLatched: true`, `overspeedTripCount: 1`, brake applied, HUD state “Overspeed fault — braking”, overspeed “TRIPPED · 1 trip”, live pill “OVERSPEED”, `btn-reset` enabled; all drive buttons (`btn-start`, `btn-up`, `btn-down`, `btn-stop`, `btn-auto`, `btn-fault-overspeed`) disabled |
+| Fault latch & recovery | settles at `sA = 1.276 m` (`sB = 10.731 m`), speed 0, still latched; direct `uphill`/`start` controller commands ignored at the same position; `Safety reset` → `STOPPED`, `overspeedLatched: false`, trip counter retained at 1, HUD “Armed · 1 trip” |
+| New presets | 18-preset order ends `…,terminations,cartA,cartB`; screenshots `17a-preset-cart-a.png`, `17b-preset-cart-b.png` |
+| Regression probes | all prior flags true: invalid-command guard, E-stop latch + HUD disabling + direct-command blocking, safety reset, inspector (`inspectorOk`), directory (`directoryOk`), keyboard `T`/`3`, orbit/zoom/pan, technical mode, auto demo progression, Notes modal, BOM browser, principle tour, dimensions, exploded view, isolate, Return to home, Reset demo |
+| Directory after 41-entry registry | `emergency` → 3 hits (VFD, simulated overspeed protection, E-stop); `copper` → 2; fuzzy → 4; category `Electrical & safety` → 5 rows all electrical/safety; clearing restores **41** rows |
+| BOM browser | unchanged: 10 categories, summary Low ₹9.00 L / Target ₹9.50 L / High ₹10.00 L, verdict `INR 9–10 L ✓`, 10 status notes |
+| Console | **0 lines** during the complete run |
+
+### 7.4 Screenshot set (32 PNG files in `docs/screenshots/`)
+
+Phase 1 and Phase 2 screenshots refreshed against the Phase 3A build (01–10, 06b, 11–17),
+plus Phase 3A additions:
+
+- `17a-preset-cart-a.png` — Cart A tracking preset
+- `17b-preset-cart-b.png` — Cart B tracking preset
+- `18-dual-cart-midpoint.png` — both carts passing at the travel midpoint on parallel lanes
+- `19-fault-overspeed-braking.png` — overspeed fault latched, emergency braking in progress
+- `20-fault-overspeed-latched.png` — fault settled and latched until Safety reset
+
+`report.json` and `qa-log.txt` were regenerated by this run and include the Phase 3A fields
+(`positionB`, `overspeedLatched`, `overspeedTripCount`, `faultInjection`, `hudPositionB`,
+`hudOverspeed`, `hudCartAStatus`, `hudCartBStatus`, `trolleyWheelAngleB`) and probe objects.
+
+### 7.5 Assumptions, limits and deferred Phase 3B items
+
+- Geometry is illustrative kinematic geometry only: pitch radius 0.45 m = lane offset 0.45 m,
+  guide radius 0.16 m, track normal offset 0.380 m, sag 0.12 m, wheel radius 0.12 m,
+  wheelbase 0.38 m and retention keeper dimensions (`gap 0.03`, `thickness 0.016`,
+  `width 0.05 m`) are `ILL/ENG` scene values, not hardware specifications.
+- The retention geometry is explicitly a placeholder; final offset retention guide-wheel
+  detail requires mechanical confirmation (Phase 3B).
+- Overspeed protection is a simulation-only software monitor with debug fault injection; no
+  mechanical governor, overspeed counterweight, independent brake hardware or certification
+  is modelled or implied.
+- Support-wheel (“transformer-style”) linkage remains undefined (`UNC`), not separately
+  modelled and with no BOM line.
+- Payload per cart vs payload for the whole system is unresolved (`UNC`); no payload number
+  is asserted and no engineering ratings/certifications were invented.
+- BOM was not changed by Phase 3A: no new lines, no invented cost allowances, High total
+  remains exactly **₹10.00 L**.
+- Browser QA still runs on headless Edge software WebGL; no real-GPU frame rate was measured.
+- Phase 3B items (final wheel/gauge figures, retention guide-wheel detail, counterweight
+  coupling/travel, support-wheel linkage, payload-per-cart clarification, final BOM
+  re-baseline) were **not** started.
+
+---
+
+## Phase 3A remediation verification (current run, supersedes the counts above)
+
+The rows above describe the earlier Phase 1/2 run and are kept as history. Everything below was
+re-executed after the Phase 3A audit remediation (H1-H6, M1-M10, Lows).
+
+### Commands and results
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Type check | `npx tsc --noEmit -p tsconfig.json` | clean |
+| Unit/integration tests | `npx vitest run` (x3, flake check) | **89 passed / 89**, 6 files, all three runs identical |
+| Production build | `npm run build` | success, `dist\` regenerated |
+| Browser QA gate | `node scripts/qa-cdp.mjs "http://127.0.0.1:5180/?qa=1" docs/screenshots` | **30/30 gates PASS**, 0 console lines |
+| Harness can fail | `node scripts/qa-cdp.mjs --self-test` | exits **1** with an injected failure (by design) |
+| Production surface gate | `node scripts/prod-gate-qa.mjs http://127.0.0.1:5180 docs/screenshots` | **7/7 PASS** |
+| Docs regeneration | `node scripts/gen-docs.mjs` | 3 documents rewritten from source; BOM totals unchanged |
+
+### What the browser gates prove
+
+`qa-cdp.mjs` is now a real gate: every probe is a named assertion, a single failed assertion or a
+single console line makes the process exit non-zero, and the run prints `QA GATE: n/n checks
+passed`. Evidence per gate: `docs/screenshots/qa-gates.json`, `docs/screenshots/report.json`,
+full transcript `docs/screenshots/qa-log.txt`.
+
+| Gate | Evidence in this run |
+| --- | --- |
+| Viewer rendered | draw calls 854, triangles 279 922 |
+| Dual cart midpoint | lane separation 0.903 m, `s_A + s_B = travelLength` |
+| Speed preset | 4x run completes with no false overspeed trip |
+| Terminal stops | upper and lower arrivals at travel ends, 0 overspeed trips |
+| E-stop | latches, blocks drives, safety reset only at rest |
+| Overspeed | trips once; screenshot at the first latched braking frame with the sim clock frozen while the HUD paints `Overspeed fault — braking` (3.59 / 8.42 m, v = 0.38 m/s); reset clears latch |
+| Reset demo | refused while moving (message asserted), accepted at rest and restores the initial state |
+| Dialog accessibility | `inert` background, focus moved inside, Tab wraps, Escape restores focus |
+| Space activation | handled as stop only when focus is not on a button/link |
+| Responsive | 390x844, 430x932, 834x1194, 1366x768, 1440x900, 1600x950, 1920x1080: no horizontal overflow; mode, speed, auto and quality controls visible inside the viewport; desktop cart readouts fully on screen; drawers open inside the viewport and are mutually exclusive |
+| Disposal | 431 geometries, 17 textures, 21 labels before `viewer.dispose()`; **0 / 0 / 0** after, canvas removed |
+
+`prod-gate-qa.mjs` proves the deployed surface: without `?qa=1` / `?debug` there is no
+`window.ropewayViewer`, no fault-injection button and no overlay; with `?qa=1` the handle and the
+QA button exist; with `?debug` the diagnostic overlay appears. Evidence:
+`docs/screenshots/prod-gate.json`.
+
+### Screenshot set (36 PNGs)
+
+Existing images were regenerated only after the gates passed. New or re-taken for Phase 3A:
+
+- `18-dual-cart-midpoint.png` - both carts at mid-span, grip following the sagged track-rope plane
+- `19-fault-overspeed-braking.png` - first latched frame with active braking (v > 0)
+- `20-fault-overspeed-latched.png` - latched fault state
+- `17a-preset-cart-a.png`, `17b-preset-cart-b.png` - the two cart presets
+- `20-mobile-390x844.png`, `20-mobile-430x932.png`, `21-tablet-834x1194.png`,
+  `22-desktop-1366x768.png` - responsive evidence with the control bar and an open drawer
+
+### Residual items (unchanged or explicitly out of scope)
+
+- Dependency audit: 1 moderate (`@vitest/mocker`) + 2 critical (`vitest`, `tinypool`) advisories on
+  the **test-only** toolchain; the only fix is a semver-major vitest upgrade, so `npm audit fix
+  --force` was **not** run. `three` (the runtime dependency) is clean.
+- Browser QA runs on headless Edge software WebGL; no real-GPU frame rate was measured.
+- Dual-cart hardware implied by Phase 3A is disclosed as **uncosted**; the Phase 2 BOM totals
+  (rupee 9.00 / 9.50 / 10.00 lakh) are unchanged and were not re-baselined.
+- Phase 3B items were not started.
+
+### Independent re-audit residuals (R1–R6, Q1–Q12)
+
+A second independent review pass found residual defects after the first remediation. All
+confirmed defects were fixed and re-verified (details and per-item evidence in
+`docs/REMEDIATION_LEDGER.md`):
+
+- **Simulation (R1–R6):** reset guards now compare monitored speed at every preset (0.5×
+  refused at 0.019 m/s; 4× accepted at 0.0075 m/s); overspeed arrival message no longer claims
+  a speed threshold was exceeded; non-finite `dt` is ignored; `elapsed` is documented as
+  unscaled wall time; remaining tautological tests replaced with literal expectations and a real
+  shared `haulRopeFlowOffset` helper; M1 dwell wording corrected to accepted commands only.
+- **Scene/UI/a11y (Q1–Q12):** `#btn-quality` restored and gated at narrow widths; desktop cart
+  readouts moved to the panel top and gated on-screen; orphan narrow speed header hidden;
+  `aria-pressed` added to the principle-run toggle; reduced-motion snaps the JS camera and cancels any in-flight tween; panel
+  preset DOM order guarded by a test; grip/grip-arm removed from explode targets; screenshot 19
+  now frozen at active braking with the HUD painted ("Overspeed fault — braking").
+- **Accepted limitations:** footer Notes link hidden at ≤940 px (topbar Notes opens the same
+  dialog); E-stop/drive controls one drawer tap away at ≤940 px; label overlap/sign clearance
+  heuristic with no browser overlap assertion; label nudging still runs under reduced motion;
+  marker tiling rounded to 18 tiles (0.5%); headless SwiftShader WebGL cannot measure real-GPU
+  FPS; 1 moderate + 2 critical `npm audit` advisories remain in the test-only toolchain.
+
+A final read-only verification audit confirmed these fixes; its four Low documentation/cosmetic
+items were fixed (README screenshot count 36, scope pointer to this final section, current midpoint
+row 0.903 m, reduced-motion snap clears an in-flight tween), then typecheck, tests, build, QA gate
+and prod gate were re-run.
+
+Final counts after these fixes: **89 / 89 tests** in 6 files (`regressions.test.ts` 23),
+**build** `index.html` 26.67 kB / `index-BcYuLLfx.js` 809.72 kB (gzip 219.97) /
+`index-DA7p_NEE.css` 23.25 kB (gzip 5.78), **QA gate 30/30**, **prod gate 7/7**,
+`--self-test` exit 1, **36 screenshots**.

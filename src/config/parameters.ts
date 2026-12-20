@@ -58,7 +58,7 @@ export const params = {
       deckElevation: 0.9,
       deckLength: 3.6,
       deckWidth: 2.4,
-      /** ILL bull-wheel centre height. Wheel underside clears the deck by 0.67 m. */
+      /** ILL bull-wheel centre height above ground; underside clears the 0.90 m deck. */
       bullCentreZ: 1.62,
     },
     upper: {
@@ -77,16 +77,21 @@ export const params = {
     /** ILL rise between wheel centres -> working-plane incline 9.53 deg. */
     haulPlaneRise: 2.45,
     /**
-     * ILL haul-rope lane offset from the machine centreline. Equal to the bull
-     * and return wheel pitch radius so both legs are true 180 deg tangents.
+     * ILL lateral spacing from the machine centreline to each of the two
+     * parallel track-rope lanes (lane A at -laneOffset, lane B at +laneOffset).
+     * Must equal the bull and return wheel pitch radii so the uphill (carry)
+     * and downhill (return) haul-rope legs are both true straight tangents.
+     * Illustrative enlarged value, pending final mechanical design.
      */
-    laneOffset: 0.3,
+    laneOffset: 0.45,
     /**
-     * ILL height of the fixed track rope above the haul-rope plane. Must exceed
-     * the wheel pitch radius (0.30) so the track rope clears the wheel rims.
+     * ILL normal offset of both fixed track ropes above the haul-rope plane.
+     * Clearance is axial (along the working-plane normal): this offset must
+     * clear the wheel-stack half-widths plus the track-rope radius, including
+     * the free-span sag; it is not a lateral wheel-rim clearance.
      */
     trackRopeOffsetNormal: 0.38,
-    /** ILL visual sag of the fixed track rope, free span only. */
+    /** ILL visual sag of both fixed track ropes, free span only. */
     trackSag: 0.12,
     sagStartU: 1.9,
     sagEndMargin: 0.7,
@@ -109,15 +114,22 @@ export const params = {
   },
 
   drive: {
-    /** ILL bull wheel pitch radius = lane offset. */
-    bullPitchRadius: 0.3,
+    /**
+     * ILL bull wheel pitch radius = lane offset (illustrative enlarged wheel,
+     * not a final hardware dimension).
+     */
+    bullPitchRadius: 0.45,
     bullWidth: 0.075,
-    /** ILL lower-station guide / deflection sheave pitch radius. */
+    /** ILL lower-station guide / deflection sheave pitch radius (CW on guide B, CCW on guide A). */
     guidePitchRadius: 0.16,
     guideWidth: 0.048,
-    /** ILL guide sheave centres in rope-frame (u,v). Both on the return leg. */
-    guideA: { u: 0.6, v: 0.3 },
-    guideB: { u: 1.35, v: 0.4 },
+    /**
+     * ILL guide sheave centres in rope-frame (u,v). Placeholder coordinates of
+     * the mixed-sense loop; guide B's v must equal laneOffset + guidePitchRadius
+     * so the upper return leg is a straight tangent at v = +laneOffset.
+     */
+    guideA: { u: 0.5, v: 0.55 },
+    guideB: { u: 1.0, v: 0.61 },
     /** ILL drive train scene dimensions. */
     motorShaftRadius: 0.085,
     motorLength: 0.66,
@@ -131,21 +143,32 @@ export const params = {
   },
 
   returnWheel: {
-    /** ILL upper return wheel pitch radius, must equal the lane offset. */
-    pitchRadius: 0.3,
+    /** ILL upper return wheel pitch radius = lane offset (illustrative enlarged wheel). */
+    pitchRadius: 0.45,
     width: 0.062,
   },
 
   trolley: {
-    wheelRadius: 0.072,
-    wheelbase: 0.3,
-    frameLength: 0.46,
-    frameWidth: 0.2,
-    frameHeight: 0.19,
+    /**
+     * ILL clearly-labelled enlarged grooved/flanged wheels. These are
+     * illustrative presentation dimensions, not selected commercial wheels.
+     */
+    wheelRadius: 0.12,
+    wheelbase: 0.38,
+    frameLength: 0.58,
+    frameWidth: 0.22,
+    frameHeight: 0.2,
     /** ILL grip drop below the track rope centreline, equals track offset. */
     gripDrop: 0.38,
     gripLateral: 0,
-    clampLength: 0.14,
+    clampLength: 0.16,
+    /**
+     * ILL placeholder retention (hold-down) geometry until the final
+     * offset retention / anti-derailment detail is mechanically confirmed.
+     */
+    retentionGap: 0.03,
+    retentionThickness: 0.016,
+    retentionWidth: 0.05,
   },
 
   carrier: {
@@ -167,10 +190,28 @@ export const params = {
     emergencyDecel: 2.0,
     speedScales: [0.5, 1, 2, 4] as const,
     dwellSeconds: 1.6,
-    /** s bounded per-frame simulation delta. */
+    /**
+     * ILL rest threshold for reset commands. A safety reset or demo reset is
+     * refused while the monitored line speed exceeds this value, so a reset can
+     * never teleport a machine that is still moving or still braking.
+     */
+    restSpeed: 0.01,
+    /** s bounded per-frame simulation delta (wall-clock, before time scaling). */
     maxFrameDelta: 0.05,
     /** ILL hanger swing excitation gain. */
     swingGain: 0.55,
+    /**
+     * ILL simulated overspeed governor trip threshold, as a multiple of the
+     * unscaled nominal line speed. The 0.5x/1x/2x/4x speed presets are time
+     * scaling only and never change the monitored physical line speed.
+     */
+    overspeedFactor: 1.25,
+    /**
+     * ILL debug fault-injection target as a multiple of the unscaled nominal
+     * line speed. Forces the drive past the trip threshold so the simulated
+     * overspeed protection can be demonstrated.
+     */
+    faultSpeedFactor: 1.6,
   },
 
   /**

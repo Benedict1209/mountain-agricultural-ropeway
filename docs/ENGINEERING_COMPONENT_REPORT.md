@@ -11,7 +11,7 @@ tour and the preliminary bill of materials. For each entry it records what the c
 what it does, how it works, why the concept was chosen, what is still undefined and what must be
 validated before any real build.
 
-**Registry size:** 40 components across
+**Registry size:** 41 components across
 7 discipline categories (Civil & site, Platforms & structure, Rope system, Drive train, Return & guidance, Carrier, Electrical & safety).
 
 **Status of this document:** illustrative prototype documentation. Nothing here is a certified
@@ -49,7 +49,7 @@ foundation loads and similar values remain deliberately undefined (see
 | 5 | [`loading-platforms`](#loading-platforms) Loading and unloading platforms | Platforms & structure | structural | ILL / ENG | Modelled in 3D |
 | 6 | [`structural-supports`](#structural-supports) Structural support frames and pedestals | Platforms & structure | structural | ILL / ENG | Modelled in 3D |
 | 7 | [`safety-barriers`](#safety-barriers) Handrails, guards and safety barriers | Platforms & structure | safety | ILL / ENG | Modelled in 3D |
-| 8 | [`track-rope`](#track-rope) Fixed track rope | Rope system | rope | ILL / ENG / PVAL | Modelled in 3D |
+| 8 | [`track-rope`](#track-rope) Fixed track ropes (two parallel lanes) | Rope system | rope | ILL / ENG / PVAL | Modelled in 3D |
 | 9 | [`haul-rope`](#haul-rope) Moving haul rope | Rope system | rope | ILL / ENG / PVAL | Modelled in 3D |
 | 10 | [`hanger-rope`](#hanger-rope) Hanger rope / sling | Rope system | rope | ILL / ENG / PVAL | Schematic 3D only |
 | 11 | [`rope-terminations`](#rope-terminations) Rope sockets and terminations | Rope system | rope | ENG / PVAL | Modelled in 3D |
@@ -68,10 +68,10 @@ foundation loads and similar values remain deliberately undefined (see
 | 24 | [`return-wheel`](#return-wheel) Return wheel (upper sheave) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
 | 25 | [`guide-sheave-a`](#guide-sheave-a) Guide sheave A (lower return-leg deflection) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
 | 26 | [`guide-sheave-b`](#guide-sheave-b) Guide sheave B (return-leg alignment) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 27 | [`trolley-wheels`](#trolley-wheels) Grooved trolley rollers | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 27 | [`trolley-wheels`](#trolley-wheels) Grooved / flanged trolley wheels (illustrative enlarged) | Carrier | carrier | ILL / ENG | Modelled in 3D |
 | 28 | [`trolley-frame`](#trolley-frame) Trolley frame and axle brackets | Carrier | carrier | ILL / ENG | Modelled in 3D |
 | 29 | [`haul-grip`](#haul-grip) Haul-rope grip (clamp) | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 30 | [`retention`](#retention) Trolley retention and anti-derailment device | Carrier | carrier | ILL / ENG | Schematic 3D only |
+| 30 | [`retention`](#retention) Trolley retention placeholder (under-rope keeper) | Carrier | carrier | ILL / UNC / ENG | Schematic 3D only |
 | 31 | [`hanger`](#hanger) Hanger assembly and gravity pivot | Carrier | carrier | ILL / ENG | Modelled in 3D |
 | 32 | [`cargo-basket`](#cargo-basket) Agricultural cargo basket | Carrier | carrier | ILL / ENG | Modelled in 3D |
 | 33 | [`cargo-straps`](#cargo-straps) Cargo securing straps and tie-downs | Carrier | carrier | ILL / ENG | Modelled in 3D |
@@ -79,9 +79,10 @@ foundation loads and similar values remain deliberately undefined (see
 | 35 | [`maintenance-path`](#maintenance-path) Maintenance and porter path | Civil & site | civil | ILL | Modelled in 3D |
 | 36 | [`terrace-crops`](#terrace-crops) Terrace crops and cultivated beds | Civil & site | civil | ILL | Modelled in 3D |
 | 37 | [`limit-switches`](#limit-switches) Travel limit switches and over-travel stops | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
-| 38 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
-| 39 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
-| 40 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
+| 38 | [`overspeed-protection`](#overspeed-protection) Simulated overspeed protection (speed supervision) | Electrical & safety | safety | ILL / UNC / ENG / PVAL | Not separately modelled |
+| 39 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
+| 40 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
+| 41 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
 
 ## 5. Component detail
 
@@ -375,7 +376,7 @@ foundation loads and similar values remain deliberately undefined (see
 
 ### 5.3 Rope system
 
-#### track-rope — Fixed track rope
+#### track-rope — Fixed track ropes (two parallel lanes)
 
 | Field | Value |
 | --- | --- |
@@ -383,25 +384,25 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | rope — ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary) |
 | Classification | ILL / ENG / PVAL |
 | 3D status | Modelled in 3D |
-| Scene selectors | `track-rope` |
-| Quantity | 1 track rope, illustrative saddle-to-saddle length ≈ 15.9 m and diameter 24 mm (scene value only) |
+| Scene selectors | `track-rope`, `track-rope-b` |
+| Quantity | 2 parallel track ropes at ±0.45 m lane offset (illustrative), diameter 24 mm, common free-span sag; saddle-to-saddle length ≈ 17.1 m each (scene values only) |
 
-**Function.** Supports the trolley, hanger and produce basket and provides the fixed running surface for the carrier.
+**Function.** Each rope supports one cart’s trolley wheels, hanger and produce basket and provides that cart’s fixed running surface.
 
-**Principle of operation.** The rope is pre-tensioned between anchors; trolley loads produce tension and sag, so the carrier runs along a catenary-like curve above the haul-rope lane.
+**Principle of operation.** Both ropes are pre-tensioned between anchors on the same lateral offsets as the bull/return wheel groove planes; cart loads produce tension and a shared free-span sag, so each cart runs along its own parallel curve above its haul-rope leg.
 
-**Why this concept.** A locked-coil track rope offers a smooth outer surface, high axial stiffness and good fatigue resistance for rolling contact compared with a standard stranded rope.
+**Why this concept.** Two parallel locked-coil track ropes satisfy the fixed two-track-rope requirement while keeping each cart in its own lane clear of the other; locked-coil construction offers a smooth outer surface, high axial stiffness and good fatigue resistance for rolling contact.
 
-**Specification status.** Diameter and sag are illustrative scene values. Tension, breaking force and fatigue life are deliberately undefined.
+**Specification status.** Diameter, lane offset and sag are illustrative scene values. Tension, breaking force and fatigue life are deliberately undefined.
 
 **Budget allowance.** ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — rope grade, diameter and tension to be calculated.
 
 **Validation still required.**
-- Track-rope tension and sag calculation for empty and loaded carrier
+- Track-rope tension and sag calculation for each lane under empty and loaded cart
 - Breaking-force and safety-factor check
-- Roller contact / bending-fatigue assessment
+- Roller contact / bending-fatigue assessment for enlarged illustrative wheels
 - Certified rope and termination test certificates
 
 #### haul-rope — Moving haul rope
@@ -413,25 +414,25 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG / PVAL |
 | 3D status | Modelled in 3D |
 | Scene selectors | `haul-rope` |
-| Quantity | 1 closed haul loop, illustrative length ≈ 31.5 m and diameter 12 mm (scene value only) |
+| Quantity | 1 closed haul loop, computed illustrative length ≈ 32.57 m and diameter 12 mm (scene value only) |
 
-**Function.** Transmits drive force to the carrier grip and moves the carrier uphill or downhill.
+**Function.** Transmits drive force to both cart grips: Cart A clamps the carry leg at lane A and Cart B clamps the return leg at lane B, so they move in opposite directions.
 
-**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and guide sheaves redirect the unloaded leg.
+**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and opposite-sense guide sheaves redirect the legs, and each cart grips its own leg at its own lane.
 
 **Why this concept.** A galvanised 6×36 IWRC rope is flexible over the guide sheaves, widely available and repairable, making it a practical candidate for a small slow-speed drive.
 
-**Specification status.** Loop length is computed from the illustrative layout. Rope diameter, tension and drive friction are provisional.
+**Specification status.** Loop length, piece topology and wrap angles are computed from the illustrative layout and unit-tested. Rope diameter, tension and drive friction are provisional.
 
 **Budget allowance.** ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — rope grade, diameter and tension to be calculated.
 
 **Validation still required.**
-- Haul-rope tension, wrap angle and friction check
+- Haul-rope tension, wrap angle and friction check for both lane legs
 - Bending-fatigue / D/d ratio check on sheaves
 - Rope extension and tensioning allowance
-- Check for slip and start-up acceleration loads
+- Check for slip and start-up acceleration loads for both counter-moving carts
 
 #### hanger-rope — Hanger rope / sling
 
@@ -442,7 +443,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG / PVAL |
 | 3D status | Schematic 3D only |
 | Scene selectors | `hanger-sling` |
-| Quantity | 1 hanger sling per carrier (illustrative, not structurally sized) |
+| Quantity | 1 hanger sling per cart, 2 total (illustrative, not structurally sized) |
 
 **Function.** Carries the basket and payload in tension below the hanger pivot.
 
@@ -471,9 +472,9 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ENG / PVAL |
 | 3D status | Modelled in 3D |
 | Scene selectors | `rope-socket`, `track-saddle`, `anchor-shoe` |
-| Quantity | 2 track-rope terminations at each anchor concept (illustrative), plus haul-loop end termination detail TBD |
+| Quantity | 4 track-rope anchor terminations per lane pair concept (2 ropes × lower and upper ends, illustrative), plus haul-loop splice/termination detail TBD |
 
-**Function.** Transfers the full track-rope tension into the anchor structure and terminates the rope without weakening it below the required efficiency.
+**Function.** Transfers the full tension of each parallel track rope into the anchor structure and terminates the rope without weakening it below the required efficiency.
 
 **Principle of operation.** A proper socket develops the rope strength through a cone, resin or swage and transfers axial load into a pin/saddle; bending at the entry is controlled by a thimble or socketted transition.
 
@@ -499,8 +500,8 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | rope — ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary) |
 | Classification | ENG / PVAL |
 | 3D status | Modelled in 3D |
-| Scene selectors | `anchor-post`, `anchor-base`, `anchor-structure` |
-| Quantity | 2 track-rope anchor posts (lower and upper) with saddles (illustrative) |
+| Scene selectors | `anchor-post`, `anchor-base`, `anchor-structure`, `lower-anchor`, `upper-anchor`, `lower-anchor-b`, `upper-anchor-b` |
+| Quantity | 4 track-rope anchor posts with saddles (2 parallel lanes × lower and upper, illustrative) |
 
 **Function.** Reacts the track-rope tension and transfers it to the supporting structure and ground.
 
@@ -529,7 +530,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Schematic 3D only |
 | Scene selectors | `turnbuckle` |
-| Quantity | 1 in-line adjustment device per track-rope anchor end concept (illustrative, 2 total) |
+| Quantity | 1 in-line adjustment device per track-rope anchor end concept per lane (illustrative, 4 total) |
 
 **Function.** Allows fine length adjustment to set the sag / tension of the track rope and to compensate for initial rope stretch.
 
@@ -819,7 +820,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `bull-wheel` |
-| Quantity | 1 drive bull wheel (illustrative pitch radius 0.30 m, 165.5° computed wrap) |
+| Quantity | 1 drive bull wheel (illustrative enlarged pitch radius 0.45 m, 155.2° computed wrap) |
 
 **Function.** Drives the haul rope by friction and sets the rope speed from its rotational speed.
 
@@ -850,7 +851,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `return-wheel` |
-| Quantity | 1 return wheel (illustrative pitch radius 0.30 m, 178.9° computed wrap) |
+| Quantity | 1 return wheel (illustrative enlarged pitch radius 0.45 m, 180.0° computed wrap) |
 
 **Function.** Redirects the closed haul rope at the upper terminal and optionally mounts on the tensioning carriage.
 
@@ -879,11 +880,11 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-sheave-a` |
-| Quantity | 1 guide sheave A at rope-frame (u = 0.60 m, v = 0.30 m), illustrative radius 0.16 m |
+| Quantity | 1 guide sheave A at rope-frame (u = 0.50 m, v = 0.55 m), illustrative radius 0.16 m |
 
 **Function.** Deflects the return leg around the lower station so the unloaded rope clears the deck and stays in its lane.
 
-**Principle of operation.** The sheave redirects the moving rope through a small computed wrap angle (≈6.9°) while spinning at rope speed (radius ratio 0.30/0.16 = 1.875× bull-wheel speed).
+**Principle of operation.** The sheave redirects the moving rope through a computed wrap angle (≈57.4° CCW) while spinning at rope speed (radius ratio 0.45/0.16 = 2.8125× bull-wheel speed).
 
 **Why this concept.** A smaller sheave is sufficient for the low-wrap deflection duty and keeps the lower station compact, while still giving a measurable, testable wrap.
 
@@ -908,11 +909,11 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-sheave-b` |
-| Quantity | 1 guide sheave B at rope-frame (u = 1.35 m, v = 0.40 m), illustrative radius 0.16 m |
+| Quantity | 1 guide sheave B at rope-frame (u = 1.00 m, v = 0.61 m), illustrative radius 0.16 m |
 
-**Function.** Completes the return-leg alignment back toward guide A / the bull wheel and develops a computed wrap of ≈8.7°.
+**Function.** Completes the return-leg alignment back toward guide A / the bull wheel and develops a computed wrap of ≈32.6° CW.
 
-**Principle of operation.** Like guide A, it redirects the moving rope and rotates at rope speed; its exact tangent geometry is solved with the rest of the closed loop.
+**Principle of operation.** Guide B has the opposite wrap sense to guide A and rotates clockwise with rope travel; its exact tangent geometry is solved with the rest of the closed loop.
 
 **Why this concept.** Using two similar guide sheaves keeps the return leg clear of the deck and makes the loop geometry explicit and testable.
 
@@ -930,7 +931,7 @@ foundation loads and similar values remain deliberately undefined (see
 
 ### 5.6 Carrier
 
-#### trolley-wheels — Grooved trolley rollers
+#### trolley-wheels — Grooved / flanged trolley wheels (illustrative enlarged)
 
 | Field | Value |
 | --- | --- |
@@ -939,25 +940,25 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `trolley-wheel` |
-| Quantity | 2 rollers per trolley (wheelbase 0.30 m, illustrative radius 0.072 m) |
+| Quantity | 4 wheels total (2 per cart × 2 carts; illustrative enlarged wheelbase 0.38 m, radius 0.12 m) — placeholder dimensions, not final hardware |
 
-**Function.** Carry the trolley frame and payload along the track rope with low rolling resistance.
+**Function.** Carry each cart frame and payload along its lane’s track rope with low rolling resistance while the flanges and groove keep the rope located.
 
-**Principle of operation.** Each grooved rim matches the track-rope diameter; rolling contact converts carrier translation into rotation (angle = travel / radius). Raised flanges keep the rope seated.
+**Principle of operation.** Each grooved rim matches the track-rope diameter; rolling contact converts cart translation into rotation (angle = travel / radius; cart B rotates in the opposite sense because it travels counter to cart A). Raised flanges and placeholder keepers keep the rope seated.
 
-**Why this concept.** Two grooved rollers spread the load, follow the rope curvature and are simple to inspect/replace, compared with a single wheel or sliding block.
+**Why this concept.** Two enlarged flanged wheels per cart spread load, make the rolling kinematics clearly visible for teaching, and are simple to inspect and replace; the enlarged radius and wheelbase are illustrative presentation choices, not hardware selections.
 
-**Specification status.** Scene geometry illustrative. Roller load, contact stress, bearing life and groove profile are not designed.
+**Specification status.** Scene geometry is illustrative and enlarged for visibility. Wheel load, contact stress, bearing life, groove profile and final gauge are not designed.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Roller contact stress and fatigue check
+- Wheel contact stress and fatigue check
 - Bearing load/life and seal specification
 - Groove profile match to selected track rope
-- Trolley stability and traction check
+- Final wheel diameter/gauge selection and cart stability check
 
 #### trolley-frame — Trolley frame and axle brackets
 
@@ -968,11 +969,11 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `trolley-body`, `trolley-cap`, `trolley-frame-member`, `trolley-bracket`, `trolley-marker` |
-| Quantity | 1 trolley frame with two axle brackets and hanger pivot (illustrative length 0.46 m) |
+| Quantity | 2 trolley frames (one per cart) with two axle brackets and hanger pivot (illustrative length 0.58 m) |
 
-**Function.** Holds rollers and grip in correct relative positions and transfers payload to the track rope.
+**Function.** Holds each cart’s wheels and grip in correct relative positions and transfers its payload to its track rope.
 
-**Principle of operation.** Payload hangs from the pivot; the frame spans between rollers, creating a couple that shares load and keeps the grip aligned with the haul rope below.
+**Principle of operation.** Payload hangs from the pivot; the frame spans between wheels, creating a couple that shares load and keeps the grip aligned with that cart’s haul-rope leg below.
 
 **Why this concept.** A simple welded or bolted steel frame is stiff, fabricable and lets the two rollers, grip and hanger be adjusted independently.
 
@@ -997,9 +998,9 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `grip-arm`, `haul-grip`, `grip-handle` |
-| Quantity | 1 grip per carrier (clamping the moving haul rope 0.38 m below the track rope at the same rope station) |
+| Quantity | 2 grips total (one per cart, clamping its lane’s haul-rope leg 0.38 m below the track rope at the same rope station) |
 
-**Function.** Transfers haul-rope pull to the trolley without damaging the rope, so the carrier moves with the rope.
+**Function.** Transfers haul-rope pull to each cart without damaging the rope, so the two carts move in synchronized counter-motion.
 
 **Principle of operation.** Clamping jaws press on the haul rope under controlled bolt preload, generating friction (and/or controlled indentation) sufficient to transmit the required pull.
 
@@ -1017,34 +1018,34 @@ foundation loads and similar values remain deliberately undefined (see
 - Bolt preload, locking and inspection procedure
 - Slip test during commissioning
 
-#### retention — Trolley retention and anti-derailment device
+#### retention — Trolley retention placeholder (under-rope keeper)
 
 | Field | Value |
 | --- | --- |
 | Discipline | Carrier |
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
-| Classification | ILL / ENG |
+| Classification | ILL / UNC / ENG |
 | 3D status | Schematic 3D only |
 | Scene selectors | `retainer-plate`, `retainer-bolt` |
-| Quantity | 2 retainer plate sets (one per trolley roller) |
+| Quantity | 4 placeholder retainer plate sets (2 wheels per cart × 2 carts) — geometry illustrative and unresolved |
 
-**Function.** Keeps the track rope captured in the roller groove if the carrier is lifted or unloaded dynamically.
+**Function.** Illustrates where a hold-down / anti-derailment device would sit below each track rope so the rope stays captured in the wheel groove if a cart is lifted or unloaded dynamically.
 
-**Principle of operation.** A closed keeper or close-fitting flange limits upward rope escape while allowing normal rolling and inspection clearance.
+**Principle of operation.** A keeper plate below the rope with a clear running gap limits upward rope escape while allowing normal rolling; the current gap, thickness and width are placeholder scene values, not a mechanical design.
 
-**Why this concept.** A simple mechanical keeper is a passive, fail-safe addition against derailment and costs little compared with the risk.
+**Why this concept.** A simple mechanical keeper is a passive, fail-safe addition against derailment; in Phase 3A it is deliberately left as clearly-labelled placeholder geometry pending the final offset retention detail.
 
-**Specification status.** Schematic only. Capture load, clearance and locking method are undefined.
+**Specification status.** Placeholder geometry only. Capture load, running gap, thickness, offset retention detail and locking method are undefined and deferred to Phase 3B.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
+- Final offset retention / anti-derailment detail definition
 - Derailment / uplift scenario review
 - Keeper clearance and strength check
 - Fastener locking and debris management
-- Inspection and test procedure
 
 #### hanger — Hanger assembly and gravity pivot
 
@@ -1055,7 +1056,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `hanger-bar`, `hanger-shackle`, `hanger-yoke`, `hanger-pivot` |
-| Quantity | 1 hanger assembly per carrier (illustrative hanger length 0.26 m below pivot) |
+| Quantity | 2 hanger assemblies (one per cart; illustrative hanger length 0.26 m below pivot) |
 
 **Function.** Keeps the basket hanging approximately vertical under gravity while allowing controlled swing as the carrier accelerates and brakes.
 
@@ -1084,7 +1085,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `cargo`, `cargo-slat`, `cargo-skid`, `cargo-crate`, `cargo-sack`, `cargo-post` |
-| Quantity | 1 basket per carrier (illustrative basket 0.58 × 0.44 × 0.28 m, carries produce only) |
+| Quantity | 2 baskets (one per cart; illustrative basket 0.58 × 0.44 × 0.28 m, carries produce only) |
 
 **Function.** Contains and protects agricultural produce during transport and makes loading/unloading straightforward.
 
@@ -1113,7 +1114,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `cargo-strap`, `cargo-band` |
-| Quantity | 2 illustrative over-basket straps plus crate bands per load (scene representation) |
+| Quantity | 2 illustrative over-basket straps plus crate bands per cart load (2 loads represented) |
 
 **Function.** Stops produce shifting or falling from the basket during acceleration, braking and swing.
 
@@ -1171,10 +1172,10 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | electrical — ₹0.80 L–0.90 (target ₹0.85 L) · Electrical and control systems allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Schematic 3D only |
-| Scene selectors | `limit-switch-lower`, `limit-switch-upper` |
-| Quantity | 2 terminal limit-switch assemblies (lower normal/over-travel concept and upper normal/over-travel concept), schematic |
+| Scene selectors | `limit-switch-lower`, `limit-switch-upper`, `limit-switch-lower-b`, `limit-switch-upper-b` |
+| Quantity | 4 terminal limit-switch positions (lower and upper on lane A and lane B, each with an over-travel stop back-up), schematic |
 
-**Function.** Detects the carrier approaching each terminal, commands the controlled stop at the normal stopping point and provides a final over-travel signal and hard stop if the normal stop fails.
+**Function.** Detects each cart approaching a terminal, commands the controlled stop at the normal stopping point and provides a final over-travel signal and hard stop if the normal stop fails; lane A and lane B stops are separate.
 
 **Principle of operation.** A striker or target on the moving carrier reaches the lever/proximity switch and changes its output, which the controller uses to end the slow-speed approach and apply the brake; a separate mechanical stop lies beyond the switch so the trolley cannot leave the track-rope span.
 
@@ -1191,6 +1192,35 @@ foundation loads and similar values remain deliberately undefined (see
 - Switch selection, IP rating and electrical rating
 - Control wiring diagram and fail-safe review
 - Commissioning test schedule for both switches
+
+#### overspeed-protection — Simulated overspeed protection (speed supervision)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Electrical & safety |
+| BOM group | safety — ₹0.28 L–0.32 (target ₹0.30 L) · Safety equipment allowance (preliminary) |
+| Classification | ILL / UNC / ENG / PVAL |
+| 3D status | Not separately modelled |
+| Scene selectors | — |
+| Quantity | 1 simulated supervision function in the controller; no separate physical device is modelled or priced in Phase 3A |
+
+**Function.** Monitors the unscaled nominal line speed against an illustrative threshold (1.25 × nominal, 0.375 m/s) independently of the 0.5×–4× time-scale presets, latches a fault if exceeded, and commands emergency braking until Safety reset.
+
+**Principle of operation.** The controller computes monitored speed = \|line speed\| / time-scale so the 4× demo preset does not look like real overspeed. The debug “Simulate overspeed” command injects an unscaled runaway above the threshold; the latch then blocks drive commands and emergency-brakes both carts to rest until a deliberate reset.
+
+**Why this concept.** A simple, testable simulated supervision function makes the safety behaviour visible without pretending that a hardware overspeed governor or certified safety circuit has been designed.
+
+**Specification status.** Simulated behaviour only. No physical overspeed governor, counterweight, encoder, safety relay or certification is designed in Phase 3A.
+
+**Budget allowance.** ₹0.28 L–0.32 (target ₹0.30 L) · Safety equipment allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — risk assessment and safety-rating review required.
+
+**Validation still required.**
+- Phase 3B definition of governor/counterweight purpose, coupling and travel
+- Selection of speed-sensing hardware and safety-integrity level
+- Trip-threshold and stopping-distance engineering calculation
+- Risk assessment and periodic test procedure
 
 #### emergency-stop — Emergency-stop station (E-stop)
 
@@ -1262,7 +1292,7 @@ foundation loads and similar values remain deliberately undefined (see
 Registry component counts per BOM group:
 - civil: 6
 - structural: 2
-- safety: 3
+- safety: 4
 - rope: 7
 - mechanical: 12
 - carrier: 7

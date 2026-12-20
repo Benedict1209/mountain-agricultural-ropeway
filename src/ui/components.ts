@@ -21,9 +21,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Bull wheel (drive sheave)',
     category: 'Drive',
     purpose:
-      'Transfers drive torque into the haul rope. The loop solver gives this wheel a 165.5° wrap, so it develops friction over most of its circumference.',
+      'Transfers drive torque into the haul rope. The mixed-sense loop solver gives this wheel a 155.2° wrap, so it develops friction over most of its circumference.',
     note:
-      'Pitch radius 0.30 m and width 0.075 m are illustrative scene values. The wrap is computed, not copied from the source plan, whose 218° estimate conflicts with its own coordinates.',
+      'Pitch radius 0.45 m and width 0.075 m are illustrative scene values (enlarged with the 0.45 m lane offset). The wrap is computed, not copied from the source plan, whose 218° estimate conflicts with its own coordinates.',
     preset: 'bull',
     classification: 'ILL',
   },
@@ -43,9 +43,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Guide / deflection sheaves',
     category: 'Rope guidance',
     purpose:
-      'Two grooved sheaves deflect the unloaded return leg so it clears the deck and stays in its own lane. They spin at rope speed and develop measurable wrap.',
+      'Two grooved sheaves deflect the unloaded return leg so it clears the deck and stays in its own lane. They spin at rope speed and develop opposite-sense wraps (guide A ≈57.4° CCW, guide B ≈32.6° CW).',
     note:
-      'A straight carrier lane tangent to equal wheels cannot wrap an intermediate sheave, so both guides sit on the return leg. This is a documented correction to the source layout.',
+      'A straight carrier lane tangent to equal wheels cannot wrap an intermediate sheave, so both guides sit on the return leg. This is a documented correction to the source layout; see DUAL_CART_GEOMETRY_DERIVATION.md.',
     preset: 'guides',
     classification: 'ILL',
   },
@@ -54,9 +54,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Moving haul rope',
     category: 'Rope',
     purpose:
-      'Continuous closed loop driven by the bull wheel. The carrier grips the lower (carry) leg; the upper (return) leg runs back through the guide sheaves.',
+      'Continuous closed loop driven by the bull wheel. Cart A grips the carry leg at lane A and Cart B grips the return leg at lane B, so both carts move in opposite directions.',
     note:
-      'Diameter 12 mm is a provisional illustrative value. Rope construction, tension and certification require engineering selection.',
+      'Diameter 12 mm and the ≈32.57 m loop length are illustrative. Rope construction, tension and certification require engineering selection.',
     preset: 'overview',
     classification: 'ILL / ENG',
   },
@@ -65,9 +65,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Fixed track rope',
     category: 'Rope',
     purpose:
-      'Stationary high-strength rope that carries the trolley rollers and therefore the entire vertical load of the carrier. Anchored at both terminals.',
+      'Two stationary, exactly parallel track ropes carry the carts’ enlarged grooved/flanged wheels: lane A at v = −0.45 m for Cart A and lane B at v = +0.45 m for Cart B. Both are anchored at both terminals and share the same free-span sag.',
     note:
-      'Diameter 24 mm and the illustrative sag are scene values only. Track-rope tension and anchor loads are undefined.',
+      'Diameter 24 mm, the 0.45 m lane spacing and the illustrative sag are scene values only. Track-rope tension and anchor loads are undefined.',
     preset: 'overview',
     classification: 'ILL / ENG',
   },
@@ -76,9 +76,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Trolley & haul-rope grip',
     category: 'Carrier',
     purpose:
-      'Two grooved rollers ride the fixed track rope while an adjustable grip clamps the moving haul rope below it. The frame keeps both ropes in their lanes.',
+      'Each of two counterbalanced carts has two enlarged illustrative grooved/flanged wheels riding its own fixed track rope while an adjustable grip clamps that lane’s moving haul-rope leg below it.',
     note:
-      'The prototype shows a two-roller carriage with a kinematic grip. Roller bearings, grip force and wear life are not designed here.',
+      'The prototype shows illustrative enlarged wheels (radius 0.12 m, wheelbase 0.38 m) and placeholder under-rope retention plates. Final wheel/gauge details, bearings, grip force and retention geometry are not designed here.',
     preset: 'trolley',
     classification: 'ILL',
   },
@@ -98,9 +98,9 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Upper terminal & return wheel',
     category: 'Terminal',
     purpose:
-      'Return sheave redirects the haul rope at the top of the line. The unloading deck sits on a cut bench with a short shelter frame.',
+      'Return sheave redirects the haul rope through a computed 180° wrap at the top of the line. The unloading deck sits on a cut bench with a short shelter frame.',
     note:
-      'Bench elevation 2.80 m and deck top 3.00 m are illustrative. The bench cut, retaining condition and foundations need geotechnical design.',
+      'Pitch radius 0.45 m, bench elevation 2.80 m and deck top 3.00 m are illustrative. The bench cut, retaining condition and foundations need geotechnical design.',
     preset: 'upper',
     classification: 'ILL / ENG',
   },
@@ -109,7 +109,7 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Track-rope anchors',
     category: 'Structure',
     purpose:
-      'Saddles beyond each wheel station terminate the fixed track rope and transfer its tension into the station structure.',
+      'Four saddles beyond the wheel stations (one per lane at each terminal) terminate the two parallel fixed track ropes and transfer their tensions into the station structure.',
     note:
       'Anchor detail, rope end termination and foundation loads are not designed. A real installation needs certified terminations and a tensioning system.',
     preset: 'lower',
@@ -152,7 +152,12 @@ export const COMPONENTS: ComponentInfo[] = [
 
 export const COMPONENT_BY_ID = new Map(COMPONENTS.map((c) => [c.id, c]));
 
-export const PRESET_ORDER: CameraPresetId[] = [
+/**
+ * Single source of truth for camera preset order. The view panel, the digit
+ * key shortcuts and the documentation all derive from this list, so they can
+ * never disagree again.
+ */
+export const PANEL_PRESET_ORDER: CameraPresetId[] = [
   'overview',
   'mountain',
   'lower',
@@ -162,6 +167,8 @@ export const PRESET_ORDER: CameraPresetId[] = [
   'guides',
   'trolley',
   'follow',
+  'cartA',
+  'cartB',
   'top',
   'isometric',
   'front',
@@ -170,6 +177,12 @@ export const PRESET_ORDER: CameraPresetId[] = [
   'cargo',
   'terminations',
 ];
+
+/** All presets, in panel order. */
+export const PRESET_ORDER: CameraPresetId[] = PANEL_PRESET_ORDER;
+
+/** Presets reachable with the digit keys 1-9 and 0, in that order. */
+export const DIGIT_PRESET_ORDER: CameraPresetId[] = PANEL_PRESET_ORDER.slice(0, 10);
 
 /**
  * Working-principle tour: eight guided steps matching the master plan.
@@ -201,42 +214,42 @@ export const PRINCIPLE_STEPS: PrincipleStep[] = [
   {
     title: '3 · Bull wheel rotation',
     caption:
-      'The output shaft turns the bull wheel; its 165.5° of rope wrap is what lets friction drag the haul rope around the loop.',
+      'The output shaft turns the bull wheel; its 155.2° computed rope wrap is what lets friction drag the haul rope around the mixed-sense loop.',
     preset: 'bull',
     highlight: ['bull-wheel'],
   },
   {
     title: '4 · Haul-rope movement',
     caption:
-      'The closed haul-rope loop travels continuously — carry leg under load, return leg running back through the two guide sheaves.',
+      'The closed haul-rope loop travels continuously — Cart A grips the carry leg at lane A while Cart B grips the return leg at lane B, so the carts move in opposite directions.',
     preset: 'guides',
     highlight: ['haul-rope', 'guide-sheave-a', 'guide-sheave-b'],
   },
   {
-    title: '5 · Trolley movement',
+    title: '5 · Counterbalanced cart movement',
     caption:
-      'The trolley rollers ride the fixed track rope while the grip clamps the moving haul rope, so the carrier is dragged along the span.',
+      'Each cart’s illustrative grooved/flanged wheels ride its own parallel fixed track rope while its grip clamps that lane’s moving haul-rope leg, dragging the two carts in sync.',
     preset: 'trolley',
-    highlight: ['trolley-frame', 'trolley-wheels', 'haul-grip', 'track-rope'],
+    highlight: ['trolley-frame', 'trolley-wheels', 'haul-grip', 'track-rope', 'retention'],
   },
   {
     title: '6 · Cargo transportation',
     caption:
-      'The hanger swings freely below, keeping the produce basket upright while the payload travels up the incline — goods only, never passengers.',
+      'Both gravity hangers swing freely below their carts, keeping the produce baskets upright as one cart climbs while the other descends — goods only, never passengers.',
     preset: 'cargo',
     highlight: ['hanger', 'cargo-basket'],
   },
   {
     title: '7 · Terminal arrival',
     caption:
-      'The upper limit switch ends the slow approach at the stopping point; the over-travel stop is the independent back-up beyond it.',
+      'Each lane’s upper limit switch ends the slow approach at the stopping point; the mechanical over-travel stop is the independent back-up beyond it.',
     preset: 'terminations',
     highlight: ['limit-switches', 'anchors', 'return-wheel'],
   },
   {
     title: '8 · Reverse transportation',
     caption:
-      'The same drive reverses: the bull wheel turns the other way, the haul rope carries the emptied carrier back down to the loading deck.',
+      'The same drive reverses: the bull wheel turns the other way, the haul rope carries Cart A back down while Cart B climbs, and simulated overspeed protection remains armed.',
     preset: 'lower',
     highlight: ['bull-wheel', 'haul-rope', 'trolley-frame'],
   },

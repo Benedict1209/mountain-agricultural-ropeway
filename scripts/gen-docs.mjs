@@ -31,7 +31,8 @@ const {
   MODEL_STATUS_LABEL,
   componentCountByBomCategory,
 } = mod;
-const { BOM_CATEGORIES, bomTotals, formatLakh, budgetAllowanceText } = mod;
+const { BOM_CATEGORIES, bomTotals, formatLakh, budgetAllowanceText, PHASE_3A_UNCOSTED, LANE_TERMINOLOGY } =
+  mod;
 const { PRINCIPLE_STEPS } = mod;
 
 const esc = (s) => String(s).replace(/\|/g, '\\|');
@@ -297,7 +298,22 @@ ${list(c.excludes)}
 - Certified third-party safety control systems (SIL/rated PLC) beyond the concept allowance.
 - Operator training, PPE and routine spares.
 
-## 6. Controls
+## 6. Dual-cart (Phase 3A) hardware that is NOT costed
+
+Phase 3A adds a second lane and a second cart to the simulation. The totals in section 2 are
+**unchanged Phase 2 allowances for a single-lane scheme** and were not re-costed. The following
+items are implied by the dual-cart layout and carry **no price anywhere in this document**:
+
+${PHASE_3A_UNCOSTED.map((x) => `- ${x}`).join('\n')}
+
+Until these are engineered, quantified and tendered, no total here is the cost of the dual-cart
+arrangement drawn in the prototype.
+
+**Lane terminology.** The two fixed track ropes are described as *${LANE_TERMINOLOGY}*. Earlier
+wording mixed "lane offset" and "lane separation"; this document uses offset for the
+centreline-to-rope distance and separation for the rope-to-rope distance only.
+
+## 7. Controls
 
 - Low ≤ target ≤ high for every category (asserted in \`tests/phase2.test.ts\`).
 - Totals must stay within INR 9–10 lakh with a ${formatLakh(9.5)} target (asserted in tests).

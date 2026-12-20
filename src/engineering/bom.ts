@@ -74,7 +74,7 @@ export const BOM_CATEGORIES: BomCategory[] = [
     name: 'Rope system',
     purpose: 'Track rope, haul rope, hanger rope, terminations, anchors and tensioning hardware.',
     includes: [
-      'Fixed track rope and moving haul rope (certified, with test certificates)',
+      'Fixed track rope and moving haul rope (test certificates required at procurement; none are included in this study)',
       'Hanger rope / sling assembly',
       'Rope sockets, ferrules, turnbuckles and tensioning hardware',
       'Anchor saddles, rope clips and corrosion protection',
@@ -219,6 +219,27 @@ export function bomTotals(): BomTotals {
     highLakh: round(BOM_CATEGORIES.reduce((sum, c) => sum + c.highLakh, 0)),
   };
 }
+
+/**
+ * Terminology used everywhere the two parallel ropes are described.
+ * "Lane offset" is the distance from the machine centreline to one track rope;
+ * "lane separation" is the distance between the two ropes, i.e. twice it.
+ */
+export const LANE_TERMINOLOGY =
+  'lane offset 0.45 m from the centreline (lane separation 0.90 m)';
+
+/**
+ * Hardware implied by the Phase 3A dual-cart layout that is deliberately NOT
+ * costed in this preliminary BOM. Listed so the budget cannot be read as the
+ * price of what the prototype draws.
+ */
+export const PHASE_3A_UNCOSTED: string[] = [
+  'Second fixed track rope, its terminations and tensioning allowance',
+  'Third and fourth track-rope saddles at each terminal',
+  'Second cart body, hanger, four wheels, two grips and retention keepers',
+  'Duplicated upper and lower limit switches, cabling and interlocking',
+  'Any station steelwork widening required by two parallel lanes',
+];
 
 /** Format lakhs as a rupee figure without pretending to be a quotation. */
 export function formatLakh(value: number): string {

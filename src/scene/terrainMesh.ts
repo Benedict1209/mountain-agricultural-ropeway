@@ -5,6 +5,7 @@ import { siteWorldRotation } from './frame';
 import { mountainHeight, pathPoint, onTerraceFlat, terraceStep } from '../simulation/terrain';
 import { fbm2D, mulberry32, smoothstep } from '../simulation/math';
 import type { MaterialSet } from './materials';
+import { disposeTree } from './dispose';
 import { signTexture } from './textures';
 
 const M = params.mountain;
@@ -894,16 +895,9 @@ export function buildTerrain(mats: MaterialSet): TerrainBundle {
   if (path) group.add(path);
 
   const dispose = (): void => {
-    mountain.geometry.dispose();
-    (mountain.material as THREE.Material).dispose();
-    group.traverse((o) => {
-      if (o instanceof THREE.Mesh && o !== mountain) {
-        o.geometry.dispose();
-      }
-    });
-    crops.traverse((o) => {
-      if (o instanceof THREE.Mesh) o.geometry.dispose();
-    });
+    // Includes the site-sign texture/material and the instanced crop and tree
+    // meshes, which the old manual pass missed.
+    disposeTree(group);
   };
 
   return { group, mountain, dispose };

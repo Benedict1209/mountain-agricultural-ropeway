@@ -1,6 +1,6 @@
 # Mountain Agricultural Goods Ropeway — Interactive 3D Prototype
 
-An offline, browser-based, real-time 3D working prototype of a **single-span, reversible bicable agricultural goods ropeway** set on a compact artificial mountain. It was built as an illustrative kinematic demonstration for a presentation on 16 December 2026.
+An offline, browser-based, real-time 3D working prototype of a **single-span, reversible bicable agricultural goods ropeway** set on a compact artificial mountain. It was built as an illustrative kinematic demonstration for a presentation on 16 December 2026. **Phase 3A** extends the simulation to a **two-track-rope, two-cart counterbalanced** prototype: two stationary, exactly parallel track ropes carry Cart A and Cart B in synchronised opposite directions, with simulated overspeed protection and a debug fault-injection control.
 
 ![Overview — idle](docs/screenshots/01-overview-idle.png)
 
@@ -61,11 +61,11 @@ The scene is a complete single-span bicable ropeway on an artificial agricultura
 | **Artificial mountain** | Irregular, asymmetric hill (nominal 3.35 m / 11.0 ft; ridges reach ≈ 3.85 m / 12.6 ft, inside the stated 10–15 ft band; ≈ 6.7 × 5.9 m base) with rock outcrops, grass/soil blending, stepped cultivation terraces, leafy crop rows, a winding maintenance path, a cut upper bench and a vertical site sign. It is a heightfield, not a cone, prism or disguised tower. |
 | **Lower terminal** | Loading deck 0.90 m (≈ 3.0 ft) above ground, stairs, shelter frame, control pedestal, and a driven **bull wheel** mounted on a concrete plinth under the deck. |
 | **Drive train** | Horizontal electric motor, coupling, gearbox, vertical output shaft and flange, brake disc with caliper, bearings and bearing housings, mounting skid and guards — an illustrative power path from motor to bull wheel. |
-| **Guide sheaves** | Two grooved idler/deflection sheaves on the return leg of the haul-rope loop (computed wrap 6.9° and 8.7°), with individual axle brackets. |
+| **Guide sheaves** | Two grooved idler/deflection sheaves on the return leg of the re-solved haul-rope loop (guide A +57.4° CCW, guide B −32.6° CW), with individual axle brackets. |
 | **Upper terminal** | Unloading deck 3.00 m above ground on a cut bench, return sheave on its carriage, rock-anchored plinth, railings, access stair and a short shelter. |
-| **Simplified upper return support** | The return wheel is carried on a tensioner/carriage frame; the track rope terminates in saddles beyond both wheel stations. |
-| **Ropes** | **Fixed track rope** — stationary, dark galvanised strand, anchored at both ends with a small illustrative sag. **Moving haul rope** — continuous closed loop: straight carry leg under the track rope, return leg through both guide sheaves, bearing moving strand markers and travelling over the bull wheel and return wheel. |
-| **Trolley & carrier** | Two-roller grooved trolley riding the track rope, an adjustable grip onto the haul rope below, a hanger that stays world-vertical (with a small damped swing), and a produce basket loaded with crates, sacks and straps. |
+| **Simplified upper return support** | The return wheel is carried on a tensioner/carriage frame; both track ropes terminate in saddles beyond both wheel stations. |
+| **Ropes** | **Two fixed track ropes** — stationary dark galvanised strands on exactly parallel lanes at ±0.45 m from the centreline, each anchored at both ends with the same illustrative sag (`track-rope` / `track-rope-b`). **Moving haul rope** — continuous closed loop re-solved with mixed-sense guidance: straight carry leg at v = −0.45 m, straight return leg at v = +0.45 m, loop around both guide sheaves, bearing moving strand markers and travelling over the bull wheel and return wheel. |
+| **Trolleys & carriers** | Two counterbalanced carts: **Cart A** (`trolley`) rides lane A and **Cart B** (`trolley-b`) rides lane B in the opposite direction, with `s_B = travelLength − s_A`. Each has two-roller grooved trolley wheels (illustrative enlarged flanged wheels, radius 0.12 m, wheelbase 0.38 m), placeholder retention keeper plates, an adjustable grip onto the haul rope below, a world-vertical hanger with a small damped swing, and a produce basket loaded with crates, sacks and straps. |
 
 All geometry and textures are generated at runtime from code (no image, model or font files are downloaded).
 
@@ -77,28 +77,29 @@ All geometry and textures are generated at runtime from code (no image, model or
 
 | Control | Behaviour |
 |---|---|
-| **Start** | Arms the drive and runs in the direction implied by the current position (uphill if the carrier is in the lower half of travel, otherwise downhill). Stops at the terminal with the brake applied. |
-| **Uphill ▲ / Downhill ▼** | Commands that direction. If the carrier is moving the other way, it decelerates to zero first and only then reverses. If already at the target terminal, the button is disabled. |
+| **Start** | Arms the drive and runs in the direction implied by Cart A's position (uphill if Cart A is in the lower half of travel, otherwise downhill). Both carts move together in counter-motion and stop at opposite terminals with the brake applied. |
+| **Uphill ▲ / Downhill ▼** | Commands that direction for Cart A (Cart B mirrors it on lane B). If moving the other way, both carts decelerate to zero first and only then reverse. If already at the target terminal, the button is disabled. |
 | **Stop** | Controlled stop to zero speed with the brake applied. |
-| **Emergency stop** | Applies emergency braking (2.0 m/s² simulated) to zero, applies the brake and **latches** the `ESTOP` state. While latched, Start, Uphill, Downhill, Stop and Auto are disabled in the HUD and ignored by the controller. |
-| **Reset / acknowledge** | Enabled only while latched. Clears the latch and returns to `STOPPED` with the brake applied, keeping the carrier where it stopped. |
-| **Speed preset 0.5× / 1× / 2× / 4×** | **Time-scaling only** — wheel speeds, haul-rope flow and travel time scale together; nothing else changes. Nominal line speed is 0.30 m/s (illustrative). |
-| **Auto demonstration** | Runs a complete sequence: travel uphill → dwell 1.6 s → travel downhill → dwell 1.6 s → repeat, until switched off or interrupted. Its current stage is shown on the button. |
+| **Emergency stop** | Applies emergency braking (2.0 m/s² simulated) to zero, applies the brake and **latches** the `ESTOP` state. While latched, Start, Uphill, Downhill, Stop, Auto and Simulate overspeed are disabled in the HUD and ignored by the controller. |
+| **Simulate overspeed (QA only)** | Present only in a development build or with `?qa=1` / `?debug`; hidden on a production page. Phase 3A simulated-supervision test control. Injects an unscaled runaway speed target (1.6× nominal × current time-scale). When the monitored nominal line speed exceeds the 1.25× nominal threshold (0.375 m/s at 1×), the controller latches `FAULT`, applies emergency braking and blocks all drive commands until `Safety reset`. It is a debug/simulation control, **not** a physical governor. |
+| **Reset / acknowledge** | Enabled only while `ESTOP` or overspeed `FAULT` is latched **and** the machine is at rest (`|v| ≤ 0.01 m/s`). Clears the latch and returns to `STOPPED` with the brake applied, keeping both carts where they stopped. While the machine is still moving the command is refused and the status line says so. The overspeed trip counter is retained until Reset demo. |
+| **Speed preset 0.5x / 1x / 2x / 4x** | **Time-scaling only**: the integrator advances by `dt × scale`, so the same physical trajectory is completed in 1/scale of the wall-clock time. Monitored speed is unscaled, wheel/rpm/flow readouts stay physical, and overspeed supervision therefore never sees a preset change as a speed change. Changing preset mid-run re-bases speed continuously and cannot trip supervision. Nominal line speed is 0.30 m/s (illustrative). |
+| **Auto demonstration** | Runs a complete sequence: travel uphill → dwell 1.6 s → travel downhill → dwell 1.6 s → repeat, until switched off or interrupted. Starting it at the upper terminal begins with the downhill leg rather than deadlocking against the terminal stop. Any drive/stop command cancels the remaining dwell and acts immediately. Its current stage is shown on the button. |
 
 ### Machine state panel
 
-Shows **State**, **Direction**, **Terminal**, **Brake** (Applied/Released), a status message, carrier **position** in metres and feet, a **progress** bar, **line speed** in m/s and ft/min, **bull-wheel rpm**, **motor-shaft rpm** and completed **trips**. Every speed and rpm value is derived from the simulation and is labelled as simulated/illustrative telemetry.
+Shows **State**, **Direction**, **Terminal**, **Brake** (Applied/Released), **overspeed supervision** status (Armed / TRIPPED and trip count), a status message, both carts' **positions** in metres and feet, both **progress** bars, both carts' on-line/terminal status, **monitored nominal line speed** and overspeed **threshold**, **bull-wheel rpm**, **motor-shaft rpm** and completed **trips**. Every speed and rpm value is derived from the simulation and is labelled as simulated/illustrative telemetry.
 
 ### Keyboard shortcuts
 
 | Key | Action |
 |---|---|
 | <kbd>U</kbd> / <kbd>D</kbd> | Uphill / Downhill |
-| <kbd>Space</kbd> | Stop |
+| <kbd>Space</kbd> | Stop — only when focus is not on a button or link, so Space still activates focused controls |
 | <kbd>E</kbd> | Emergency stop |
 | <kbd>R</kbd> | Reset / acknowledge |
 | <kbd>A</kbd> | Toggle Auto demonstration |
-| <kbd>1</kbd> … <kbd>0</kbd> | Jump to camera preset 1–10 in panel order |
+| <kbd>1</kbd> – <kbd>0</kbd> | Camera presets in panel order: 1 Overview, 2 Mountain, 3 Lower station, 4 Upper station, 5 Motor, 6 Bull wheel, 7 Guide sheaves, 8 Trolley, 9 Follow carrier, 0 Cart A (the remaining presets are pointer-only) |
 | <kbd>T</kbd> | Toggle Technical / Realistic mode |
 | <kbd>Q</kbd> | Toggle High / Performance quality |
 | <kbd>F</kbd> | Fullscreen (browser fullscreen API) |
@@ -115,9 +116,9 @@ Shows **State**, **Direction**, **Terminal**, **Brake** (Applied/Released), a st
 
 ### Camera presets
 
-Ten presets, each with a smooth tween and a matching button:
+Eighteen presets, each with a smooth tween and a matching button. Keys `1`–`0` cover the first ten in panel order; the rest are reached from the preset list:
 
-1. **Overview** — whole installation: mountain, ropes, both terminals.
+1. **Overview** — whole installation: mountain, both ropes, both carts and both terminals.
 2. **Mountain** — the artificial hillside, terraces, crops and path.
 3. **Lower station** — loading deck, drive skid and bull wheel.
 4. **Upper station** — bench, unloading deck and return wheel.
@@ -125,10 +126,13 @@ Ten presets, each with a smooth tween and a matching button:
 6. **Bull wheel** — grooved drive sheave, rope contact and guide sheaves.
 7. **Guide sheaves** — the two return-leg deflection sheaves.
 8. **Trolley / hanger** — track rope, trolley wheels, grip, hanger and basket.
-9. **Follow carrier** — tracking camera on the moving trolley; you can still orbit while following.
+9. **Follow carrier** — tracking camera on the moving Cart A trolley; you can still orbit while following.
 10. **Top / site plan** — overhead plan view of the installation, both stations and the hill footprint. (No site-boundary ring is drawn; the ≈ 100 ft site radius is a reference value only, recorded in the parameter registry and Notes.)
+11. **Isometric**, 12. **Front elevation**, 13. **Side elevation**, 14. **Return wheel**, 15. **Cargo close-up**, 16. **Terminations** (added in Phase 2).
+17. **Cart A** — close tracking view of Cart A on lane A (added in Phase 3A).
+18. **Cart B** — close tracking view of Cart B on lane B (added in Phase 3A).
 
-Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such as `#mountain` select a starting view. `?debug` shows draw-call, triangle and shadow diagnostics.
+Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such as `#mountain` select a starting view. `?debug` shows draw-call, triangle and shadow diagnostics. Debug and QA surfaces are opt-in: a production page exposes no `window.ropewayViewer` handle and no fault-injection button unless it is opened with `?qa=1` or `?debug` (a development build always has them).
 
 ### Realistic vs Technical mode
 
@@ -146,9 +150,8 @@ Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such a
 - **Four visual modes** in the top bar: `Realistic`, `Technical`, `Principle` (guided tour) and
   `Dimensions` (measured annotations derived from `mountainMetrics()`), plus `BOM` to open the
   preliminary bill-of-materials browser.
-- **Drive control** now includes `Safety reset` (clears the E-stop latch without moving the
-  carrier), `Return to home` (controlled travel to the lower terminal) and `Reset demo`
-  (restores the complete initial state: position, trips, speed preset).
+- **Drive control** now includes `Safety reset` (clears the E-stop or overspeed latch without moving either cart), `Return to home` (controlled travel of Cart A to the lower terminal, Cart B to the upper terminal) and `Reset demo`
+  (restores the complete initial state: positions, trips, overspeed trip count, faults, speed preset).
 - **Assembly tools**: an `Exploded view` slider (0–100 %, exact restore), `Isolate` (hides the
   mountain for unobstructed inspection) and `Run principle tour` (automatic 8-step walkthrough).
 - **Working principle stepper**: `Prev` / `Next` / `Exit` with eight step dots; each step pins
@@ -160,8 +163,9 @@ Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such a
   choice, advantages, disadvantages, alternatives, comparison, maintenance, outdoor exposure,
   quantity, budget allowance/status, validation checklist, 3D-representation status and the
   classification tags — plus `Focus in 3D` and `Clear selection`.
-- **Sixteen camera presets** (keys `1`–`0` cover the first ten): the original ten plus
-  Isometric, Front elevation, Side elevation, Return wheel, Cargo close-up and Terminations.
+- **Eighteen camera presets** (keys `1`–`0` cover the first ten): Phase 2 added
+  Isometric, Front elevation, Side elevation, Return wheel, Cargo close-up and Terminations;
+  Phase 3A appended **Cart A** and **Cart B**, leaving the key mapping unchanged.
 - **Direct 3D selection**: clicking any tagged mesh highlights it in the scene and opens its
   registry entry; the highlight uses cloned materials and restores the originals on clear.
 
@@ -170,15 +174,17 @@ Deep links: `?preset=motor`, `?mode=technical`, `?quality=low`, or a hash such a
 A single `SimulationController` owns all motion state; the 3D scene, the HUD and the technical overlay only *read* it. Nothing in the scene animates on its own timer.
 
 - **Working plane** — the rope loop lies in a plane inclined at **9.53°** (rise 2.45 m over 14.60 m horizontal, 14.80 m along the plane) — the approved illustrative simplification.
-- **Haul-rope loop** — a closed loop solved numerically from four circles (bull wheel R 0.30 m, return wheel R 0.30 m, guide sheaves r 0.16 m) with exact external tangents. Both lanes are at ±0.30 m from the machine centreline. Per-piece wrap: bull **165.5°**, return **178.9°**, guide A **6.9°**, guide B **8.7°**; total turning **360.0°**.
-- **Carrier travel** — 12.01 m along the track rope between the two stops (u = 1.80 m to u = 13.80 m in rope coordinates). Both stops lie on the straight, sag-free part of the track rope, clear of the wheels and sheaves.
-- **Motion profile** — trapezoidal speed profile: acceleration and deceleration 0.25 m/s², nominal speed 0.30 m/s (higher with 2×/4× presets), terminal approach caps speed so the carrier stops exactly at the stop. The simulation delta is clamped to 50 ms per step.
-- **Synchronised motion** — bull wheel, return wheel, guide sheaves, motor shaft, brake disc, trolley wheels and haul-rope texture flow are all driven from the same travelled-rope length. The fixed track rope has no motion update at all.
-- **Trolley and hanger** — the trolley stays aligned to the inclined plane at the fixed grip point on the haul rope; the basket group counter-rotates so the hanger hangs vertically, and a damped pendulum model gives a small lateral swing (clamped to 5°) during acceleration and braking.
+- **Haul-rope loop (Phase 3A re-solve)** — a closed loop solved numerically from four circles with mixed wrap senses: bull wheel R **0.45 m** at (0, 0) CCW, return wheel R **0.45 m** at (D, 0) CCW, guide B r 0.16 m at (1.00, 0.61) CW, guide A r 0.16 m at (0.50, 0.55) CCW (D = 14.8041 m). Both guide sheaves lie on the return side after the return line and before the bull wheel. Signed wraps: bull **+155.2°**, return **+180.0°**, guide A **+57.4°**, guide B **−32.6°**; total signed turning **+360.0°**; loop length **32.566 m**. Full derivation: [`docs/DUAL_CART_GEOMETRY_DERIVATION.md`](docs/DUAL_CART_GEOMETRY_DERIVATION.md).
+- **Two parallel track ropes** — Lane A at `v = −laneOffset = −0.45 m`, Lane B at `v = +laneOffset = +0.45 m` (constant separation 0.900 m), both stationary at normal offset 0.38 m with the same illustrative 0.12 m sag over the free span. They are modelled as two separate meshes (`track-rope`, `track-rope-b`) with no motion update.
+- **Counterbalanced dual-cart travel** — Cart A runs on lane A and Cart B on lane B; both cover the same **12.01 m** travel per lane between the lower stop (u = 1.80 m) and upper stop (u = 13.80 m, i.e. D − 1.00 m). Their stations are coupled by `s_B = travelLength − s_A`, so the carts are always at mirror positions and move in opposite directions. When Cart A arrives at the upper terminal, Cart B arrives at the lower terminal (and vice versa).
+- **Motion profile** — trapezoidal speed profile: acceleration and deceleration 0.25 m/s², nominal speed 0.30 m/s (the 2×/4× presets scale elapsed time, not this monitored speed), terminal approach caps speed so the carts stop exactly at the stops. The simulation delta is clamped to 50 ms per step.
+- **Synchronised motion** — bull wheel, return wheel, guide sheaves (guide A CCW, guide B CW via negated scene rotation), motor shaft, brake disc, both carts' trolley wheels (opposite rotation signs), both hangers' damped swing and the signed haul-rope texture flow are all driven from the same signed net rope travel. `ropeTravel` is signed, so wheel rotation reverses correctly on downhill runs. Neither fixed track rope moves.
+- **Trolleys and hangers** — each trolley stays aligned to the inclined plane at its lane offset on its track rope; each basket group counter-rotates so its hanger hangs vertically, and a damped pendulum model gives a small lateral swing (clamped to 5°) during acceleration and braking. Wheel radius 0.12 m, wheelbase 0.38 m, frame/clamp envelope and placeholder retention keeper plates are illustrative `ILL/ENG` geometry pending final mechanical design.
+- **Simulated overspeed protection (Phase 3A)** — the controller divides actual speed by the time-scale to obtain **monitored nominal line speed** `|v| / speedScale` and compares it with `nominalSpeed × 1.25 = 0.375 m/s`. On trip it latches `overspeedLatched`, enters `FAULT`, flashes the HUD pill, applies emergency braking at 2.0 m/s² and blocks all drive commands until `Safety reset`. `Simulate overspeed` injects a runaway target of `nominalSpeed × 1.6 × speedScale` (unscaled 1.6× nominal, so 0.48 m/s at 1×), which crosses the threshold in roughly 1.5 s. Normal operation at 1×, 2× and 4× never trips because the monitor divides out the time-scale. This is a software supervision simulation only; no physical governor, overspeed counterweight, second brake or certification is modelled or implied (deferred to Phase 3B / engineering validation).
 - **Brake** — spring-applied / released when running; caliper pads visibly close on the disc when applied.
-- **Auto demonstration** — up → dwell → down → dwell; interrupted by any manual command, Stop or E-stop. After E-stop, Reset is required before anything moves again.
+- **Auto demonstration** — up → dwell → down → dwell; interrupted by any manual command, Stop or E-stop. After E-stop or an overspeed fault, Safety reset is required before anything moves again.
 
-Simulated state machine: `IDLE` → `ACCEL_UP` ↔ `MOVING_UP` ↔ `DECEL_UP` → `UPPER_ARRIVAL` → (auto dwell) → `ACCEL_DOWN` ↔ `MOVING_DOWN` ↔ `DECEL_DOWN` → `LOWER_ARRIVAL` → (auto dwell) → …, with `STOPPED`, `ESTOP` and `READY` as required. Reversal from a moving state always passes through zero velocity before the opposite direction begins.
+Simulated state machine: `IDLE` → `ACCEL_UP` ↔ `MOVING_UP` ↔ `DECEL_UP` → `UPPER_ARRIVAL` → (auto dwell) → `ACCEL_DOWN` ↔ `MOVING_DOWN` ↔ `DECEL_DOWN` → `LOWER_ARRIVAL` → (auto dwell) → …, with `STOPPED`, `ESTOP`, `FAULT` (latched overspeed supervision trip) and `READY` as required. Reversal from a moving state always passes through zero velocity before the opposite direction begins. While `ESTOP` or `FAULT` is latched, only `Emergency stop`, `Safety reset` (once at rest) and speed selection are accepted; `Reset demo` is refused while the machine is moving. Commands are validated: a non-finite speed preset is ignored and the scale is clamped to 0.5–4.
 
 ---
 
@@ -207,16 +213,21 @@ Key registry values:
 | Upper bench | elevation 2.80 m, ≈ 3.9 × 3.4 m | ILL |
 | Lower terminal deck | 0.90 m (≈ 3.0 ft) | UPA/ILL (inside stated 3–4 ft range) |
 | Upper terminal deck | 3.00 m | ILL |
-| Bull / return wheel pitch radius | 0.30 m / 0.30 m | ILL |
-| Guide sheaves (return leg) | r 0.16 m at (u,v) = (0.60, 0.30) and (1.35, 0.40) m | ILL |
+| Bull / return wheel pitch radius | 0.45 m / 0.45 m | ILL (illustrative Phase 3A enlargement) |
+| Lane offset (centreline to each track rope) | 0.45 m (Lane A −0.45 m, Lane B +0.45 m; separation 0.90 m) | ILL |
+| Guide sheaves (return leg) | r 0.16 m at (u,v) = (0.50, 0.55) guide A and (1.00, 0.61) guide B | ILL |
+| Haul-rope loop length | 32.566 m | derived |
 | Track-rope offset above haul plane | 0.38 m | ILL |
 | Track-rope visual sag (free span only) | 0.12 m | ILL |
 | Rope diameters (track / haul) | 24 mm / 12 mm | ENG (illustrative sizes, not selected) |
-| Carrier travel | ≈ 12.01 m | derived |
+| Trolley wheel radius / wheelbase | 0.12 m / 0.38 m | ILL (enlarged illustrative wheels, not final hardware) |
+| Placeholder retention geometry | gap 0.03 m, thickness 0.016 m, width 0.05 m | ILL (placeholder only) |
+| Carrier travel per lane | ≈ 12.01 m (lower stop u = 1.80 m, upper stop u = D − 1.00 m = 13.80 m) | derived |
 | Simulated nominal speed / accel / emergency decel | 0.30 m/s / 0.25 m/s² / 2.0 m/s² | ILL |
+| Overspeed simulation | monitor `|v| / speedScale` vs 1.25× nominal (0.375 m/s); fault-injection target 1.6× nominal | ILL (simulated supervision only) |
 | Gearbox ratio (visual only) | 20 : 1 | ILL |
 | Combined budget / allocation / target | ₹15.0 L / ₹9–10 L / ₹9.5 L | UPR / UPA |
-| Payload, dead weight, motor power & torque, brake torque, gearbox rating, rope tensions, foundation loads, slope stability, wind load, certification | **`null`** | ENG / PVAL |
+| Payload (per cart / system), dead weight, motor power & torque, brake torque, gearbox rating, rope tensions, foundation loads, slope stability, wind load, support-wheel linkage, certification | **`null` / undefined** | ENG / PVAL / UNC |
 
 The registry is presentational only: no value in it is a hardware specification.
 
@@ -225,10 +236,13 @@ The registry is presentational only: no value in it is a hardware specification.
 ## 6. Disclosures and documented corrections
 
 1. **Mountain width discrepancy (unresolved, not hidden).** The brief referenced a mountain width of 10–15 ft (3.05–4.57 m) alongside a 10–15 ft height. The illustrative base footprint is ≈ 6.7 × 5.9 m so that the hill reads as natural terrain rather than a cone. Height is inside the stated range — nominal parameter 3.35 m (≈ 11.0 ft), sampled terrain maximum 3.85 m (≈ 12.6 ft), Technical-overlay tag ≈ 3.7 m (12.1 ft) — but the footprint is **not** reconciled with the unconfirmed width reference. This is flagged in the in-app Notes dialog and in `BUILD_REPORT.md`.
-2. **Haul-loop correction.** The source plan sketched two guide sheaves with ≈ 19° wrap on the straight carrier leg. A straight lane tangent to two equal wheels at the same offset cannot wrap an intermediate sheave. In this prototype both guide/deflection sheaves are placed on the **return (unloaded) leg**, where the solver gives them a real 6.9° and 8.7° wrap; the carry leg stays exactly straight at v = -0.30 m so the trolley grip tracks the haul rope without lateral error. The plan’s printed wrap figures (≈ 19°, ≈ 218°) are not used.
+2. **Haul-loop correction (re-solved in Phase 3A).** The source plan sketched two guide sheaves with ≈ 19° wrap on the straight carrier leg. A straight lane tangent to two equal wheels at the same offset cannot wrap an intermediate sheave. Phase 2 moved both guide sheaves to the return leg, but its all-CCW solver gave a slanted return tangent and only 6.9° / 8.7° wraps. Phase 3A re-solves the loop with mixed wrap senses so that **both** haul-rope lane legs are exactly straight at v = ±0.45 m, which is required for two parallel stationary track ropes. The resulting wraps are guide A **+57.4° CCW** and guide B **−32.6° CW**; both guide sheaves sit on the +v/return side after the return line and before the bull wheel. The plan’s printed wrap figures (≈ 19°, ≈ 218°) are not used.
 3. **Lower-terminal interpretation.** The “3–4 ft lower terminal” reference was interpreted as the working deck height: the deck sits at 0.90 m (≈ 3.0 ft) and the bull-wheel centre at 1.62 m. This is an illustrative reading, not a confirmed dimension.
 4. **No invented ratings.** Motor power, payload, rope tensions, brake torque, gearbox rating and certifications do not appear anywhere as numbers.
-5. **Budget is context, not a quotation.** INR 9–10 lakh (target 9.5) inside a combined INR 15 lakh programme is shown as allocation only; no supplier pricing, capacity or physical feasibility is claimed.
+5. **Budget is context, not a quotation.** INR 9–10 lakh (target 9.5) inside a combined INR 15 lakh programme is shown as allocation only; no supplier pricing, capacity or physical feasibility is claimed. **Phase 3A adds zero BOM lines and zero allowances**; BOM totals remain Low ₹9.00 L / Target ₹9.50 L / High ₹10.00 L.
+6. **Phase 3A illustrative dual-cart hardware is not a specification.** The enlarged 0.45 m pitch radius (= lane offset), 0.12 m trolley wheel radius, 0.38 m wheelbase and all placeholder retention keeper-plate dimensions (`retentionGap`, `retentionThickness`, `retentionWidth`) are classified `ILL/ENG` scene values to show the kinematic arrangement. Final wheel/gauge figures, offset retention guide-wheel detail, counterweight purpose/coupling/travel and the “transformer-style” support-wheel linkage are unresolved Phase 3B / engineering items; the support-wheel linkage is deliberately undefined (`UNC`), not separately modelled and carries no BOM line.
+7. **Simulated overspeed protection is a software demonstration only.** The monitor, fault-injection button, `FAULT` latch, emergency braking and trip counter exist solely inside the simulation. No mechanical overspeed governor, overspeed counterweight, independent second brake, sensor, wiring or certification is modelled or implied; those require professional design and validation (Phase 3B / ENG / PVAL).
+8. **Payload-per-cart ambiguity remains open.** Whether the stated payload is per cart or for the system as a whole is not resolved and is flagged `UNC`; no payload number is asserted.
 
 ---
 
@@ -242,6 +256,10 @@ mountain-ropeway/
 ├─ README.md                   This file
 ├─ BUILD_REPORT.md             Full build/handover report (18 sections)
 ├─ docs/
+│  ├─ DUAL_CART_GEOMETRY_DERIVATION.md  Phase 3A mixed-sense loop re-solve, parallel-lane proof and assumptions
+│  ├─ ENGINEERING_COMPONENT_REPORT.md   Generated component registry report (41 entries)
+│  ├─ MATERIAL_SELECTION_REPORT.md      Generated material/selection report
+│  ├─ BILL_OF_MATERIALS.md              Generated BOM report (totals unchanged at ₹9.00 / ₹9.50 / ₹10.00 L)
 │  ├─ test-checklist.md        Acceptance checklist with recorded evidence
 │  ├─ presentation-script.md   3–5 minute demonstration cue sheet
 │  └─ screenshots/             Final browser-QA screenshots, report.json and QA log (offline fallback)
@@ -256,22 +274,27 @@ mountain-ropeway/
 │  │  └─ derived.ts            Incline frame, rope-loop solve, travel parameterisation, geometry checks
 │  ├─ simulation/
 │  │  ├─ math.ts               clamp/lerp/easing/deterministic RNG helpers
-│  │  ├─ loop.ts               Exact tangent + wrapped-circle closed-loop solver
+│  │  ├─ loop.ts               Mixed-sense oriented tangent + wrapped-circle closed-loop solver
 │  │  ├─ terrain.ts            Mountain heightfield, terraces, bench mask, path centreline
-│  │  └─ SimulationController.ts  State machine, motion profile, swing, auto demo, E-stop latch
+│  │  └─ SimulationController.ts  Dual-cart state machine, motion profile, swing, auto demo, E-stop and overspeed latches, fault injection
 │  ├─ scene/
 │  │  ├─ frame.ts              Engineering (x,y,z) ↔ Three.js (x,z,−y) conversion
 │  │  ├─ textures.ts           Procedural canvas textures (rope strands, metal, produce, labels)
 │  │  ├─ materials.ts          Shared material library
 │  │  ├─ terrainMesh.ts        Mountain mesh + triplanar shader, ground, far relief, trees, crops, rocks, path
-│  │  ├─ ropeway.ts            Stations, drive train, sheaves, ropes, trolley, basket, anchors
-│  │  └─ Viewer.ts             Renderer, lights, shadows, OrbitControls, presets, modes, labels, raycast selection
+│  │  ├─ ropeway.ts            Stations, drive train, sheaves, two track ropes, two counterbalanced carts, anchors
+│  │  └─ Viewer.ts             Renderer, lights, shadows, OrbitControls, 18 presets, modes, labels, raycast selection
+│  ├─ engineering/
+│  │  ├─ registry.ts           41-entry engineering component registry (incl. simulated overspeed protection)
+│  │  └─ bom.ts                Preliminary BOM categories and totals (unchanged by Phase 3A)
 │  └─ ui/
-│     ├─ components.ts         Component registry for the inspector and preset order
+│     ├─ components.ts         Phase 2 component profile copy and preset order
 │     └─ format.ts             Metre / feet / speed formatting
 ├─ tests/
-│  ├─ geometry.test.ts         Loop closure, wrap angles, straight carry lane, clearances, stop positions
+│  ├─ geometry.test.ts         Mixed-sense loop topology, wraps, parallel lanes, tangent/clearance checks, stops
 │  ├─ simulation.test.ts       Motion profile, terminal stops, reversal at v=0, E-stop latch, reset, auto demo
+│  ├─ dualCart.test.ts         Counter-motion invariant, both carts' wheels/swing, overspeed monitor/latch/fault/reset
+│  ├─ phase2.test.ts           Registry completeness, BOM totals, mountain consistency, safety semantics, principle tour
 │  └─ terrain.test.ts          Height band, terraces, upper bench clearance, path
 ├─ scripts/
 │  └─ qa-cdp.mjs               Headless-Edge (CDP) browser QA harness against a running server
@@ -282,7 +305,7 @@ mountain-ropeway/
 
 ### Architecture in one paragraph
 
-`parameters.ts` → `derived.ts`/`loop.ts` compute every coordinate, radius, tangent point, travel sample and validation check. `SimulationController` is pure TypeScript with no Three.js or DOM imports; it consumes parameters and commands and emits `SimState`. `Viewer` owns the Three.js renderer, scene, camera rig and technical overlay, and each frame reads the simulation state to drive wheel rotations (`spinWheel()` composes plane-normal tilt with spin so tilted wheel axes stay correct), haul-rope UV flow, trolley translation, hanger counter-rotation and brake caliper position. `main.ts` binds buttons and keys to commands and paints the HUD from the same state.
+`parameters.ts` → `derived.ts`/`loop.ts` compute every coordinate, radius, tangent point, lane offset, travel sample and validation check. `SimulationController` is pure TypeScript with no Three.js or DOM imports; it consumes parameters and commands and emits `SimState` for both carts, including the overspeed monitor/latch and fault injection. `Viewer` owns the Three.js renderer, scene, camera rig and technical overlay, and each frame reads the simulation state to drive wheel rotations (`spinWheel()` composes plane-normal tilt with spin so tilted wheel axes stay correct; guide B rotation is negated), signed haul-rope UV flow, both trolley translations, hanger counter-rotation/swing and brake caliper position. `main.ts` binds buttons and keys to commands and paints the dual-cart/overspeed HUD from the same state.
 
 ---
 
@@ -292,18 +315,21 @@ All commands below are run from this folder. The results recorded here and in `d
 
 ```bat
 npm run typecheck    :: tsc --noEmit
-npm run test         :: vitest run (50 tests in 4 files)
+npm run test         :: vitest run (89 tests in 6 files)
 npm run build        :: tsc --noEmit && vite build
 npm run preview -- --host 127.0.0.1 --port 5180
-node scripts/qa-cdp.mjs http://localhost:5180/ docs/screenshots
+node scripts/qa-cdp.mjs "http://127.0.0.1:5180/?qa=1" docs/screenshots
+node scripts/qa-cdp.mjs --self-test                 :: must exit 1 (proves the gate can fail)
+node scripts/prod-gate-qa.mjs http://127.0.0.1:5180 docs/screenshots
 ```
 
 - **Type check** — no errors.
-- **Unit tests** - 50 passing tests in `tests/geometry.test.ts` (11), `tests/simulation.test.ts` (12), `tests/terrain.test.ts` (5) and `tests/phase2.test.ts` (22). They cover loop closure, wrap angles, straight carry leg, guide separation, travel stops, basket clearances, the trapezoidal motion profile, terminal auto-stop, reversal only through zero velocity, speed scaling, E-stop latch/ignore, Reset and auto-demo sequencing.
-- **Production build** — succeeds; output is a single HTML file plus one CSS and one JS asset under `dist/assets/` (≈ 668 kB JS / 176 kB gzip). No external URLs are referenced by the build.
-- **Browser QA** — `scripts/qa-cdp.mjs` drives a real headless Microsoft Edge (WebGL via SwiftShader) through the Chrome DevTools Protocol against the **production preview** server. It clicks the real buttons, fast-forwards the deterministic simulation where software WebGL is too slow, captures screenshots, and checks console output. Results and screenshots are stored in `docs/screenshots/` with the full log in `docs/screenshots/qa-log.txt`.
+- **Unit tests** — **89 passing tests in 6 files**: `tests/geometry.test.ts` (15), `tests/simulation.test.ts` (12), `tests/dualCart.test.ts` (12), `tests/phase2.test.ts` (22), `tests/terrain.test.ts` (5) and `tests/regressions.test.ts` (23). They cover the mixed-sense loop topology and wraps, two parallel straight lanes, clearances, travel stops, basket clearances, the trapezoidal motion profile, terminal auto-stop, reversal only through zero velocity, speed scaling, E-stop latch/ignore, dual-cart counter-motion and wheel/swing behaviour, overspeed monitoring and fault latch/reset, and auto-demo sequencing. `tests/regressions.test.ts` adds the audit regressions: time-scaling invariance, reset-at-rest guards (monitored speed at every preset), non-finite dt handling, dwell/auto handling, fault lifecycle and honest arrival message, grip sag, real haul-rope flow mapping, disposal and preset-order consistency.
+- **Production build** — succeeds (27 modules transformed); output is one HTML file plus one CSS and one JS asset under `dist/assets/`: `index.html` 26.67 kB (gzip 7.67), `index-DA7p_NEE.css` 23.25 kB (gzip 5.78), `index-BcYuLLfx.js` 809.72 kB (gzip 219.97). No external URLs are referenced by the build.
+- **Docs regeneration** — `node scripts/gen-docs.mjs` regenerated the three engineering/BOM reports from the 41-entry registry; BOM totals remain ₹9.00 L / ₹9.50 L / ₹10.00 L (zero Phase 3A BOM lines).
+- **Browser QA** — `scripts/qa-cdp.mjs` drives a real headless Microsoft Edge (WebGL via SwiftShader) through the Chrome DevTools Protocol against the **production preview** server. Final run: exit 0, **30/30 gates passed**, all probe flags true, **0 console lines**, **36 screenshots**, log in `docs/screenshots/qa-log.txt` and structured report in `docs/screenshots/report.json`.
 
-The QA run covers: initial idle state → Start → uphill acceleration/cruise → 4× preset → exact upper-terminal stop → Downhill → exact lower-terminal stop → E-stop settles, latches and ignores direct controller commands → Reset → all 10 camera presets → real mouse orbit/zoom/pan input → Technical mode → Auto demonstration progression → Notes modal; console output remains clean.
+The QA run covers the full Phase 1/2 flow — idle → Start → uphill → 4× → exact upper/lower stops → E-stop latch/blocking → Reset → 18 presets → real mouse orbit/zoom/pan → Technical mode → Auto demo → Notes, plus the searchable directory, rich inspector, BOM browser, 8-step principle tour, dimensions, exploded view, isolate, Return to home and Reset demo — and adds Phase 3A probes: both track ropes present with unchanged texture offsets, guide A/B spinning in opposite senses, opposite cart-wheel spin, midpoint lane separation 0.90 m with `s_A + s_B = travelLength`, 4× time-scale not tripping supervision, `Simulate overspeed` → `FAULT` / HUD `TRIPPED` / drive buttons disabled / commands blocked / emergency stop / `Safety reset` clears latch and keeps trip count, and the Cart A / Cart B presets. Console output remains clean.
 
 **What was not measured:** a real-GPU frame-rate reading on the RTX 4050 laptop. The only browser runs executed here used headless Edge with software WebGL, whose frame rate is not representative of the presentation laptop. Draw-call and triangle counts are recorded in `docs/screenshots/report.json`; rendering is kept moderate by capped pixel ratio (≤ 1.6), a single 2048 px shadow map, shared materials, merged/instanced static geometry and no post-processing stack.
 
@@ -324,6 +350,9 @@ The QA run covers: initial idle state → Start → uphill acceleration/cruise �
 - The view along the line is a single span; real installations usually need intermediate supports.
 - Component shapes are recognisable procedural approximations, not manufacturer models or CAD.
 - Rope diameters, gearbox ratio and all scene dimensions are illustrative.
+- **Phase 3A hardware geometry is illustrative**: the enlarged 0.45 m pitch radius (= lane offset), 0.12 m trolley wheel radius, 0.38 m wheelbase and placeholder retention keeper plates are `ILL/ENG` scene values pending final mechanical design. The support-wheel (“transformer-style”) linkage is `UNC` — not separately modelled and with no BOM line.
+- **Overspeed protection is simulated only** (software monitor, `FAULT` latch, emergency braking and debug fault injection). No physical governor, overspeed counterweight, independent second brake or certification is modelled; these and the final BOM re-baseline remain Phase 3B / engineering-validation items.
+- **Payload deployment basis is unresolved (`UNC`)**: whether the stated payload is per cart or for the whole system is not asserted; Phase 3A adds zero BOM lines and no cost allowance.
 - Browser QA ran on software WebGL (headless Edge); see `BUILD_REPORT.md` §13–§14 for exactly what was and was not verified.
 - The workspace source lives in a private GitHub repository and the production build is published to a public Vercel URL (no viewer authentication); see `DEPLOYMENT_REPORT.md`.
 
@@ -347,7 +376,7 @@ Full details, evidence and disclosures are in **`BUILD_REPORT.md`** and **`docs/
 Re-generate the three generated documents with `node scripts/gen-docs.mjs` after any registry
 or BOM change — they cannot drift from the code because they are not written by hand.
 
-### Verification status
+### Verification status (Phase 2 baseline)
 
 - `npm run typecheck` — clean (0 errors).
 - `npm run test` — **50 / 50 passing** in 4 files (28 Phase 1 + 22 Phase 2: registry
@@ -358,3 +387,68 @@ or BOM change — they cannot drift from the code because they are not written b
   screenshots**, including probes for the searchable directory, rich inspector, BOM browser,
   8-step principle tour, dimensions mode, exploded view, isolate, the six new presets,
   Return-to-home and Reset-demo behaviour.
+
+---
+
+## 12. Phase 3A two-track-rope, two-cart layer
+
+All Phase 2 features, tests and controls are preserved; Phase 3A is additive and remains
+uncommitted pending review.
+
+### Geometry first (before scene work)
+
+- `docs/DUAL_CART_GEOMETRY_DERIVATION.md` records the mandatory re-solve of the haul-rope
+  loop so that **two stationary track ropes are exactly parallel**:
+  - mixed-sense solver in `src/simulation/loop.ts`: bull `(0,0) R 0.45 CCW` → return
+    `(D,0) R 0.45 CCW` → guide B `(1.00, 0.61) r 0.16 CW` → guide A `(0.50, 0.55) r 0.16 CCW`
+    → bull;
+  - wraps +155.2° / +180.0° / +57.4° / −32.6°, signed total +360.0°; loop length 32.566 m;
+  - straight carry leg at `v = −0.45 m` and straight return leg at `v = +0.45 m`, giving
+    lanes at ±`laneOffset` with constant 0.900 m separation and identical sag;
+  - `geometryChecks()` passes all checks; geometry tests cover both lanes, alternate
+    parameter sets, signed tangent, clearances and non-self-intersection.
+- Parameterised values in `src/config/parameters.ts`: `laneOffset = 0.45`, bull/return pitch
+  radius `0.45`, guide A/B centres, `trolley.wheelRadius = 0.12`, `wheelbase = 0.38`,
+  placeholder retention dimensions and `sim.overspeedFactor / faultSpeedFactor`.
+
+### Simulation, scene and UI
+
+- **Dual carts**: `s_B = travelLength − s_A`; both carts, wheels, hangers, arrows, cargo and
+  technical labels are built and updated. Track ropes are separate stationary meshes
+  (`track-rope`, `track-rope-b`); guide B scene rotation is negated; haul-rope UV flow is
+  driven by signed net rope travel so it reverses correctly downhill.
+- **Overspeed supervision simulation**: monitored speed is the physical speed `|v|` (the preset scales time, not the monitored value) compared with 1.25× nominal (0.375 m/s); `Simulate overspeed` / `injectFault` injects a 1.6× nominal runaway, latches `FAULT`, applies emergency braking and blocks drive commands until `Safety reset` at rest (or `Reset demo` at rest). Normal 4× demo never trips, including across a mid-run preset change.
+- **HUD**: overspeed row/status, both carts' position/progress/terminal status, monitored
+  speed/threshold rows; drive controls gated on `estopLatched || overspeedLatched`.
+- **Presets**: 18 total, ordered by the single `PANEL_PRESET_ORDER` list used by the panel markup (guarded by a DOM-order test), the digit handler, the tests and the documented 1–0 key table; `cartA`/`cartB` sit at positions 10–11 so digit `0` selects Cart A.
+- **Registry**: 41 entries (added `overspeed-protection`, `not-separately-modelled`,
+  simulated-only disclosures); **BOM untouched** — totals stay ₹9.00 / ₹9.50 / ₹10.00 L,
+  zero new BOM lines or allowances.
+
+### Phase 3A verification (final run)
+
+- `npm run typecheck` — **PASS**, 0 errors.
+- `npm run test` — **PASS**, **89 / 89** in 6 files (terrain 5, simulation 12, phase2 22,
+  dualCart 12, geometry 15, regressions 23), repeated three times with identical results.
+- `npm run build` — **PASS** (see §8 sizes).
+- `node scripts/gen-docs.mjs` — regenerated 3 docs from source; BOM totals unchanged.
+- `node scripts/qa-cdp.mjs "http://127.0.0.1:5180/?qa=1" docs/screenshots` — **PASS**, exit 0,
+  **30/30 gates**, **0 console lines**, **36 screenshots** (new: `17a-preset-cart-a.png`,
+  `17b-preset-cart-b.png`, `18-dual-cart-midpoint.png`, `19-fault-overspeed-braking.png`,
+  `20-fault-overspeed-latched.png`, `20-mobile-390x844.png`, `20-mobile-430x932.png`,
+  `21-tablet-834x1194.png`, `22-desktop-1366x768.png`). `--self-test` exits 1 and
+  `scripts/prod-gate-qa.mjs` passes 7/7. Follow-up independent re-audits found residual items
+  R1–R6 (simulation) and Q1–Q12 (scene/UI/a11y); all confirmed defects were fixed and are
+  tracked with per-item evidence in `docs/REMEDIATION_LEDGER.md`.
+
+### Deferred to Phase 3B / unresolved (not implemented in 3A)
+
+- Final wheel/gauge figures and final offset retention guide-wheel detail.
+- Counterweight purpose/coupling/travel; mechanical governor / independent overspeed
+  protection hardware.
+- “Transformer-style” support-wheel linkage (remains `UNC`, not separately modelled, no BOM
+  line).
+- Payload-per-cart vs payload-per-system clarification and final BOM re-baseline within the
+  budget envelope.
+
+No Phase 3B work, commits, pushes or deployments were performed in this stage.
