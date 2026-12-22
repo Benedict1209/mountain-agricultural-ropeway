@@ -19,7 +19,7 @@ import {
 import { sampleLoop } from '../simulation/loop';
 import { mountainHeight } from '../simulation/terrain';
 import type { Lane, SimState } from '../types';
-import { ROPE_W, engToScene } from './frame';
+import { ROPE_V, ROPE_W, engToScene } from './frame';
 import type { MaterialSet } from './materials';
 import { disposeTree } from './dispose';
 import { haulRopeFlowOffset } from './ropeFlow';
@@ -1013,6 +1013,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   group.name = 'ropeway';
 
   const wheelQuat = new THREE.Quaternion().setFromUnitVectors(UP, ROPE_W);
+  const guideWheelQuat = new THREE.Quaternion().setFromUnitVectors(UP, ROPE_V);
 
   // ---- Bull wheels and guide wheels ------------------------------------
   const bullBuilt = buildGroovedWheel(bullWheelSpec(), mats);
@@ -1070,7 +1071,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   const guideRigById: Record<string, GuideWheelRig> = {};
   for (const def of guideWheels) {
     const built = buildGroovedWheel(guideWheelSpec(`guide-${def.id}`), mats);
-    const world = ropeLocalToWorld(def.u, def.v, 0);
+    const world = ropeLocalToWorld(def.u, def.v, def.w);
     const deckTop =
       def.role === 'downhill-routing'
         ? params.terminal.lower.deckElevation
@@ -1080,7 +1081,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
       label: SUPPORT_ASSEMBLY_LABEL,
       wheel: built,
       mats,
-      wheelQuat,
+      wheelQuat: guideWheelQuat,
       deckTopWorld: deckTop,
       wheelCentreZ: world.z,
       bearingOffset: 0.09,
@@ -1350,12 +1351,16 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   const basis = new THREE.Matrix4();
   const spinQ = new THREE.Quaternion();
 
-  const spinWheel = (obj: THREE.Object3D, angle: number): void => {
-    // Wheels spin about the haul-plane normal (tilted 9.5 deg from vertical):
-    // tilt first, then apply the rotation about the wheel's own axle. Setting
-    // `rotation.y` directly would drop the tilt and lay the wheel flat.
+  const spinWheel = (
+    obj: THREE.Object3D,
+    angle: number,
+    axisQuat: THREE.Quaternion = wheelQuat,
+  ): void => {
+    // Wheels spin about their own axle: tilt first, then apply the rotation
+    // about the wheel's own axle. Setting `rotation.y` directly would drop the
+    // tilt and lay the wheel flat.
     spinQ.setFromAxisAngle(UP, angle);
-    obj.quaternion.copy(wheelQuat).multiply(spinQ);
+    obj.quaternion.copy(axisQuat).multiply(spinQ);
   };
 
   const poseCart = (
@@ -1419,8 +1424,8 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     spinWheel(returnWheel, state.returnAngle);
     for (const rig of guideRigs) {
       const angle =
-        state.guideAngles[rig.id] ?? rig.def.sense * (state.guideAngle ?? 0);
-      spinWheel(rig.wheel, angle);
+                 state.guideAngles[rig.id] ?? rig.def.sense * (state.guideAngle ?? 0);
+       spinWheel(rig.wheel, angle, guideWheelQuat);
     }
     drive.motorGroup.rotation.x = state.motorAngle;
     spinWheel(drive.outputGroup, state.bullAngle);

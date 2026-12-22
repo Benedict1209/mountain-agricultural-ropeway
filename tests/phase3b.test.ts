@@ -29,7 +29,7 @@ import {
   guideWheelSpec,
   returnWheelSpec,
 } from '../src/scene/mechanics';
-import { ROPE_W } from '../src/scene/frame';
+import { ROPE_V } from '../src/scene/frame';
 import { disposeTree } from '../src/scene/dispose';
 import type { MaterialSet } from '../src/scene/materials';
 import { SUPPORT_ASSEMBLY_LABEL, buildRopeway } from '../src/scene/ropeway';
@@ -267,7 +267,7 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
     const mats = stubMats();
     const wheelQuat = new THREE.Quaternion().setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
-      ROPE_W,
+      ROPE_V,
     );
     const builtWheel = buildGroovedWheel(guideWheelSpec('guide-test'), mats);
     const support = buildWheelSupportAssembly({
@@ -307,13 +307,13 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
     expect(support.staticGroup.getObjectByName('guide-test-wheel')).toBeUndefined();
     expect(support.staticGroup.getObjectByName('support-test-yoke-beam')).toBeDefined();
     expect(support.staticGroup.getObjectByName('support-test-pedestal-column')).toBeDefined();
-    // The wheel orientation maps the local +Y axle onto ROPE_W.
+    // The wheel orientation maps the local +Y axle onto ROPE_V.
     const axle = new THREE.Vector3(0, 1, 0).applyQuaternion(
       support.wheel.group.quaternion,
     );
-    expect(axle.x).toBeCloseTo(ROPE_W.x, 9);
-    expect(axle.y).toBeCloseTo(ROPE_W.y, 9);
-    expect(axle.z).toBeCloseTo(ROPE_W.z, 9);
+    expect(axle.x).toBeCloseTo(ROPE_V.x, 9);
+    expect(axle.y).toBeCloseTo(ROPE_V.y, 9);
+    expect(axle.z).toBeCloseTo(ROPE_V.z, 9);
     disposeTree(support.group);
   });
 
@@ -350,9 +350,9 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
       expect(rig.support.quaternion.angleTo(beforeQuat[i])).toBe(0);
       expect(rig.support.userData.label).toBe(SUPPORT_ASSEMBLY_LABEL);
       expect(rig.support.userData.label).toContain('transformer');
-      // Rotating wheel is still oriented about the rope normal.
+      // Rotating wheel is now oriented vertically (horizontal axle).
       const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(rig.wheel.quaternion);
-      expect(axis.distanceTo(ROPE_W)).toBeLessThan(1e-9);
+      expect(axis.distanceTo(ROPE_V)).toBeLessThan(1e-9);
     });
     expect(assembly.bull.quaternion.angleTo(beforeBullQuat)).toBeGreaterThan(0.1);
     expect(assembly.returnWheel.quaternion.angleTo(beforeReturnQuat)).toBeGreaterThan(0.1);
@@ -364,7 +364,7 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
       expect(sim.state.guideAngles[g.id]).toBeCloseTo(expected, 9);
       const rig = assembly.guideRigById[g.id];
       const expectedQ = new THREE.Quaternion()
-        .setFromUnitVectors(new THREE.Vector3(0, 1, 0), ROPE_W)
+        .setFromUnitVectors(new THREE.Vector3(0, 1, 0), ROPE_V)
         .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), expected));
       expect(rig.wheel.quaternion.angleTo(expectedQ)).toBeLessThan(1e-9);
     }

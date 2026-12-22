@@ -197,6 +197,8 @@ export interface GuideWheelDef {
   lane: Lane;
   u: number;
   v: number;
+  /** Normal (w) coordinate of the wheel centre; rope contact stays at w = 0. */
+  w: number;
   /** Pitch radius (rope centreline contact radius). */
   radius: number;
   flangeRadius: number;
@@ -281,6 +283,7 @@ export const downhillGuideWheels: GuideWheelDef[] = downhillSpec.map((spec) => {
     lane: spec.lane,
     u: c.u,
     v: c.v,
+    w: spec.route === 'over' ? guideRadius : -guideRadius,
     radius: guideRadius,
     flangeRadius: guideFlangeRadius,
     width: params.drive.guideWidth,
@@ -307,7 +310,8 @@ export const uphillGuideWheels: GuideWheelDef[] = (() => {
   const offsets = params.drive.guideSupportOffsets;
   for (const lane of ['A', 'B'] as const) {
     const side: 1 | -1 = lane === 'A' ? 1 : -1;
-    const vCentre = laneLateral(lane) + (lane === 'A' ? -guideRadius : guideRadius);
+    const vCentre = laneLateral(lane);
+    const wCentre = lane === 'A' ? guideRadius : -guideRadius;
     offsets.forEach((offset, index) => {
       const u = planeDistance - offset;
       out.push({
@@ -317,6 +321,7 @@ export const uphillGuideWheels: GuideWheelDef[] = (() => {
         lane,
         u,
         v: vCentre,
+        w: wCentre,
         radius: guideRadius,
         flangeRadius: guideFlangeRadius,
         width: params.drive.guideWidth,
@@ -585,7 +590,10 @@ export function geometryChecks(): GeometryCheck[] {
   const supportContactOk = uphillGuideWheels.every((g) => {
     const c = g.contact;
     if (!c) return false;
-    return Math.abs(Math.hypot(c.u - g.u, c.v - g.v) - guideRadius) < 1e-9 && c.w === 0;
+    return (
+      Math.abs(Math.hypot(c.u - g.u, c.v - g.v, c.w - g.w) - guideRadius) < 1e-9 &&
+      c.w === 0
+    );
   });
   push(
     'support-rollers-tangent',

@@ -408,9 +408,9 @@ describe('haul-rope loop geometry (Phase 3B)', () => {
         }
       }
       // Zero-wrap uphill support rollers: the straight rope is tangent to each
-      // roller (distance >= radius everywhere, equality at the contact point).
+      // vertical roller (distance >= radius everywhere in 3D).
       for (const g of uphillGuideWheels) {
-        const d = Math.hypot(pt.u - g.u, pt.v - g.v);
+        const d = Math.hypot(pt.u - g.u, pt.v - g.v, 0 - g.w);
         expect(
           d,
           `rope sample s=${pt.s.toFixed(3)} inside uphill roller ${g.id}`,
@@ -563,15 +563,18 @@ describe('guide wheels and individual supports (Phase 3B)', () => {
       // Contact point is exactly on the straight haul-rope lane at w = 0.
       expect(g.contact.v).toBeCloseTo(g.lane === 'A' ? -laneOffset : laneOffset, 9);
       expect(g.contact.w).toBe(0);
-      // Centre-to-contact distance equals the guide pitch radius (tangency).
-      expect(Math.hypot(g.contact.u - g.u, g.contact.v - g.v)).toBeCloseTo(guideRadius, 9);
-      // Roller sits outboard of its lane: lane A centre more negative than -0.55,
-      // lane B centre more positive than +0.55.
+      // Centre-to-contact distance equals the guide pitch radius (tangency)
+      // in 3D because the vertical wheel centre is offset normal to the plane.
+      expect(
+        Math.hypot(g.contact.u - g.u, g.contact.v - g.v, g.contact.w - g.w),
+      ).toBeCloseTo(guideRadius, 9);
+      // Vertical wheel centre sits normal to (above/below) its lane, not outboard.
+      expect(g.v).toBeCloseTo(g.lane === 'A' ? -laneOffset : laneOffset, 9);
       if (g.lane === 'A') {
-        expect(g.v).toBeLessThan(-laneOffset);
+        expect(g.w).toBeGreaterThan(0);
         expect(g.contactSide).toBe(1);
       } else {
-        expect(g.v).toBeGreaterThan(laneOffset);
+        expect(g.w).toBeLessThan(0);
         expect(g.contactSide).toBe(-1);
       }
       // Two rollers per lane spaced apart along u, both before the upper stop.
@@ -590,11 +593,13 @@ describe('guide wheels and individual supports (Phase 3B)', () => {
     const laneB = uphillGuideWheels.filter((g) => g.lane === 'B').map((g) => g.u);
     expect(laneB[0]).toBeCloseTo(laneA[0], 9);
     expect(laneB[1]).toBeCloseTo(laneA[1], 9);
-    // No zigzag: every roller centre is offset from the straight lane by exactly
-    // the pitch radius (tangent support) rather than sitting on the rope line.
+    // No zigzag: every vertical roller centre is offset normal to the straight
+    // lane by exactly the pitch radius (tangent support) rather than sitting on
+    // the rope line.
     for (const g of uphillGuideWheels) {
       const laneV = g.lane === 'A' ? -laneOffset : laneOffset;
-      expect(Math.abs(g.v - laneV)).toBeCloseTo(guideRadius, 9);
+      expect(g.v).toBeCloseTo(laneV, 9);
+      expect(Math.abs(g.w)).toBeCloseTo(guideRadius, 9);
     }
   });
 
