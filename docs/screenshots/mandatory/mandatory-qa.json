@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:5180",
+  "gates": [
+    {
+      "name": "no-console-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "two-shared-carriers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "geometry-texture-counts",
+      "ok": true,
+      "detail": "geometries=2259, textures=18"
+    }
+  ],
+  "stats": {
+    "calls": 3414,
+    "triangles": 409292,
+    "lines": 0,
+    "points": 0,
+    "geometries": 2259,
+    "textures": 18,
+    "programs": 17,
+    "pixelRatio": 1,
+    "canvas": [
+      1574,
+      857
+    ],
+    "carriers": 2
+  },
+  "consoleLines": []
+}

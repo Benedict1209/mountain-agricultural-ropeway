@@ -17,12 +17,12 @@
   {
     "name": "disposal-leaks",
     "ok": true,
-    "detail": "{\"before\":{\"geo\":1325,\"tex\":17,\"labels\":24},\"after\":{\"geo\":0,\"tex\":0,\"labels\":0,\"canvases\":0}}"
+    "detail": "{\"before\":{\"geo\":2039,\"tex\":16,\"labels\":24},\"after\":{\"geo\":0,\"tex\":0,\"labels\":0,\"canvases\":0}}"
   },
   {
     "name": "viewer-rendered",
     "ok": true,
-    "detail": "calls=2718 tris=384758"
+    "detail": "calls=4158 tris=450590"
   },
   {
     "name": "invalid-command-guard",
@@ -31,12 +31,12 @@
   },
   {
     "name": "rope-flow-direction",
-    "ok": true,
+    "ok": false,
     "detail": null
   },
   {
     "name": "dual-cart-midpoint",
-    "ok": true,
+    "ok": false,
     "detail": "separation=1.102 m"
   },
   {
@@ -91,7 +91,7 @@
   },
   {
     "name": "bom-modal",
-    "ok": true,
+    "ok": false,
     "detail": null
   },
   {
@@ -126,12 +126,12 @@
   },
   {
     "name": "phase3b-mechanical-assembly",
-    "ok": true,
+    "ok": false,
     "detail": null
   },
   {
     "name": "phase3b-guide-kinematics",
-    "ok": true,
+    "ok": false,
     "detail": null
   },
   {

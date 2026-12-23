@@ -1,0 +1,97 @@
+{
+  "base": "http://127.0.0.1:5180",
+  "gates": [
+    {
+      "name": "four-wheels-per-carrier",
+      "ok": true,
+      "detail": "{\"wheelsA\":4,\"wheelsB\":4,\"carriers\":2,\"bogiesA\":2,\"bogiesB\":2,\"wheelMeshes\":8,\"bogieFrames\":4,\"clamps\":4,\"travelLength\":10.05705010835011}"
+    },
+    {
+      "name": "two-tandem-bogies-per-carrier",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "two-haul-clamp-stations-per-carrier",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "carrier-preset-tiles-present",
+      "ok": true,
+      "detail": "[[\"cartA\",true],[\"cartB\",true],[\"trolley\",true],[\"cargo\",true],[\"bogie\",true],[\"haulGrip\",true],[\"suspension\",true],[\"bothCarriers\",true]]"
+    },
+    {
+      "name": "opposite-direction-motion",
+      "ok": true,
+      "detail": "sA=1.320 sB=8.737"
+    },
+    {
+      "name": "wheel-spin-forward-reverse",
+      "ok": true,
+      "detail": "angleA=-11.00 angleB=-72.81"
+    },
+    {
+      "name": "estop-and-safety-reset",
+      "ok": true,
+      "detail": "{\"latched\":true,\"vStopped\":0,\"cleared\":true,\"moved\":0,\"phase\":\"STOPPED\"}"
+    },
+    {
+      "name": "both-carriers-operating",
+      "ok": true,
+      "detail": "{\"s\":3.7971150325050114,\"sB\":6.259935075845098,\"v\":0.3,\"phase\":\"MOVING_UP\"}"
+    },
+    {
+      "name": "no-console-errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "arch": {
+    "wheelsA": 4,
+    "wheelsB": 4,
+    "carriers": 2,
+    "bogiesA": 2,
+    "bogiesB": 2,
+    "wheelMeshes": 8,
+    "bogieFrames": 4,
+    "clamps": 4,
+    "travelLength": 10.05705010835011
+  },
+  "motion": {
+    "L": 10.05705010835011,
+    "s0": 0,
+    "sB0": 10.05705010835011,
+    "s1": 1.320000000000001,
+    "sB1": 8.73705010835011,
+    "angleA": -11.000000000000009,
+    "angleB": -72.80875090291758,
+    "A": [
+      -11.000000000000009,
+      -11.000000000000009,
+      -11.000000000000009,
+      -11.000000000000009
+    ],
+    "B": [
+      -72.80875090291758,
+      -72.80875090291758,
+      -72.80875090291758,
+      -72.80875090291758
+    ],
+    "v": 0.3
+  },
+  "estop": {
+    "latched": true,
+    "vStopped": 0,
+    "cleared": true,
+    "moved": 0,
+    "phase": "STOPPED"
+  },
+  "operating": {
+    "s": 3.7971150325050114,
+    "sB": 6.259935075845098,
+    "v": 0.3,
+    "phase": "MOVING_UP"
+  },
+  "consoleLines": []
+}
