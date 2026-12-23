@@ -24,8 +24,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -61,8 +61,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -98,8 +98,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Accelerating uphill",
       "hudPosition": "0.01 m",
       "hudPositionB": "10.05 m",
@@ -115,11 +115,11 @@
       "label": "uphill +4.5s sim",
       "state": "MOVING_UP",
       "direction": "up",
-      "position": 1.3800000000000008,
-      "positionB": 8.677050108350109,
+      "position": 1.3649875000000007,
+      "positionB": 8.69206260835011,
       "travel": 10.05705010835011,
       "speed": 0.3,
-      "bullAngle": 2.50909090909091,
+      "bullAngle": 2.4817954545454555,
       "trips": 0,
       "brake": false,
       "estop": false,
@@ -127,36 +127,36 @@
       "overspeedTripCount": 0,
       "faultInjection": false,
       "message": "Drive enabled. Starting uphill; use Uphill / Downhill to change direction.",
-      "ropeTravel": 1.3800000000000008,
+      "ropeTravel": 1.3649875000000007,
       "autoStage": "none",
-      "swing": -0.002848842803655694,
-      "swingB": 0.002848842803655694,
+      "swing": -0.0025706745215135903,
+      "swingB": 0.0025706745215135903,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Running uphill",
-      "hudPosition": "1.38 m",
-      "hudPositionB": "8.68 m",
+      "hudPosition": "1.36 m",
+      "hudPositionB": "8.69 m",
       "hudOverspeed": "Armed · 0 trips",
       "hudCartAStatus": "On line · Uphill ▲",
       "hudCartBStatus": "On line · Downhill ▼",
       "hudRpm": "5.2 rpm",
-      "bullAngleDeg": 143.76031950555208,
-      "trolleyWheelAngle": -11.500000000000007,
-      "trolleyWheelAngleB": -72.30875090291758
+      "bullAngleDeg": 142.19640516020633,
+      "trolleyWheelAngle": -11.374895833333339,
+      "trolleyWheelAngleB": -72.43385506958425
     },
     {
       "label": "travel midpoint",
       "state": "MOVING_UP",
       "direction": "up",
-      "position": 5.060999999999966,
-      "positionB": 4.996050108350143,
+      "position": 5.060987499999967,
+      "positionB": 4.996062608350143,
       "travel": 10.05705010835011,
       "speed": 0.3,
-      "bullAngle": 9.201818181818119,
+      "bullAngle": 9.201795454545394,
       "trips": 0,
       "brake": false,
       "estop": false,
@@ -164,16 +164,16 @@
       "overspeedTripCount": 0,
       "faultInjection": false,
       "message": "Drive enabled. Starting uphill; use Uphill / Downhill to change direction.",
-      "ropeTravel": 5.060999999999966,
+      "ropeTravel": 5.060987499999967,
       "autoStage": "none",
-      "swing": 0.00004359815048600583,
-      "swingB": -0.00004359815048600583,
+      "swing": 0.000045193825240823335,
+      "swingB": -0.000045193825240823335,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Running uphill",
       "hudPosition": "5.06 m",
       "hudPositionB": "5.00 m",
@@ -181,19 +181,19 @@
       "hudCartAStatus": "On line · Uphill ▲",
       "hudCartBStatus": "On line · Downhill ▼",
       "hudRpm": "5.2 rpm",
-      "bullAngleDeg": 527.225345664923,
-      "trolleyWheelAngle": -42.17499999999972,
-      "trolleyWheelAngleB": -41.63375090291786
+      "bullAngleDeg": 527.224043488116,
+      "trolleyWheelAngle": -42.17489583333306,
+      "trolleyWheelAngleB": -41.63385506958453
     },
     {
       "label": "4x selected",
       "state": "MOVING_UP",
       "direction": "up",
-      "position": 5.285999999999963,
-      "positionB": 4.771050108350146,
+      "position": 5.240987499999965,
+      "positionB": 4.816062608350145,
       "travel": 10.05705010835011,
       "speed": 1.2,
-      "bullAngle": 9.610909090909024,
+      "bullAngle": 9.529068181818117,
       "trips": 0,
       "brake": false,
       "estop": false,
@@ -201,31 +201,31 @@
       "overspeedTripCount": 0,
       "faultInjection": false,
       "message": "Speed preset 4.0x (time scaling only).",
-      "ropeTravel": 5.285999999999963,
+      "ropeTravel": 5.240987499999965,
       "autoStage": "none",
-      "swing": -0.00004600649951095354,
-      "swingB": 0.00004600649951095354,
+      "swing": -0.000021555216047201904,
+      "swingB": 0.000021555216047201904,
       "speedScale": 4,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Running uphill",
-      "hudPosition": "5.29 m",
-      "hudPositionB": "4.77 m",
+      "hudPosition": "5.24 m",
+      "hudPositionB": "4.82 m",
       "hudOverspeed": "Armed · 0 trips",
       "hudCartAStatus": "On line · Uphill ▲",
       "hudCartBStatus": "On line · Downhill ▼",
       "hudRpm": "20.8 rpm",
-      "bullAngleDeg": 550.6645281930018,
-      "trolleyWheelAngle": -44.04999999999969,
-      "trolleyWheelAngleB": -39.75875090291789
+      "bullAngleDeg": 545.975389510579,
+      "trolleyWheelAngle": -43.67489583333304,
+      "trolleyWheelAngleB": -40.13385506958454
     },
     {
       "label": "4x +4s sim",
       "state": "UPPER_ARRIVAL",
-      "direction": "none",
+      "direction": "up",
       "position": 10.05705010835011,
       "positionB": 0,
       "travel": 10.05705010835011,
@@ -240,20 +240,20 @@
       "message": "Cart A arrived at the upper terminal; Cart B at the lower terminal. Auto stop applied.",
       "ropeTravel": 10.05705010835011,
       "autoStage": "none",
-      "swing": 0.04833393072826964,
-      "swingB": -0.04833393072826964,
+      "swing": 0.04036912582885074,
+      "swingB": -0.04036912582885074,
       "speedScale": 4,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Upper terminal arrival",
       "hudPosition": "10.06 m",
       "hudPositionB": "0.00 m",
       "hudOverspeed": "Armed · 0 trips",
-      "hudCartAStatus": "At upper terminal · Stationary",
-      "hudCartBStatus": "At lower terminal · Stationary",
+      "hudCartAStatus": "At upper terminal · Uphill ▲",
+      "hudCartBStatus": "At lower terminal · Downhill ▼",
       "hudRpm": "0.0 rpm",
       "bullAngleDeg": 1047.684591927361,
       "trolleyWheelAngle": -83.80875090291758,
@@ -277,14 +277,14 @@
       "message": "Cart A arrived at the upper terminal; Cart B at the lower terminal. Auto stop applied.",
       "ropeTravel": 10.05705010835011,
       "autoStage": "none",
-      "swing": 0.0000034846988604196573,
-      "swingB": -0.0000034846988604196573,
+      "swing": 0.000004188462297266093,
+      "swingB": -0.000004188462297266093,
       "speedScale": 4,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Upper terminal arrival",
       "hudPosition": "10.06 m",
       "hudPositionB": "0.00 m",
@@ -320,8 +320,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Lower terminal arrival",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -357,8 +357,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Running uphill",
       "hudPosition": "2.94 m",
       "hudPositionB": "7.12 m",
@@ -394,8 +394,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Emergency stop",
       "hudPosition": "3.30 m",
       "hudPositionB": "6.76 m",
@@ -431,8 +431,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Emergency stop",
       "hudPosition": "3.30 m",
       "hudPositionB": "6.76 m",
@@ -462,14 +462,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.3016000000000023,
       "autoStage": "none",
-      "swing": 8.695888306578185e-48,
-      "swingB": -8.695888306578185e-48,
+      "swing": 2.173972076644547e-46,
+      "swingB": -2.173972076644547e-46,
       "speedScale": 4,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Stopped",
       "hudPosition": "3.30 m",
       "hudPositionB": "6.76 m",
@@ -499,14 +499,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.3016000000000023,
       "autoStage": "none",
-      "swing": 3.738563331873399e-48,
-      "swingB": -3.738563331873399e-48,
+      "swing": 9.346408329683505e-47,
+      "swingB": -9.346408329683505e-47,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Stopped",
       "hudPosition": "3.30 m",
       "hudPositionB": "6.76 m",
@@ -542,8 +542,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault — braking",
       "hudPosition": "3.59 m",
       "hudPositionB": "6.47 m",
@@ -579,8 +579,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -616,8 +616,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -647,14 +647,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.6266000000000025,
       "autoStage": "none",
-      "swing": -4.4085438447274594e-13,
-      "swingB": 4.4085438447274594e-13,
+      "swing": -6.888349757386655e-13,
+      "swingB": 6.888349757386655e-13,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Stopped",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -684,14 +684,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.6266000000000025,
       "autoStage": "none",
-      "swing": 5.936312555523961e-15,
-      "swingB": -5.936312555523961e-15,
+      "swing": -1.111196419943373e-15,
+      "swingB": 1.111196419943373e-15,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2139,
-      "tris": 314702,
+      "calls": 3590,
+      "tris": 314404,
       "hudState": "Stopped",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -721,14 +721,14 @@
       "message": "Cart A arrived at the lower terminal; Cart B at the upper terminal. Auto stop applied.",
       "ropeTravel": 0,
       "autoStage": "none",
-      "swing": 4.693146006984554e-7,
-      "swingB": -4.693146006984554e-7,
+      "swing": 4.693146006984573e-7,
+      "swingB": -4.693146006984573e-7,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2607,
-      "tris": 344586,
+      "calls": 4014,
+      "tris": 408668,
       "hudState": "Lower terminal arrival",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -764,8 +764,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2607,
-      "tris": 344586,
+      "calls": 4014,
+      "tris": 408668,
       "hudState": "Lower terminal arrival",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -801,8 +801,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2607,
-      "tris": 344586,
+      "calls": 4014,
+      "tris": 408668,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -838,8 +838,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2451,
-      "tris": 337014,
+      "calls": 3791,
+      "tris": 395644,
       "hudState": "Running uphill",
       "hudPosition": "1.07 m",
       "hudPositionB": "8.99 m",
@@ -875,8 +875,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "cartB",
-      "calls": 2606,
-      "tris": 344574,
+      "calls": 4013,
+      "tris": 408656,
       "hudState": "Braking downhill",
       "hudPosition": "0.02 m",
       "hudPositionB": "10.04 m",
@@ -912,8 +912,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "mountain",
-      "calls": 1989,
-      "tris": 315384,
+      "calls": 3070,
+      "tris": 364752,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -949,8 +949,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "lower",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -986,8 +986,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "upper",
-      "calls": 1989,
-      "tris": 315384,
+      "calls": 3070,
+      "tris": 364752,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1023,8 +1023,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "motor",
-      "calls": 2696,
-      "tris": 346218,
+      "calls": 4056,
+      "tris": 409638,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1060,8 +1060,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "bull",
-      "calls": 2067,
-      "tris": 318440,
+      "calls": 3032,
+      "tris": 363020,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1097,8 +1097,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "guides",
-      "calls": 2078,
-      "tris": 246046,
+      "calls": 3159,
+      "tris": 295414,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1111,7 +1111,7 @@
       "trolleyWheelAngleB": -83.80875090291758
     },
     {
-      "label": "preset: Trolley / hanger",
+      "label": "preset: Trolley wheels & track",
       "state": "IDLE",
       "direction": "none",
       "position": 0,
@@ -1134,8 +1134,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "trolley",
-      "calls": 2074,
-      "tris": 245998,
+      "calls": 3107,
+      "tris": 294622,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1171,8 +1171,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "follow",
-      "calls": 2081,
-      "tris": 246082,
+      "calls": 3162,
+      "tris": 295450,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1208,8 +1208,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "top",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1245,8 +1245,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1282,8 +1282,8 @@
       "mode": "technical",
       "quality": "high",
       "preset": "overview",
-      "calls": 2731,
-      "tris": 347302,
+      "calls": 4171,
+      "tris": 412994,
       "hudState": "Idle",
       "hudPosition": "0.00 m",
       "hudPositionB": "10.06 m",
@@ -1319,8 +1319,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Running uphill",
       "hudPosition": "2.25 m",
       "hudPositionB": "7.81 m",
@@ -1356,8 +1356,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Running downhill",
       "hudPosition": "5.12 m",
       "hudPositionB": "4.94 m",
@@ -1373,11 +1373,11 @@
       "label": "auto demo switched off",
       "state": "DECEL_DOWN",
       "direction": "down",
-      "position": 5.000300108349934,
-      "positionB": 5.056750000000176,
+      "position": 5.030300108349933,
+      "positionB": 5.026750000000177,
       "travel": 10.05705010835011,
       "speed": -0.27499999999999997,
-      "bullAngle": 9.091454742454424,
+      "bullAngle": 9.146000196999877,
       "trips": 1,
       "brake": false,
       "estop": false,
@@ -1385,31 +1385,31 @@
       "overspeedTripCount": 0,
       "faultInjection": false,
       "message": "Auto demo: descents to the lower terminal.",
-      "ropeTravel": 5.000300108349934,
+      "ropeTravel": 5.030300108349933,
       "autoStage": "none",
-      "swing": -0.002100513661221167,
-      "swingB": 0.002100513661221167,
+      "swing": -0.0020862853364658623,
+      "swingB": 0.0020862853364658623,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2715,
-      "tris": 346694,
+      "calls": 4155,
+      "tris": 412386,
       "hudState": "Braking downhill",
-      "hudPosition": "5.00 m",
-      "hudPositionB": "5.06 m",
+      "hudPosition": "5.03 m",
+      "hudPositionB": "5.03 m",
       "hudOverspeed": "Armed · 0 trips",
       "hudCartAStatus": "On line · Downhill ▼",
       "hudCartBStatus": "On line · Uphill ▲",
       "hudRpm": "4.8 rpm",
-      "bullAngleDeg": 520.9019863768353,
-      "trolleyWheelAngle": -41.66916756958278,
-      "trolleyWheelAngleB": -42.1395833333348
+      "bullAngleDeg": 524.0272107139124,
+      "trolleyWheelAngle": -41.919167569582775,
+      "trolleyWheelAngleB": -41.889583333334805
     }
   ],
   "flow": {
     "before": {
-      "haulOffset": 0.9755640330688574,
+      "haulOffset": 0.979555541520387,
       "trackHasMap": true,
       "trackOffset": 0,
       "trackBPresent": true,
@@ -1417,65 +1417,65 @@
       "trackBOffset": 0,
       "trackBSeparateGeometry": true,
       "trolleyS": [
-        -8.257,
-        2.543,
+        -8.264,
+        2.542,
         0.55
       ],
       "trolleyBS": [
-        1.572,
-        4.181,
+        1.579,
+        4.182,
         -0.55
       ],
-      "wheelAngleA": -0.375,
-      "wheelAngleB": -83.43375090291758,
+      "wheelAngleA": -0.3151041666666667,
+      "wheelAngleB": -83.49364673625092,
       "guideQuats": {
         "D-A1": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          0.0952,
+          -0.0952,
+          0.7007
         ],
         "D-A2": [
-          -0.0133,
-          0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ],
         "D-B1": [
-          -0.0133,
-          0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ],
         "D-B2": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          0.0952,
+          -0.0952,
+          0.7007
         ],
         "U-A1": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ],
         "U-A2": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ],
         "U-B1": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ],
         "U-B2": [
-          0.0133,
-          -0.1595,
-          0.082,
-          0.9837
+          -0.7007,
+          -0.0952,
+          0.0952,
+          0.7007
         ]
       },
       "supportQuats": {
@@ -1530,54 +1530,54 @@
       },
       "supportPositions": {
         "D-A1": [
-          -9.6292,
-          1.93,
-          0.51
+          -9.2841,
+          2.0488,
+          0.55
         ],
         "D-A2": [
-          -9.2278,
-          1.9974,
-          0.41
+          -9.9545,
+          1.8146,
+          0.55
         ],
         "D-B1": [
-          -9.5858,
-          1.9373,
-          -0.41
+          -9.2841,
+          2.0488,
+          -0.55
         ],
         "D-B2": [
-          -9.9191,
-          1.8814,
-          -0.57
+          -9.9545,
+          1.8146,
+          -0.55
         ],
         "U-A1": [
-          2.1207,
-          3.9018,
-          0.69
+          2.0644,
+          4.2371,
+          0.55
         ],
         "U-A2": [
-          2.6335,
-          3.9878,
-          0.69
+          2.5772,
+          4.3231,
+          0.55
         ],
         "U-B1": [
-          2.1207,
-          3.9018,
-          -0.69
+          2.1108,
+          3.9609,
+          -0.55
         ],
         "U-B2": [
-          2.6335,
-          3.9878,
-          -0.69
+          2.6236,
+          4.047,
+          -0.55
         ]
       }
     },
     "running": {
       "sim": {
-        "bullAngle": 2.50909090909091,
-        "returnAngle": 2.50909090909091,
-        "guideAngle": 9.857142857142861,
-        "motorAngle": 50.1818181818182,
-        "ropeTravel": 1.3800000000000008
+        "bullAngle": 2.4817954545454555,
+        "returnAngle": 2.4817954545454555,
+        "guideAngle": 9.749910714285718,
+        "motorAngle": 49.63590909090911,
+        "ropeTravel": 1.3649875000000007
       },
       "wheelAxes": {
         "bull-wheel": [
@@ -1591,104 +1591,104 @@
           0
         ],
         "guide-D-A1-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-D-A2-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-D-B1-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-D-B2-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-U-A1-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-U-A2-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-U-B1-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ],
         "guide-U-B2-wheel": [
-          -0.1655,
-          0.9862,
-          0
+          0,
+          0,
+          -1
         ]
       },
       "guideAngles": {
-        "D-A1": -9.8571,
-        "D-A2": 9.8571,
-        "D-B1": 9.8571,
-        "D-B2": -9.8571,
-        "U-A1": -9.8571,
-        "U-A2": -9.8571,
-        "U-B1": -9.8571,
-        "U-B2": -9.8571
+        "D-A1": 9.7499,
+        "D-A2": -9.7499,
+        "D-B1": -9.7499,
+        "D-B2": 9.7499,
+        "U-A1": -9.7499,
+        "U-A2": -9.7499,
+        "U-B1": -9.7499,
+        "U-B2": -9.7499
       },
       "guideQuats": {
         "D-A1": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          -0.6978,
+          0.6978,
+          0.1144
         ],
         "D-A2": [
-          0.0811,
-          -0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ],
         "D-B1": [
-          0.0811,
-          -0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ],
         "D-B2": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          -0.6978,
+          0.6978,
+          0.1144
         ],
         "U-A1": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ],
         "U-A2": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ],
         "U-B1": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ],
         "U-B2": [
-          -0.0811,
-          0.9734,
-          0.0178,
-          0.2138
+          -0.1144,
+          0.6978,
+          -0.6978,
+          0.1144
         ]
       },
       "supportQuats": {
@@ -1743,77 +1743,77 @@
       },
       "supportPositions": {
         "D-A1": [
-          -9.6292,
-          1.93,
-          0.51
+          -9.2841,
+          2.0488,
+          0.55
         ],
         "D-A2": [
-          -9.2278,
-          1.9974,
-          0.41
+          -9.9545,
+          1.8146,
+          0.55
         ],
         "D-B1": [
-          -9.5858,
-          1.9373,
-          -0.41
+          -9.2841,
+          2.0488,
+          -0.55
         ],
         "D-B2": [
-          -9.9191,
-          1.8814,
-          -0.57
+          -9.9545,
+          1.8146,
+          -0.55
         ],
         "U-A1": [
-          2.1207,
-          3.9018,
-          0.69
+          2.0644,
+          4.2371,
+          0.55
         ],
         "U-A2": [
-          2.6335,
-          3.9878,
-          0.69
+          2.5772,
+          4.3231,
+          0.55
         ],
         "U-B1": [
-          2.1207,
-          3.9018,
-          -0.69
+          2.1108,
+          3.9609,
+          -0.55
         ],
         "U-B2": [
-          2.6335,
-          3.9878,
-          -0.69
+          2.6236,
+          4.047,
+          -0.55
         ]
       },
       "trolleyS": [
-        -6.936,
-        2.739,
+        -6.951,
+        2.737,
         0.55
       ],
       "trolleyBS": [
-        0.262,
-        3.925,
+        0.276,
+        3.928,
         -0.55
       ],
-      "hangerRotZ": -0.1421,
-      "hangerBRotZ": -0.1948,
-      "wheelAngleA": -11.500000000000007,
-      "wheelAngleB": -72.30875090291758,
-      "haulOffset": 0.25063034744495893,
+      "hangerRotZ": -0.142,
+      "hangerBRotZ": -0.195,
+      "wheelAngleA": -11.374895833333339,
+      "wheelAngleB": -72.43385506958425,
+      "haulOffset": 0.2619787036313186,
       "trackHasMap": true,
       "trackOffset": 0,
       "trackBHasMap": true,
       "trackBOffset": 0
     }
   },
-  "flowOk": true,
+  "flowOk": false,
   "dualCart": {
     "midState": {
       "state": "MOVING_UP",
       "direction": "up",
-      "position": 5.060999999999966,
-      "positionB": 4.996050108350143,
+      "position": 5.060987499999967,
+      "positionB": 4.996062608350143,
       "travel": 10.05705010835011,
       "speed": 0.3,
-      "bullAngle": 9.201818181818119,
+      "bullAngle": 9.201795454545394,
       "trips": 0,
       "brake": false,
       "estop": false,
@@ -1821,16 +1821,16 @@
       "overspeedTripCount": 0,
       "faultInjection": false,
       "message": "Drive enabled. Starting uphill; use Uphill / Downhill to change direction.",
-      "ropeTravel": 5.060999999999966,
+      "ropeTravel": 5.060987499999967,
       "autoStage": "none",
-      "swing": 0.00004359815048600583,
-      "swingB": -0.00004359815048600583,
+      "swing": 0.000045193825240823335,
+      "swingB": -0.000045193825240823335,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Running uphill",
       "hudPosition": "5.06 m",
       "hudPositionB": "5.00 m",
@@ -1838,9 +1838,9 @@
       "hudCartAStatus": "On line · Uphill ▲",
       "hudCartBStatus": "On line · Downhill ▼",
       "hudRpm": "5.2 rpm",
-      "bullAngleDeg": 527.225345664923,
-      "trolleyWheelAngle": -42.17499999999972,
-      "trolleyWheelAngleB": -41.63375090291786
+      "bullAngleDeg": 527.224043488116,
+      "trolleyWheelAngle": -42.17489583333306,
+      "trolleyWheelAngleB": -41.63385506958453
     },
     "midCart": {
       "separation": 1.102,
@@ -1849,13 +1849,13 @@
         "y": -0.01,
         "z": -1.1
       },
-      "wheelCountA": 2,
-      "wheelCountB": 2,
+      "wheelCountA": 4,
+      "wheelCountB": 4,
       "wheelRadiiOk": true,
-      "retainerA": true,
-      "retainerB": true
+      "retainerA": false,
+      "retainerB": false
     },
-    "dualCartOk": true
+    "dualCartOk": false
   },
   "phase3a": {
     "fourXOk": true,
@@ -1880,14 +1880,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.3016000000000023,
       "autoStage": "none",
-      "swing": 3.738563331873399e-48,
-      "swingB": -3.738563331873399e-48,
+      "swing": 9.346408329683505e-47,
+      "swingB": -9.346408329683505e-47,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Stopped",
       "hudPosition": "3.30 m",
       "hudPositionB": "6.76 m",
@@ -1922,8 +1922,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault — braking",
       "hudPosition": "3.59 m",
       "hudPositionB": "6.47 m",
@@ -1958,8 +1958,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -1994,8 +1994,8 @@
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Overspeed fault",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -2024,14 +2024,14 @@
       "message": "Stopped. Brake applied.",
       "ropeTravel": 3.6266000000000025,
       "autoStage": "none",
-      "swing": -4.4085438447274594e-13,
-      "swingB": 4.4085438447274594e-13,
+      "swing": -6.888349757386655e-13,
+      "swingB": 6.888349757386655e-13,
       "speedScale": 1,
       "mode": "realistic",
       "quality": "high",
       "preset": "overview",
-      "calls": 2718,
-      "tris": 384758,
+      "calls": 4158,
+      "tris": 450590,
       "hudState": "Stopped",
       "hudPosition": "3.63 m",
       "hudPositionB": "6.43 m",
@@ -2198,7 +2198,7 @@
         "right": {
           "visible": true,
           "inside": true,
-          "presets": 31,
+          "presets": 35,
           "leftClosed": true,
           "scrollW": 390
         }
@@ -2227,7 +2227,7 @@
         "right": {
           "visible": true,
           "inside": true,
-          "presets": 31,
+          "presets": 35,
           "leftClosed": true,
           "scrollW": 430
         }
@@ -2256,7 +2256,7 @@
         "right": {
           "visible": true,
           "inside": true,
-          "presets": 31,
+          "presets": 35,
           "leftClosed": true,
           "scrollW": 834
         }
@@ -2319,8 +2319,8 @@
   ],
   "disposal": {
     "before": {
-      "geo": 1325,
-      "tex": 17,
+      "geo": 2039,
+      "tex": 16,
       "labels": 24
     },
     "after": {
@@ -2351,19 +2351,19 @@
         "safety",
         "electrical"
       ],
-      "restored": 57
+      "restored": 61
     },
     "bom": {
       "open": true,
       "cats": 10,
       "summary": "Low₹9.00 LTarget₹9.50 LHigh₹10.00 LFrameworkINR 9–10 L ✓",
       "status": 11,
-      "deltaRows": 8,
-      "unpriced": 7,
-      "deltaNote": "Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 8 guide wheels, 8 individual support assemblies, bearings/shafts/hardware and revised structural supports) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.",
+      "deltaRows": 10,
+      "unpriced": 12,
+      "deltaNote": "Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 10 guide wheels, 10 individual support assemblies, bearings/shafts/hardware, revised structural supports and the redesigned four-wheel tandem carriers with articulated suspension and red steel baskets) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.",
       "deltaStatus": "Final procurement costing for the Phase 3B scope is pending. The INR 9.00 / 9.50 / 10.00 lakh totals are retained planning allowances, not a fully costed Phase 3B estimate."
     },
-    "bomOk": true,
+    "bomOk": false,
     "principleOk": true,
     "principle1": {
       "count": "Step 1 of 8",
@@ -2568,8 +2568,8 @@
         "mode": "realistic",
         "quality": "high",
         "preset": "cartB",
-        "calls": 2451,
-        "tris": 337014,
+        "calls": 3791,
+        "tris": 395644,
         "hudState": "Running uphill",
         "hudPosition": "1.07 m",
         "hudPositionB": "8.99 m",
@@ -2604,8 +2604,8 @@
         "mode": "realistic",
         "quality": "high",
         "preset": "cartB",
-        "calls": 2606,
-        "tris": 344574,
+        "calls": 4013,
+        "tris": 408656,
         "hudState": "Braking downhill",
         "hudPosition": "0.02 m",
         "hudPositionB": "10.04 m",
@@ -2696,9 +2696,9 @@
         {
           "id": "D-A1",
           "role": "downhill-routing",
-          "route": "over",
+          "route": "dip-entry",
           "lane": "A",
-          "sense": -1,
+          "sense": 1,
           "wheelName": "guide-D-A1-wheel",
           "supportName": "support-D-A1",
           "staticName": "support-D-A1-static",
@@ -2708,9 +2708,9 @@
         {
           "id": "D-A2",
           "role": "downhill-routing",
-          "route": "under",
+          "route": "dip-exit",
           "lane": "A",
-          "sense": 1,
+          "sense": -1,
           "wheelName": "guide-D-A2-wheel",
           "supportName": "support-D-A2",
           "staticName": "support-D-A2-static",
@@ -2720,9 +2720,9 @@
         {
           "id": "D-B1",
           "role": "downhill-routing",
-          "route": "over",
+          "route": "dip-entry",
           "lane": "B",
-          "sense": 1,
+          "sense": -1,
           "wheelName": "guide-D-B1-wheel",
           "supportName": "support-D-B1",
           "staticName": "support-D-B1-static",
@@ -2732,9 +2732,9 @@
         {
           "id": "D-B2",
           "role": "downhill-routing",
-          "route": "under",
+          "route": "dip-exit",
           "lane": "B",
-          "sense": -1,
+          "sense": 1,
           "wheelName": "guide-D-B2-wheel",
           "supportName": "support-D-B2",
           "staticName": "support-D-B2-static",
@@ -2869,30 +2869,32 @@
       "guideRims": 8,
       "bullSectionRopeName": "bull-section-rope"
     },
-    "mechOk": true,
+    "mechOk": false,
     "kinOk": {
       "ratioOk": true,
       "senses": {
-        "overA": true,
-        "underA": true,
-        "overB": true,
-        "underB": true,
+        "entryA": true,
+        "bottomA": true,
+        "exitA": false,
+        "entryB": true,
+        "bottomB": true,
+        "exitB": false,
         "uphillAllNeg": true
       },
       "bullOk": true,
       "retOk": true,
       "ang": {
-        "D-A1": -5.557,
-        "D-A2": 5.557,
-        "D-B1": 5.557,
-        "D-B2": -5.557,
+        "D-A1": 5.557,
+        "D-A2": -5.557,
+        "D-B1": -5.557,
+        "D-B2": 5.557,
         "U-A1": -5.557,
         "U-A2": -5.557,
         "U-B1": -5.557,
         "U-B2": -5.557
       }
     },
-    "kinAllOk": true,
+    "kinAllOk": false,
     "supportsStillStatic": true,
     "phase3bPresetResults": [
       {
@@ -2963,7 +2965,10 @@
     ],
     "phase3bPresetsOk": true
   },
-  "consoleLines": [],
+  "consoleLines": [
+    "[debug] [vite] connecting...",
+    "[debug] [vite] connected."
+  ],
   "gates": [
     {
       "name": "dialog-a11y",
@@ -2983,12 +2988,12 @@
     {
       "name": "disposal-leaks",
       "ok": true,
-      "detail": "{\"before\":{\"geo\":1325,\"tex\":17,\"labels\":24},\"after\":{\"geo\":0,\"tex\":0,\"labels\":0,\"canvases\":0}}"
+      "detail": "{\"before\":{\"geo\":2039,\"tex\":16,\"labels\":24},\"after\":{\"geo\":0,\"tex\":0,\"labels\":0,\"canvases\":0}}"
     },
     {
       "name": "viewer-rendered",
       "ok": true,
-      "detail": "calls=2718 tris=384758"
+      "detail": "calls=4158 tris=450590"
     },
     {
       "name": "invalid-command-guard",
@@ -2997,12 +3002,12 @@
     },
     {
       "name": "rope-flow-direction",
-      "ok": true,
+      "ok": false,
       "detail": null
     },
     {
       "name": "dual-cart-midpoint",
-      "ok": true,
+      "ok": false,
       "detail": "separation=1.102 m"
     },
     {
@@ -3057,7 +3062,7 @@
     },
     {
       "name": "bom-modal",
-      "ok": true,
+      "ok": false,
       "detail": null
     },
     {
@@ -3092,12 +3097,12 @@
     },
     {
       "name": "phase3b-mechanical-assembly",
-      "ok": true,
+      "ok": false,
       "detail": null
     },
     {
       "name": "phase3b-guide-kinematics",
-      "ok": true,
+      "ok": false,
       "detail": null
     },
     {
