@@ -1,6 +1,17 @@
 HANDOFF.md
+SKILL.md
 WhatsApp Image 2026-12-18 at 9.28.09 AM.jpeg
 WhatsApp Image 2026-12-18 at 9.28.10 AM.jpeg
+WhatsApp Image 2026-12-22 at 9.44.26 AM.jpeg
+Goods trolley haul rope heights.png
 docs/
 PHASE_3B_FINAL_REPORT.md
 *.log
+.tmp/
+.freebuff/
+.vercel/
+.git/
+node_modules/
+dist/
+.env
+.env.*
