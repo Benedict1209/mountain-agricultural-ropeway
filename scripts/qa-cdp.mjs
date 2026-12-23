@@ -308,8 +308,19 @@ const supportsStatic = guideIds.every(
 const downhillCounterSpin =
   flow1.guideAngles['D-A1'] * flow1.guideAngles['D-A2'] < 0 &&
   flow1.guideAngles['D-B1'] * flow1.guideAngles['D-B2'] < 0;
-const wheelAxes = Object.values(flow1.wheelAxes);
-const axesAligned = wheelAxes.every((a) => a.every((v, i) => Math.abs(v - wheelAxes[0][i]) < 1e-3)) && Math.abs(wheelAxes[0][1]) > 0.95;
+// Phase 3B 3D routing: bull and return wheels share the working-plane axle
+// (about +w, local +Y), while every guide wheel has a vertical axle (ROPE_V,
+// scene (0,0,-1), local +Y) so its wrap lies in its own vertical wheel plane.
+const bullAxle = flow1.wheelAxes['bull-wheel'];
+const returnAxle = flow1.wheelAxes['return-wheel'];
+const guideAxles = flow1.wheelAxes['guide-D-A1-wheel'] !== undefined
+  ? Object.entries(flow1.wheelAxes).filter(([n]) => n.startsWith('guide-')).map(([, a]) => a)
+  : [];
+const axesAligned =
+  bullAxle.every((v, i) => Math.abs(v - returnAxle[i]) < 1e-3) &&
+  Math.abs(bullAxle[1]) > 0.95 &&
+  guideAxles.length === 10 &&
+  guideAxles.every((a) => Math.abs(a[0]) < 1e-3 && Math.abs(a[1]) < 1e-3 && Math.abs(Math.abs(a[2]) - 1) < 1e-3);
 const flowOk =
   flow0.trackHasMap === true &&
   flow0.trackBPresent === true &&
@@ -328,7 +339,7 @@ const flowOk =
   oppositeWheelSpin &&
   flow0.haulOffset !== flow1.haulOffset;
 console.log(
-  '  track A/B stationary, haul flowing, all 8 guides spinning, supports static:',
+  '  track A/B stationary, haul flowing, all 10 guides spinning, supports static:',
   flowOk,
   ' wheel dA/dB:',
   dWheelA.toFixed(3),
@@ -973,22 +984,23 @@ const mech = await evaluate(`(() => {
     returnFlangeFar: Boolean(g.getObjectByName('return-flange-far')),
     bullSpokes: count(/^bull-spoke$/),
     returnSpokes: count(/^return-spoke$/),
-    guideSpokes: count(/^guide-[DUB]-[AB][12]-spoke$/),
-    guideRims: count(/^guide-[DUB]-[AB][12]-rim$/),
+    guideSpokes: count(/^guide-[DUB]-[AB][123]-spoke$/),
+    guideRims: count(/^guide-[DUB]-[AB][123]-rim$/),
     bullSectionRopeName: g.getObjectByName('bull-section-rope')?.name ?? null,
   };
 })()`);
 const mechOk =
-  mech.rigCount === 8 && mech.downhill === 4 && mech.uphill === 4 &&
-  mech.rigs.map((r) => r.id).sort().join(',') === 'D-A1,D-A2,D-B1,D-B2,U-A1,U-A2,U-B1,U-B2' &&
-  mech.rigs.filter((r) => r.role === 'downhill-routing').every((r) => r.route === (r.id.endsWith('1') ? 'over' : 'under')) &&
+  mech.rigCount === 10 && mech.downhill === 6 && mech.uphill === 4 &&
+  mech.rigs.map((r) => r.id).sort().join(',') === 'D-A1,D-A2,D-A3,D-B1,D-B2,D-B3,U-A1,U-A2,U-B1,U-B2' &&
+  mech.rigs.filter((r) => r.role === 'downhill-routing').every((r) =>
+    r.route === (r.id.endsWith('1') ? 'dip-entry' : r.id.endsWith('2') ? 'dip-bottom' : 'dip-exit')) &&
   mech.rigs.filter((r) => r.role === 'uphill-straight').every((r) => r.route === 'straight') &&
   mech.rigs.every((r) => !r.wheelInStatic) &&
   mech.labelExact && mech.oldGuidesGone &&
   mech.supports.every((s) => s.yoke && s.lowerBearing && s.upperBearing && s.basePlates >= 2) &&
   mech.bullSection && mech.bullSectionRope && mech.bullRim && mech.bullFlangeNear && mech.bullFlangeFar && mech.bullHub && mech.bullShaft &&
   mech.returnRim && mech.returnFlangeNear && mech.returnFlangeFar &&
-  mech.bullSpokes === 8 && mech.returnSpokes === 8 && mech.guideSpokes === 40 && mech.guideRims === 8;
+  mech.bullSpokes === 8 && mech.returnSpokes === 8 && mech.guideSpokes === 50 && mech.guideRims === 10;
 console.log('  mechanical assembly:', JSON.stringify({
   rigCount: mech.rigCount, downhill: mech.downhill, uphill: mech.uphill,
   spokes: { bull: mech.bullSpokes, return: mech.returnSpokes, guides: mech.guideSpokes },
@@ -1027,7 +1039,8 @@ const kinOk = await evaluate(`(() => {
     return Math.abs(ang[id] - def.sense * s.ropeTravel / def.radius) < 1e-6;
   });
   const senses = {
-    overA: ang['D-A1'] < 0, underA: ang['D-A2'] > 0, overB: ang['D-B1'] > 0, underB: ang['D-B2'] < 0,
+    entryA: ang['D-A1'] > 0, bottomA: ang['D-A2'] < 0, exitA: ang['D-A3'] > 0,
+    entryB: ang['D-B1'] < 0, bottomB: ang['D-B2'] > 0, exitB: ang['D-B3'] < 0,
     uphillAllNeg: ['U-A1','U-A2','U-B1','U-B2'].every(id => ang[id] < 0),
   };
   const bullOk = Math.abs(s.bullAngle - s.ropeTravel / 0.55) < 1e-6 && s.bullAngle !== 0;
@@ -1082,11 +1095,11 @@ await clickLabel('Overview');
 await waitFrames(3);
 
 console.log('\n> Presets + modes');
-for (const name of ['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley / hanger', 'Follow carrier', 'Top / site plan', 'Overview']) {
+for (const name of ['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley wheels & track', 'Follow carrier', 'Top / site plan', 'Overview']) {
   await clickLabel(name);
   await waitFrames(3);
   await record(`preset: ${name}`);
-  if (['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley / hanger', 'Follow carrier', 'Top / site plan'].includes(name)) {
+  if (['Mountain', 'Lower station', 'Upper station', 'Motor / gearbox', 'Bull wheel', 'Guide wheels (8)', 'Trolley wheels & track', 'Follow carrier', 'Top / site plan'].includes(name)) {
     await shot(`07-preset-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}.png`);
   }
 }

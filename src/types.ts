@@ -145,7 +145,11 @@ export type CameraPresetId =
   | 'midpoint'
   | 'ropeSeparation'
   | 'exploded'
-  | 'counterbalance';
+  | 'counterbalance'
+  | 'bogie'
+  | 'haulGrip'
+  | 'suspension'
+  | 'bothCarriers';
 
 export type VisualMode = 'realistic' | 'technical' | 'principle' | 'dimensions';
 

@@ -23,7 +23,7 @@ import { skyTexture } from './textures';
 
 type Quality = 'high' | 'performance';
 
-type FollowTarget = 'trolley' | 'trolleyB' | 'follow';
+type FollowTarget = 'trolley' | 'trolleyB' | 'follow' | 'both';
 
 interface Preset {
   id: CameraPresetId;
@@ -31,6 +31,10 @@ interface Preset {
   eye: [number, number, number];
   target: [number, number, number];
   follow?: FollowTarget;
+  /** Follow presets: camera offset from the followed point (scene axes). */
+  offset?: [number, number, number];
+  /** Follow presets: look-at offset from the followed point (scene axes). */
+  targetOffset?: [number, number, number];
 }
 
 const vec = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -105,10 +109,12 @@ const PRESETS: Record<string, Preset> = {
   },
   cargo: {
     id: 'cargo',
-    label: 'Hanger & cargo',
+    label: 'Basket & produce close-up',
     eye: [0, 0, 0],
     target: [0, 0, 0],
     follow: 'trolley',
+    offset: [1.15, -0.3, 1.6],
+    targetOffset: [0, -0.62, 0],
   },
   guides: {
     id: 'guides',
@@ -118,24 +124,30 @@ const PRESETS: Record<string, Preset> = {
   },
   trolley: {
     id: 'trolley',
-    label: 'Trolley / hanger',
+    label: 'Trolley wheel / track contact',
     eye: [0, 0, 0],
     target: [0, 0, 0],
     follow: 'trolley',
+    offset: [1.2, 0.5, 0.86],
+    targetOffset: [0.3, 0.1, 0],
   },
   cartA: {
     id: 'cartA',
-    label: 'Cart A · uphill lane',
+    label: 'Carrier A full assembly',
     eye: [0, 0, 0],
     target: [0, 0, 0],
     follow: 'trolley',
+    offset: [1.55, 0.42, 2.05],
+    targetOffset: [0, -0.22, 0],
   },
   cartB: {
     id: 'cartB',
-    label: 'Cart B · downhill lane',
+    label: 'Carrier B full assembly',
     eye: [0, 0, 0],
     target: [0, 0, 0],
     follow: 'trolleyB',
+    offset: [1.55, 0.42, -2.05],
+    targetOffset: [0, -0.22, 0],
   },
   follow: {
     id: 'follow',
@@ -170,21 +182,21 @@ const PRESETS: Record<string, Preset> = {
   },
   downhillGuides: {
     id: 'downhillGuides',
-    label: 'Downhill guide wheels',
-    eye: [-11.4, 4.2, 1.7],
-    target: [-9.55, 1.68, 0],
+    label: 'Downhill vertical-dip guides',
+    eye: [-11.2, 3.7, 2.0],
+    target: [-9.65, 1.74, 0],
   },
   supportAssembly: {
     id: 'supportAssembly',
     label: 'Individual support assembly',
-    eye: [-8.2, 3.05, -1.6],
-    target: [-9.6, 1.48, -0.41],
+    eye: [-8.3, 2.75, 1.85],
+    target: [-9.62, 1.62, 0.55],
   },
   downhillRouting: {
     id: 'downhillRouting',
-    label: 'Downhill over/under routing',
-    eye: [-10.3, 3.9, 1.35],
-    target: [-9.4, 1.93, 0.45],
+    label: 'Downhill vertical-dip routing',
+    eye: [-9.95, 2.95, 1.65],
+    target: [-9.62, 1.72, 0.1],
   },
   uphillRouting: {
     id: 'uphillRouting',
@@ -228,12 +240,49 @@ const PRESETS: Record<string, Preset> = {
     eye: [-3.6, 5.0, 11.8],
     target: [-3.6, 1.55, 0],
   },
+  bogie: {
+    id: 'bogie',
+    label: 'Tandem bogie close-up',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'trolley',
+    offset: [0.8, 0.46, 1.0],
+    targetOffset: [0.215, 0.06, 0],
+  },
+  haulGrip: {
+    id: 'haulGrip',
+    label: 'Haul-rope attachment',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'trolley',
+    offset: [0.78, -0.02, 0.95],
+    targetOffset: [0.215, -0.3, 0],
+  },
+  suspension: {
+    id: 'suspension',
+    label: 'Articulated suspension linkage',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'trolley',
+    offset: [0.92, -0.14, 1.45],
+    targetOffset: [0, -0.31, 0],
+  },
+  bothCarriers: {
+    id: 'bothCarriers',
+    label: 'Both carriers together',
+    eye: [0, 0, 0],
+    target: [0, 0, 0],
+    follow: 'both',
+    offset: [0.2, 0.72, 3.95],
+    targetOffset: [0, -0.2, 0],
+  },
 };
 
 const FOLLOW_OFFSETS: Record<FollowTarget, THREE.Vector3> = {
   trolley: vec(2.2, 1.05, 2.35),
   trolleyB: vec(2.2, 1.05, -2.35),
   follow: vec(4.6, 2.6, 5.2),
+  both: vec(0.2, 0.72, 3.95),
 };
 
 export class Viewer {
@@ -803,12 +852,12 @@ export class Viewer {
     const downA2 = guideWheels.find((w) => w.id === 'D-A2');
     const upA1 = guideWheels.find((w) => w.id === 'U-A1');
     if (downA1) {
-      const p = worldPoint(downA1.u, downA1.v, 0.12);
-      this.label('DOWNHILL GUIDE A1 · OVER', p, this.techGroup, 'dim');
+      const p = worldPoint(downA1.u, downA1.v, downA1.w + downA1.flangeRadius + 0.12);
+      this.label('DOWNHILL GUIDE A1 · ENTRY (OVER)', p, this.techGroup, 'dim');
     }
     if (downA2) {
-      const p = worldPoint(downA2.u, downA2.v, 0.12);
-      this.label('DOWNHILL GUIDE A2 · UNDER', p, this.techGroup, 'dim');
+      const p = worldPoint(downA2.u, downA2.v, downA2.w + downA2.flangeRadius + 0.12);
+      this.label('DOWNHILL GUIDE A2 · EXIT (UNDER)', p, this.techGroup, 'dim');
     }
     if (upA1) {
       const p = worldPoint(upA1.u, upA1.v, 0.12);
@@ -889,18 +938,28 @@ export class Viewer {
 
   // --------------------------------------------------------------- camera
 
-  private followObject(mode: FollowTarget | null): THREE.Object3D {
-    return mode === 'trolleyB' ? this.ropeway.trolleyB : this.ropeway.trolley;
+  private readonly followAnchor = new THREE.Vector3();
+
+  /** Current followed point: Carrier A, Carrier B, or the midpoint of both. */
+  private followPoint(mode: FollowTarget | null): THREE.Vector3 {
+    if (mode === 'trolleyB') return this.followAnchor.copy(this.ropeway.trolleyB.position);
+    if (mode === 'both') {
+      return this.followAnchor
+        .copy(this.ropeway.trolley.position)
+        .add(this.ropeway.trolleyB.position)
+        .multiplyScalar(0.5);
+    }
+    return this.followAnchor.copy(this.ropeway.trolley.position);
   }
 
   private applyPreset(preset: Preset, duration = 900, animate = true): void {
     const target = vec(...preset.target);
     let eye: THREE.Vector3;
     if (preset.follow) {
-      const c = this.followObject(preset.follow).position;
-      const offset = FOLLOW_OFFSETS[preset.follow];
+      const c = this.followPoint(preset.follow).clone();
+      const offset = preset.offset ? vec(...preset.offset) : FOLLOW_OFFSETS[preset.follow];
       eye = c.clone().add(offset);
-      target.copy(c).add(vec(0, 0.35, 0));
+      target.copy(c).add(preset.targetOffset ? vec(...preset.targetOffset) : vec(0, 0.35, 0));
     } else {
       eye = vec(...preset.eye);
     }
@@ -914,7 +973,7 @@ export class Viewer {
       this.controls.target.copy(target);
       this.controls.update();
       this.followMode = preset.follow ?? null;
-      this.lastCarrier.copy(this.followObject(this.followMode).position);
+      this.lastCarrier.copy(this.followPoint(this.followMode));
       return;
     }
 
@@ -927,7 +986,7 @@ export class Viewer {
       duration,
     };
     this.followMode = preset.follow ?? null;
-    this.lastCarrier.copy(this.followObject(this.followMode).position);
+    this.lastCarrier.copy(this.followPoint(this.followMode));
   }
 
   setPreset(id: CameraPresetId): void {
@@ -1122,9 +1181,10 @@ export class Viewer {
     for (const cart of [this.ropeway.trolley, this.ropeway.trolleyB]) {
       cart.traverse((o) => {
         const n = o.name;
-        if (n === 'trolley-wheel') add(o, vec(0, 1, 0), 0.26);
-        else if (n === 'trolley-body' || n === 'trolley-cap') add(o, vec(0, 1, 0), 0.16);
-        else if (n === 'retainer-plate') add(o, vec(0, -1, 0), 0.14);
+        if (n === 'bogie-side-plate' || n === 'bogie-frame-flange') add(o, vec(0, 1, 0), 0.18);
+        else if (n === 'main-frame-side-beam' || n === 'main-frame-connecting-plate') {
+          add(o, vec(0, 1, 0), 0.12);
+        } else if (n === 'suspension-arm') add(o, vec(0, 1, 0), 0.06);
       });
     }
     // Wheel assemblies: rim lifts axially, flange rings and spokes spread,
@@ -1272,7 +1332,7 @@ export class Viewer {
       this.controls.target.lerpVectors(this.tween.t0, this.tween.t1, e);
       if (t >= 1) this.tween = null;
     } else if (this.followMode) {
-      const carrier = this.followObject(this.followMode).position;
+      const carrier = this.followPoint(this.followMode).clone();
       const delta = carrier.clone().sub(this.lastCarrier);
       this.camera.position.add(delta);
       this.controls.target.add(delta);

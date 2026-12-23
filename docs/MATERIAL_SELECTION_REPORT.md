@@ -50,30 +50,36 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | 31 | `return-spokes` Return wheel — radial spokes | Cast or fabricated steel spokes… | No — explicitly undefined |
 | 32 | `return-hub-shaft` Return wheel — hub & shaft | Cast / machined steel hub with machined steel shaft, end caps and bolts… | No — explicitly undefined |
 | 33 | `return-support-frame` Return-wheel fixed support frame & bearing brackets | Galvanised / painted structural steel portal yoke, lower pedestal column, base p… | No — explicitly undefined |
-| 34 | `guide-D-A1` Downhill routing guide wheel D-A1 (over) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
-| 35 | `guide-D-A2` Downhill routing guide wheel D-A2 (under) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
-| 36 | `guide-D-B1` Downhill routing guide wheel D-B1 (over) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
-| 37 | `guide-D-B2` Downhill routing guide wheel D-B2 (under) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
-| 38 | `guide-U-A1` Uphill straight support roller U-A1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
-| 39 | `guide-U-A2` Uphill straight support roller U-A2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
-| 40 | `guide-U-B1` Uphill straight support roller U-B1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
-| 41 | `guide-U-B2` Uphill straight support roller U-B2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
-| 42 | `guide-support-assemblies` Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Galvanised / painted structural steel fixed mounting base plates, pedestal colum… | No — explicitly undefined |
-| 43 | `trolley-wheels` Grooved / flanged trolley wheels (illustrative enlarged) | Hardened steel or wear-resistant cast steel wheels with sealed bearings… | No — explicitly undefined |
-| 44 | `trolley-frame` Trolley frame and axle brackets | Galvanised / painted structural steel plate and sections… | See detail |
-| 45 | `haul-grip` Haul-rope grip (clamp) | Machined / fabricated steel clamp with hardened serrated or friction jaws… | No — explicitly undefined |
-| 46 | `retention` Trolley retention placeholder (under-rope keeper) | Galvanised steel retainer plate placeholder with stainless fasteners… | See detail |
-| 47 | `hanger` Hanger assembly and gravity pivot | Galvanised steel hanger bar, forged shackles and pin… | No — explicitly undefined |
-| 48 | `cargo-basket` Agricultural cargo basket | Galvanised steel mesh / sheet basket with replaceable timber or polymer liner an… | No — explicitly undefined |
-| 49 | `cargo-straps` Cargo securing straps and tie-downs | Polyester webbing straps with steel ratchets/buckles or stainless hooks… | No — explicitly undefined |
-| 50 | `control-panel` Electrical control panel and operator station | Sheet-steel enclosure with powder coating, IP-rated door gasket, backplate and D… | See detail |
-| 51 | `maintenance-path` Maintenance and porter path | Compacted gravel / earth trail with worn edging… | No — explicitly undefined |
-| 52 | `terrace-crops` Terrace crops and cultivated beds | Representative low leafy crop clumps in worked soil beds… | No — explicitly undefined |
-| 53 | `limit-switches` Travel limit switches and over-travel stops | Industrial roller-lever / inductive proximity switch in a sealed housing with a … | No — explicitly undefined |
-| 54 | `overspeed-protection` Simulated overspeed protection (speed supervision) | Simulated speed-supervision function in the controller; no physical governor, en… | No — explicitly undefined |
-| 55 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
-| 56 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
-| 57 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
+| 34 | `guide-D-A1` Downhill routing guide wheel D-A1 (vertical-dip entry, lane A) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 35 | `guide-D-A2` Downhill routing guide wheel D-A2 (vertical-dip bottom, lane A) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 36 | `guide-D-A3` Downhill routing guide wheel D-A3 (vertical-dip exit, lane A) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 37 | `guide-D-B1` Downhill routing guide wheel D-B1 (vertical-dip entry, lane B) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 38 | `guide-D-B2` Downhill routing guide wheel D-B2 (vertical-dip bottom, lane B) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 39 | `guide-D-B3` Downhill routing guide wheel D-B3 (vertical-dip exit, lane B) | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft… | See detail |
+| 40 | `guide-U-A1` Uphill straight support roller U-A1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 41 | `guide-U-A2` Uphill straight support roller U-A2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 42 | `guide-U-B1` Uphill straight support roller U-B1 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 43 | `guide-U-B2` Uphill straight support roller U-B2 | Fabricated / cast steel grooved/flanged support roller on a sealed-bearing shaft… | See detail |
+| 44 | `guide-support-assemblies` Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Galvanised / painted structural steel fixed mounting base plates, pedestal colum… | No — explicitly undefined |
+| 45 | `trolley-wheels` Grooved trolley wheel | Hardened or wear-resistant cast steel grooved wheel with sealed bearing units… | No — explicitly undefined |
+| 46 | `wheel-axle-bearing` Wheel axle and bearing | Machined alloy or carbon steel axle pin with paired sealed deep-groove ball bear… | No — explicitly undefined |
+| 47 | `tandem-bogie` Tandem bogie frame | Welded structural steel side plates, top tie plate, gussets and central pivot lu… | See detail |
+| 48 | `bogie-pivot` Bogie pivot | Machined steel pivot pin with thrust washer, locknut and steel pivot lug… | No — explicitly undefined |
+| 49 | `trolley-frame` Main connecting frame | Welded structural steel side beams, connecting plates, end cross-members, clevis… | See detail |
+| 50 | `haul-grip` Haul-rope attachment | Fabricated steel clamp blocks, jaw plates and side cheeks with a steel hanger st… | No — explicitly undefined |
+| 51 | `suspension-linkage` Articulated suspension linkage | Welded and machined steel brackets, V-arms, equaliser disc with toothed plate an… | No — explicitly undefined |
+| 52 | `retention` Axle retaining hardware | Plated steel retainer plates, locknuts, hub caps and bolts… | See detail |
+| 53 | `hanger` Central hanger | Red-painted welded steel plate bracket, base plate and ribs with steel apex pin,… | No — explicitly undefined |
+| 54 | `cargo-basket` Reinforced agricultural goods basket | Red-painted structural steel sheet panels, steel angle / box section rim and fra… | No — explicitly undefined |
+| 55 | `cargo-straps` Cargo securing straps and tie-downs | Polyester webbing straps with steel ratchets/buckles or stainless hooks… | No — explicitly undefined |
+| 56 | `control-panel` Electrical control panel and operator station | Sheet-steel enclosure with powder coating, IP-rated door gasket, backplate and D… | See detail |
+| 57 | `maintenance-path` Maintenance and porter path | Compacted gravel / earth trail with worn edging… | No — explicitly undefined |
+| 58 | `terrace-crops` Terrace crops and cultivated beds | Representative low leafy crop clumps in worked soil beds… | No — explicitly undefined |
+| 59 | `limit-switches` Travel limit switches and over-travel stops | Industrial roller-lever / inductive proximity switch in a sealed housing with a … | No — explicitly undefined |
+| 60 | `overspeed-protection` Simulated overspeed protection (speed supervision) | Simulated speed-supervision function in the controller; no physical governor, en… | No — explicitly undefined |
+| 61 | `emergency-stop` Emergency-stop station (E-stop) | Red mushroom-head latching push-button in a yellow legend plate with normally-cl… | No — explicitly undefined |
+| 62 | `earthing` Earthing and bonding system | Copper earthing conductor / strip, galvanised earth electrode and inspection pit… | No — explicitly undefined |
+| 63 | `machine-guards` Machine guards and nip-point protection | Galvanised welded-wire mesh panels in a yellow-painted steel angle frame with bo… | No — explicitly undefined |
 
 ## 3. Material detail by component
 
@@ -896,7 +902,7 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** A bolted steel portal frame is the preferred illustrative support; tensioning carriage integration remains a separate design task.
 
-### guide-D-A1 — Downhill routing guide wheel D-A1 (over)
+### guide-D-A1 — Downhill routing guide wheel D-A1 (vertical-dip entry, lane A)
 
 | Field | Value |
 | --- | --- |
@@ -906,7 +912,7 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | Maintenance | Check rotation, bearing play, groove wear and support bolts; keep clear of debris. |
 
 **Advantages**
-- Defines the over/under route geometrically
+- Defines the downhill vertical-dip route geometrically
 - Compact and replaceable
 - Groove/flange guidance with solved contact arc
 
@@ -919,9 +925,33 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 - **Fixed wear shoe / roller** — Simpler, but higher sliding wear on a continuously moving rope.
 - **Larger routing sheave** — Lower rope bend stress, but more space at the lower station.
 
-**Comparison with the current concept.** A 0.14 m grooved/flanged routing wheel is an illustrative concept for the sketch’s over/under route; final diameter depends on rope fatigue and clearance checks.
+**Comparison with the current concept.** A 0.14 m grooved/flanged routing wheel is an illustrative concept for the vertical-dip route; final diameter depends on rope fatigue and clearance checks.
 
-### guide-D-A2 — Downhill routing guide wheel D-A2 (under)
+### guide-D-A2 — Downhill routing guide wheel D-A2 (vertical-dip bottom, lane A)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel; sheltered at the lower station. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Coherent 3D dip with solved tangent contacts
+- Compact and replaceable
+- Keeps every guide axle on ROPE_V
+
+**Disadvantages / risks**
+- Bending fatigue at a small radius
+- Vertical-dip routing is conceptual pending validation
+
+**Alternatives considered**
+- **Two-wheel vertical dip** — Impossible to return to the same w = 0 line and travel direction with common tangents; three wheels per lane is the minimum.
+- **Fixed wear shoe** — Simpler, but sliding wear on a moving rope.
+
+**Comparison with the current concept.** The three-wheel vertical dip per lane is the minimum coherent 3D routing; final geometry requires validation.
+
+### guide-D-A3 — Downhill routing guide wheel D-A3 (vertical-dip exit, lane A)
 
 | Field | Value |
 | --- | --- |
@@ -937,15 +967,15 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Disadvantages / risks**
 - Bending fatigue at a small radius
-- Over/under routing is conceptual pending validation
+- Vertical-dip routing is conceptual pending validation
 
 **Alternatives considered**
-- **Single routing wheel** — Fewer parts, but cannot reproduce the sketch’s two-wheel over/under route.
+- **Single routing wheel** — Fewer parts, but cannot connect a vertical wheel plane to the w = 0 carry span with a deflecting tangent.
 - **Fixed wear shoe** — Simpler, but sliding wear on a moving rope.
 
-**Comparison with the current concept.** Paired routing wheels D-A1/D-A2 are retained to match the sketch and keep the carry leg tangent; final geometry requires validation.
+**Comparison with the current concept.** Paired entry/exit wheels with the central dip wheel are retained to keep the carry leg tangent; final geometry requires validation.
 
-### guide-D-B1 — Downhill routing guide wheel D-B1 (over)
+### guide-D-B1 — Downhill routing guide wheel D-B1 (vertical-dip entry, lane B)
 
 | Field | Value |
 | --- | --- |
@@ -967,9 +997,9 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 - **Larger routing sheave** — Lower rope bend stress, but more lower-station space.
 - **Fixed guide roller** — Cheaper, but higher sliding wear.
 
-**Comparison with the current concept.** Paired B-lane routing wheels complete the over/under concept; final geometry requires validation.
+**Comparison with the current concept.** The lane-B vertical dip completes the 3D downhill routing; final geometry requires validation.
 
-### guide-D-B2 — Downhill routing guide wheel D-B2 (under)
+### guide-D-B2 — Downhill routing guide wheel D-B2 (vertical-dip bottom, lane B)
 
 | Field | Value |
 | --- | --- |
@@ -979,7 +1009,7 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 | Maintenance | Check rotation, bearing play, groove wear and support bolts. |
 
 **Advantages**
-- Closes the six-circle loop with straight return lane
+- Closed eight-circle loop with straight return lane
 - Replaceable
 - Solved wrap and contact side
 
@@ -988,10 +1018,34 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 - Conceptual routing requires validation
 
 **Alternatives considered**
-- **Single routing wheel** — Fewer parts, but does not match the sketch over/under route.
+- **Two-wheel vertical dip** — Cannot return the rope to the same w = 0 line and heading with common tangents.
 - **Fixed wear shoe** — Simpler, but sliding wear.
 
-**Comparison with the current concept.** Paired routing wheels complete the over/under concept; final geometry requires validation.
+**Comparison with the current concept.** The three-wheel lane-B vertical dip is the minimum coherent 3D routing back to the bull wheel; final geometry requires validation.
+
+### guide-D-B3 — Downhill routing guide wheel D-B3 (vertical-dip exit, lane B)
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Fabricated / cast steel grooved/flanged guide wheel on a sealed-bearing shaft (candidate) |
+| Grade & standard status | Steel grade and bearing selection pending |
+| Outdoor exposure | Sealed bearings and coated steel; sheltered at the lower station. |
+| Maintenance | Check rotation, bearing play, groove wear and support bolts. |
+
+**Advantages**
+- Tangent exit back to the bull wheel
+- Replaceable
+- Solved wrap and contact side
+
+**Disadvantages / risks**
+- Bending fatigue at small radius
+- Conceptual routing requires validation
+
+**Alternatives considered**
+- **Single routing wheel** — Fewer parts, but cannot connect a vertical wheel plane to the w = 0 lane with a deflecting tangent.
+- **Fixed wear shoe** — Simpler, but sliding wear.
+
+**Comparison with the current concept.** Paired entry/exit wheels with the central dip wheel close the loop coherently; final geometry requires validation.
 
 ### guide-U-A1 — Uphill straight support roller U-A1
 
@@ -1104,12 +1158,12 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Advantages**
 - One independent, inspectable support per guide wheel
-- Fixed portal keeps the wheel open to view
+- Fixed frame keeps the wheel open to view
 - Bolted base plates allow shimming and replacement
 - Static frame clearly separate from the rotating wheel
 
 **Disadvantages / risks**
-- Eight supports add structural steel, bearings and anchor points
+- Ten supports add structural steel, bearings and anchor points
 - Each support needs alignment and bolt-torque checks
 - Conceptual geometry only — stiffness and loads are not designed
 - Stakeholder “transformer” terminology is a naming convention, not electrical equipment
@@ -1121,156 +1175,255 @@ does not invent grades, tensile strengths, rope constructions or corrosion class
 
 **Comparison with the current concept.** Individual fixed mechanical supports are the preferred concept because they follow the sketch, keep each wheel independently replaceable and make the fixed-vs-rotating distinction explicit; final structural design is pending.
 
-### trolley-wheels — Grooved / flanged trolley wheels (illustrative enlarged)
+### trolley-wheels — Grooved trolley wheel
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Hardened steel or wear-resistant cast steel wheels with sealed bearings (candidate) |
-| Grade & standard status | Wheel steel and groove hardness not selected |
-| Outdoor exposure | Exposed to weather; hardened, corrosion-protected wheels and sealed bearings are recommended. Park under the station canopy where possible. |
-| Maintenance | Check groove wear, flat spots, bearing play, flange clearance and debris before use; replace wheels as matched pairs. |
+| Candidate material / component type | Hardened or wear-resistant cast steel grooved wheel with sealed bearing units (candidate) |
+| Grade & standard status | Wheel steel, groove hardness and bearing type not selected |
+| Outdoor exposure | Exposed to rain, dust and crop debris; use corrosion-protected hardened wheels with sealed bearings and park under the station canopy where possible. |
+| Maintenance | Check groove wear, flange thickness, flat spots, bearing play and free rotation before each operating session; remove grit and plant debris; replace worn wheels in matched pairs. |
 
 **Advantages**
-- Low rolling friction and predictable kinematics
-- Two wheels per cart share load and resist pitching
-- Flanges and groove aid tracking on the fixed rope
+- Four contact points reduce load per wheel and resist pitch oscillation
+- Deep groove plus side flanges locate the wheel on the track rope
+- Rotation speed and direction remain directly visible for teaching
 
 **Disadvantages / risks**
-- Wheel contact fatigue and groove wear
-- Illustrative enlarged radius and wheelbase are not final hardware dimensions
-- Sensitive to debris / ice in the groove
+- Groove contact fatigue, flat spots and groove wear on the rope
+- More bearings and wheels to inspect than a two-wheel trolley
+- Debris, ice or dried produce can lodge in the groove
 
 **Alternatives considered**
-- **Single large wheel per cart** — Fewer parts, but higher contact load and less resistance to cart pitching.
+- **Two-wheel single trolley (previous concept)** — Simpler and lighter, but higher contact load, less pitch stability and does not match the four-wheel tandem reference.
 - **Plain sliding saddle** — Very simple, but high friction, rapid wear and poor smooth motion.
 
-**Comparison with the current concept.** Two flanged steel wheels per cart are the preferred candidate for smooth gravity-loaded travel; the final wheel diameter, gauge and bearing type are placeholder illustrative values pending mechanical design and a contact-stress/life calculation.
+**Comparison with the current concept.** Four grooved steel wheels on two tandem bogies are the selected candidate to match the reference agricultural carrier; the wheel runs continuously on the rope, so groove profile, hardness and bearing life must be validated before fabrication.
 
-### trolley-frame — Trolley frame and axle brackets
+### wheel-axle-bearing — Wheel axle and bearing
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Galvanised / painted structural steel plate and sections (candidate) |
+| Candidate material / component type | Machined alloy or carbon steel axle pin with paired sealed deep-groove ball bearing units, steel bearing caps and plated bolts (candidate) |
+| Grade & standard status | Axle steel grade, bearing size and load rating not selected |
+| Outdoor exposure | Use sealed bearings, plated fasteners and corrosion-protected axle pins; lubricate only with products compatible with the surrounding ropes and produce. |
+| Maintenance | Check bearing play, seal condition, cap bolts and axle retainers at each service; repack or replace bearings if roughness or water ingress is found; keep the axle area clean. |
+
+**Advantages**
+- Simple supported axle with predictable bearing loads
+- Sealed bearings need little maintenance and are easy to replace
+- Wheel can be removed from the bogie for groove inspection
+
+**Disadvantages / risks**
+- Bearings, seals and caps add part count and cost
+- Water or dust ingress shortens bearing life
+- Axle and plate bore alignment must be controlled at fabrication
+
+**Alternatives considered**
+- **Plain bush / sleeve bearing** — Cheaper and simpler, but higher friction and faster wear, especially in dusty outdoor service.
+- **Cantilever stub axle (single side plate)** — Lighter, but higher bending moment on the stub and less wheel guidance.
+
+**Comparison with the current concept.** A simply supported horizontal axle pin with sealed bearings in both bogie side plates is the preferred robust candidate for a low-speed goods carrier prototype.
+
+### tandem-bogie — Tandem bogie frame
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Welded structural steel side plates, top tie plate, gussets and central pivot lug with plated bolts (candidate) |
 | Grade & standard status | IS 2062 E250 / E350 concept; plate thickness and weld design pending |
-| Outdoor exposure | Exposed and moving; hot-dip galvanising or a suitable duplex coating with stainless fasteners is recommended. |
-| Maintenance | Inspect welds, bolts, pivot hole wear and coating damage before each use; check roller alignment in the frame. |
+| Outdoor exposure | Exposed to weather; hot-dip galvanise or use a suitable painted coating with plated fasteners; keep the pivot area drained and greased as appropriate. |
+| Maintenance | Inspect welds, plate bolts, pivot and axle bores and coating damage before each operating session; check that both bogies pitch freely and both wheels turn; repaint damaged areas. |
 
 **Advantages**
-- Stiff and tolerant of small misalignment
-- Can be bolted for on-site adjustment
-- Easy to inspect and repaint
+- Equalises load between the two wheels of each pair
+- Matches the reference tandem two-bogie layout
+- Welded plate construction is simple to fabricate and inspect
 
 **Disadvantages / risks**
-- Welds need quality control and fatigue consideration
-- Weight adds to suspended mass
-- Galvanising after fabrication needs drainage holes
+- Welded plate frame adds mass and weld inspection effort
+- Pivot and axle bores must stay aligned
+- Two wheels per bogie need matched groove diameters
 
 **Alternatives considered**
-- **Cast steel yoke** — Compact and consistent in volume, but tooling cost is high for low quantity and casting flaws can be critical.
-- **Bolted aluminium frame** — Lighter, but lower stiffness/strength and galvanic corrosion risk with steel parts.
+- **One long rigid four-wheel frame** — Fewer pivots, but poor load sharing and the wheels lift off as the rope sags.
+- **Cast bogie frame** — Compact and consistent, but tooling cost is high for low quantity.
 
-**Comparison with the current concept.** A welded/bolted galvanised steel frame is the practical candidate for a single prototype; casting only makes sense for repeat production.
+**Comparison with the current concept.** A welded steel two-wheel bogie frame with a central pivot is the selected candidate; it is the simplest structure that follows the reference photograph and keeps all four wheels loaded.
 
-### haul-grip — Haul-rope grip (clamp)
+### bogie-pivot — Bogie pivot
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Machined / fabricated steel clamp with hardened serrated or friction jaws (candidate) |
-| Grade & standard status | Jaw hardness and bolt grade not selected |
-| Outdoor exposure | Galvanised/coated body with hardened, lightly oiled jaws; keep dirt out of the clamping interface. |
-| Maintenance | Check clamp bolt torque, jaw wear, rope surface marking and any slip marks before each use; never exceed supplier rope clamp guidance. |
+| Candidate material / component type | Machined steel pivot pin with thrust washer, locknut and steel pivot lug (candidate) |
+| Grade & standard status | Pin steel, hardening and nut grade not selected |
+| Outdoor exposure | Use corrosion-protected pin and washer with plated locknut; keep the pivot shielded from standing water and produce debris. |
+| Maintenance | Check pin wear, bore clearance, washer condition and locknut tightness before each operating session; confirm free pitch articulation; grease sparingly if a grease point is provided. |
 
 **Advantages**
-- Simple and field-adjustable
-- Replaceable jaws
-- Can be released without cutting the rope
+- Simple, visible revolute joint
+- Lets each bogie equalise wheel loads
+- Pin, washer and nut are easy to inspect and replace
 
 **Disadvantages / risks**
-- Over-tightening can crush or notch wires
-- Under-tightening allows slip and rope wear
-- Needs regular torque checks and inspection
+- Pin and bore wear under repeated pitching
+- Needs lubrication or a wear-resistant bushing
+- Locknut must be secured against vibration
 
 **Alternatives considered**
-- **Integrated forged grip / swaged attachment** — Higher integrity and no slip, but requires factory termination and prevents easy adjustment.
-- **Spring-loaded roller grip** — Self-adjusting, but more complex and less proven for a simple goods prototype.
+- **Rubber-bushed pivot** — Dampens pitching and needs less lubrication, but rubber ages and stiffness is harder to define.
+- **Fixed welded connection** — Cheapest, but removes load equalisation and defeats the tandem bogie concept.
 
-**Comparison with the current concept.** A bolted mechanical clamp with controlled torque is the preferred low-cost candidate for a prototype; a forged/swaged grip should be considered if higher reliability or a certified product is required.
+**Comparison with the current concept.** A steel pin pivot with thrust washer and locknut is the selected low-cost equalising connection for the tandem bogies.
 
-### retention — Trolley retention placeholder (under-rope keeper)
+### trolley-frame — Main connecting frame
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Galvanised steel retainer plate placeholder with stainless fasteners (illustrative only) |
-| Grade & standard status | Steel grade and fastener grade pending |
-| Outdoor exposure | Galvanised or stainless to avoid seizure; drain and clean before and after wet periods. |
-| Maintenance | Check clearance to the rope, wheel and groove; remove trapped debris; ensure fasteners are locked and plates are not worn. |
+| Candidate material / component type | Welded structural steel side beams, connecting plates, end cross-members, clevis cheeks and gussets with plated bolts (candidate) |
+| Grade & standard status | IS 2062 E250 / E350 concept; plate thickness and weld design pending |
+| Outdoor exposure | Exposed to weather; hot-dip galvanise or use a suitable painted coating with plated fasteners and drain holes. |
+| Maintenance | Inspect welds, gussets, bolts and coating before each operating session; check pivot bores and clevis cheek wear; repaint damaged coatings. |
 
 **Advantages**
-- Passive and independent of power
-- Easy to inspect visually
-- Placeholder geometry makes the missing design decision visible
+- Symmetric load sharing between both bogies
+- Stiff, simple welded and bolted steel construction
+- Gusseted clevis ends give clear, inspectable brackets
 
 **Disadvantages / risks**
-- Final offset retention guide-wheel / keeper detail is unconfirmed (UNC)
-- Can trap debris or ice if clearance is too tight
-- Must not rub the rope in normal running
-- Does not prevent rope jumping at anchors or sheaves
+- Welds require quality control and fatigue review
+- Adds suspended mass
+- Frame ends must keep clearance to the upper stop guide roller
 
 **Alternatives considered**
-- **Deep-groove flanges only** — Simplest and no extra parts, but offers less capture if the trolley unloads.
-- **Spring-loaded retaining roller** — Maintains contact and captures the rope, but adds parts and seizure risk.
+- **Single central beam only** — Lighter, but eccentric and less stiff in pitch and yaw than a twin-beam frame.
+- **Cast or forged yoke** — Compact and neat, but tooling cost is high for a single prototype.
 
-**Comparison with the current concept.** A fixed keeper is a simple candidate for a slow-speed goods cart, but the final retention/guide-wheel arrangement and clearance remain unresolved and require rope-supplier and mechanical-design input (Phase 3B).
+**Comparison with the current concept.** A welded twin-beam steel connecting frame with bolted clevis plates is the practical prototype candidate; it follows the example arrangement and keeps fabrication straightforward.
 
-### hanger — Hanger assembly and gravity pivot
+### haul-grip — Haul-rope attachment
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Galvanised steel hanger bar, forged shackles and pin (or rope sling where separately listed) (candidate) |
-| Grade & standard status | Steel grade and shackle WLL not specified |
-| Outdoor exposure | Galvanised steel and stainless pins where possible; lubricate sparingly with a dry or water-resistant product compatible with rope and produce. |
-| Maintenance | Check pivot pin wear, shackle distortion, crack indication, split-pin/retaining ring and swing clearance before use. |
+| Candidate material / component type | Fabricated steel clamp blocks, jaw plates and side cheeks with a steel hanger strap and plated bolts (candidate); jaw material and hardness not selected |
+| Grade & standard status | Jaw hardness, bolt grade and strap steel grade not selected |
+| Outdoor exposure | Coated or galvanised clamp bodies with hardened, lightly oiled jaws; keep dirt out of the clamping interface and drain the clamp blocks. |
+| Maintenance | Check clamp bolt torque, jaw wear, strap straightness, rope surface marking and slip marks before each operating session; never exceed rope-supplier clamp guidance. |
 
 **Advantages**
-- Keeps cargo upright regardless of track incline
-- Simple, visible and inspectable
-- Replaceable shackle and pivot pin
+- Pull is shared between two attachment stations
+- Clamp jaws are open and visible, easy to inspect
+- Strap length adapts to rope sag so jaws stay on the rope
 
 **Disadvantages / risks**
-- Swing can cause impact if clearance is inadequate
-- Pivot pin and shackle wear
-- Adds length and suspended mass
+- Exact grip mechanism is conceptual and unverified (UNC)
+- Over-tightening can crush or notch rope wires; under-tightening allows slip
+- Needs regular bolt torque and rope surface inspection
 
 **Alternatives considered**
-- **Rigid bolted hanger frame** — No swing and simple geometry, but cargo tilts with the incline and shock loads pass directly into the trolley.
-- **Spring-centred hanger** — Reduces sway faster, but adds parts and can transmit vibration.
+- **Single central grip (previous concept)** — Fewer parts, but does not match the reference twin-strap arrangement and concentrates pull at one station.
+- **Forged or swaged rope attachment** — Higher integrity, but needs factory termination and prevents easy adjustment or release.
 
-**Comparison with the current concept.** A gravity pivot is the natural choice for keeping the basket upright; a rigid hanger is only suitable if cargo tilting and clearances are acceptable.
+**Comparison with the current concept.** Two bolted split clamp stations hung from the bogies are the preferred low-cost candidate to match the reference photograph. Treat the exact grip mechanism as conceptual unless independently validated by rope-supplier data and tests.
 
-### cargo-basket — Agricultural cargo basket
+### suspension-linkage — Articulated suspension linkage
 
 | Field | Value |
 | --- | --- |
-| Candidate material / component type | Galvanised steel mesh / sheet basket with replaceable timber or polymer liner and skids (candidate); illustration shows slatted timber basket construction |
-| Grade & standard status | Steel grade / galvanising class and liner material not selected |
-| Outdoor exposure | Galvanised steel and UV-stable liner if used; slatted/open construction avoids water pooling. |
-| Maintenance | Inspect slats/mesh, welds, handles, skids and liner; clean out produce residue and repair coating damage; check drain holes. |
+| Candidate material / component type | Welded and machined steel brackets, V-arms, equaliser disc with toothed plate and curved toothed quadrant, pivot pins, washers and nuts (candidate) |
+| Grade & standard status | Plate and pin steel grades not selected; wear surfaces on the toothed quadrant pending |
+| Outdoor exposure | Corrosion-protected steelwork with stainless or plated pins; lubricate pins sparingly with a product compatible with ropes and produce. |
+| Maintenance | Check pivot pin wear, split pins or locknuts, bracket bolts, gusset welds, tooth and quadrant wear and linkage free movement before each operating session. |
 
 **Advantages**
-- Ventilated slatted sides shed water and allow airflow
-- Wooden or lined basket is gentle on fresh produce
-- Replaceable slats and skids make local repair practical
+- Positive pinned load path from frame to hanger
+- Visible pins, gusseted brackets and equaliser for inspection
+- Articulation lets the basket stay upright on the inclined rope
 
 **Disadvantages / risks**
-- Slatted timber absorbs moisture and needs drying
-- Tare mass reduces the net payload for a given target
-- Hygiene and food-contact cleaning must be managed
+- Toothed quadrant and equaliser add parts and wear points
+- Load sharing between arms and quadrant needs analysis
+- More complex fabrication than a single hanger bar
 
 **Alternatives considered**
-- **Moulded plastic crate / bin** — Light, corrosion-free and easy to clean, but susceptible to UV, cracking and lower strength in large sizes.
-- **Wooden crate** — Cheap, repairable and locally made, but heavier maintenance burden, moisture/hygiene issues and shorter life.
+- **Single unsupported vertical rod** — Simplest, but not mechanically representative of the reference linkage and gives no load-sharing articulation.
+- **Rigid welded bracket and hanger frame** — Fewer parts, but the basket tilts with the incline and shock loads reach the trolley directly.
 
-**Comparison with the current concept.** A galvanised steel or steel-framed basket with replaceable liner is the robust candidate for repeated outdoor use; plastic or timber are viable lower-cost options depending on produce hygiene and duty.
+**Comparison with the current concept.** An articulated steel V-linkage with equaliser disc, toothed quadrant and apex pin is the selected candidate to match the reference photograph; the toothed quadrant is shown as a functional detail of the illustrative model and its locking role is not validated.
+
+### retention — Axle retaining hardware
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Plated steel retainer plates, locknuts, hub caps and bolts (candidate) |
+| Grade & standard status | Steel and fastener grade pending |
+| Outdoor exposure | Plated or stainless retainers and fasteners with a coating on plates; keep drain paths clear. |
+| Maintenance | Check retainer bolt tightness, locknut security, cap condition and rust before each operating session; keep caps and retainers clean and replace damaged fasteners. |
+
+**Advantages**
+- Direct positive retention of wheel and bearing
+- Easy visual inspection before each run
+- Standard plates, nuts and bolts are replaceable
+
+**Disadvantages / risks**
+- Bolts and locknuts must be checked for tightness
+- Retainers and caps can trap water and debris
+- Not a substitute for a formal derailment / uplift retention review
+
+**Alternatives considered**
+- **Circlip / shaft collar on axle** — Compact, but less visible and harder to inspect than a bolted retainer plate.
+- **Placeholder under-rope keeper plate (previous concept)** — Illustrated a proposed hold-down below the rope, but was never designed and has been removed in the redesigned carrier.
+
+**Comparison with the current concept.** Bolted axle-end retainer plates with locknuts and hub caps are the practical candidate for the new tandem bogie hardware. Any separate uplift retention device for the whole trolley remains open for mechanical design review.
+
+### hanger — Central hanger
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Red-painted welded steel plate bracket, base plate and ribs with steel apex pin, washers and locknut (candidate) |
+| Grade & standard status | Steel grade, weld detail and pin grade not selected |
+| Outdoor exposure | Red-painted or coated steel bracket, stainless or plated pins; lubricate sparingly with a product compatible with produce. |
+| Maintenance | Check pivot pin wear, washers, locknut, bracket bolts, ribs and welds before each operating session; confirm the basket swings freely within its limited range. |
+
+**Advantages**
+- Keeps the basket upright on the inclined track
+- Simple triangular bracket and single pin, easy to inspect
+- Basket can be unbolted from the hanger for maintenance
+
+**Disadvantages / risks**
+- Pivot pin and washers wear
+- Swing must be checked for clearance to the clamps and rope
+- Bracket welds carry the full basket load
+
+**Alternatives considered**
+- **Rigid bolted hanger frame** — No swing and simpler, but the basket tilts with the incline and shock loads pass directly into the frame.
+- **Long rope sling** — Cheap and compliant, but adds length, is harder to model and gives less controlled swing.
+
+**Comparison with the current concept.** A bolted triangular steel hanger bracket on a single apex pin is the natural choice for keeping the basket upright and matches the reference photograph.
+
+### cargo-basket — Reinforced agricultural goods basket
+
+| Field | Value |
+| --- | --- |
+| Candidate material / component type | Red-painted structural steel sheet panels, steel angle / box section rim and frame, gusseted corner posts, base cross-beam and skids with plated bolts (candidate) |
+| Grade & standard status | Sheet and section steel grade, thickness and coating system not selected |
+| Outdoor exposure | Red-painted or coated steel with drain openings so water cannot pool; plated fasteners and touch-up painting at damage. |
+| Maintenance | Inspect panels, welds, corner posts, rim, stiffeners, skids, mounting bolts and coating; clean out produce residue and water; repair coating damage and check drain openings. |
+
+**Advantages**
+- Solid panelled steel walls are robust and shield produce from rain and damage
+- Open top gives simple loading and unloading
+- Framed posts, rim, stiffeners and skids are straightforward to fabricate and repair
+
+**Disadvantages / risks**
+- Heavier tare mass than a slatted or mesh basket
+- Solid walls reduce ventilation and can collect water without drain care
+- Paint or coating damage must be repaired to control rust
+
+**Alternatives considered**
+- **Slatted timber or mesh basket (previous concept)** — Lighter and more ventilated, but less robust, and does not match the red solid-panelled steel basket in the reference photograph.
+- **Moulded plastic crate / bin** — Light, corrosion-free and easy to clean, but lower strength and UV degradation risk in large sizes.
+
+**Comparison with the current concept.** A reinforced red-painted steel basket with solid panels, framed rim, corner posts, stiffeners and skids is the selected candidate to match the reference photograph and give robust outdoor goods service.
 
 ### cargo-straps — Cargo securing straps and tie-downs
 

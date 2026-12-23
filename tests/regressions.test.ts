@@ -305,19 +305,21 @@ describe('M2 — fault-injection lifecycle', () => {
 
 describe('H3/M4 — grip-to-sag alignment and loop sampling', () => {
   it('the grip plane follows the track-rope sag so the clamp stays on the haul rope', () => {
-    // Independent expectations from the documented layout: the track rope is
-    // offset 0.38 m above the haul-rope plane at the supports and sags 0.12 m
-    // at mid-span, leaving 0.26 m there.
+    // Independent expectations from the documented layout: the track ropes
+    // sit above the haul-rope plane (w = CARRY_W, raised 0.31 m above the
+    // bull plane minus HAUL_DROP) and sag 0.12 m at mid-span.
     const sagStart = params.ropeway.sagStartU;
     const sagEnd = planeDistance - params.ropeway.sagEndMargin;
     const midU = (sagStart + sagEnd) / 2;
-    expect(trackLocal(sagStart, 'A').w).toBeCloseTo(0.38, 2);
-    expect(trackLocal(midU, 'A').w).toBeCloseTo(0.26, 2);
-    expect(trackLocal(sagEnd, 'A').w).toBeCloseTo(0.38, 2);
+    const offsetW = params.ropeway.trackRopeOffsetNormal;
+    const sagW = offsetW - params.ropeway.trackSag;
+    expect(trackLocal(sagStart, 'A').w).toBeCloseTo(offsetW, 2);
+    expect(trackLocal(midU, 'A').w).toBeCloseTo(sagW, 2);
+    expect(trackLocal(sagEnd, 'A').w).toBeCloseTo(offsetW, 2);
     // The sag lowers the rope monotonically across the free span and back up.
-    expect(trackLocal(midU * 0.5, 'A').w).toBeLessThan(0.38);
+    expect(trackLocal(midU * 0.5, 'A').w).toBeLessThan(offsetW);
     expect(trackLocal(midU, 'A').w).toBeLessThan(trackLocal(midU * 0.75, 'A').w);
-    expect(trackLocal((midU + sagEnd) / 2, 'A').w).toBeGreaterThan(0.26);
+    expect(trackLocal((midU + sagEnd) / 2, 'A').w).toBeGreaterThan(sagW);
     // Both lanes share the same sag; Phase 3B lane separation stays 1.10 m at mid-span.
     expect(trackLocal(midU, 'B').w).toBeCloseTo(trackLocal(midU, 'A').w, 12);
     expect(trackLocal(midU, 'B').v - trackLocal(midU, 'A').v).toBeCloseTo(1.1, 9);
@@ -407,9 +409,13 @@ describe('M8 — preset order is a single source of truth', () => {
       'ropeSeparation',
       'exploded',
       'counterbalance',
+      'bogie',
+      'haulGrip',
+      'suspension',
+      'bothCarriers',
     ];
     expect(PANEL_PRESET_ORDER).toEqual(expectedOrder);
-    expect(PANEL_PRESET_ORDER).toHaveLength(31);
+    expect(PANEL_PRESET_ORDER).toHaveLength(35);
     expect(new Set(PANEL_PRESET_ORDER).size).toBe(PANEL_PRESET_ORDER.length);
     expect(PRESET_ORDER).toBe(PANEL_PRESET_ORDER);
     expect(DIGIT_PRESET_ORDER).toEqual(PANEL_PRESET_ORDER.slice(0, 10));
@@ -453,6 +459,10 @@ describe('M8 — preset order is a single source of truth', () => {
       'ropeSeparation',
       'exploded',
       'counterbalance',
+      'bogie',
+      'haulGrip',
+      'suspension',
+      'bothCarriers',
     ]);
   });
 });

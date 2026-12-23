@@ -13,8 +13,9 @@ competitive tendering. The prototype does not price hardware against vendor data
 prices, no certifications and no approvals appear anywhere in this document.
 
 **Phase 3B status.** The Phase 3B mechanical refinement (two spoked grooved/flanged bull-wheel
-assemblies, eight spoked guide wheels, eight individual fixed guide-wheel support assemblies,
-associated bearings/shafts/hardware, revised structural supports and guards) is **not separately
+assemblies, ten spoked guide wheels, ten individual fixed guide-wheel support assemblies,
+associated bearings/shafts/hardware, revised structural supports and guards, and the redesigned
+four-wheel tandem carriers with articulated suspension and red steel baskets) is **not separately
 priced**. The ₹9.00 / ₹9.50 / ₹10.00 lakh totals below remain the retained planning envelopes,
 not a fully costed Phase 3B procurement estimate. Final procurement costing is pending — see
 section 7 for the transparent Phase 3B budget-delta table and unpriced items list.
@@ -34,14 +35,14 @@ section 7 for the transparent Phase 3B budget-delta table and unpriced items lis
 | 1 | Civil construction | ₹2.15 L | **₹2.25 L** | ₹2.35 L | 6 |
 | 2 | Structural fabrication | ₹1.27 L | **₹1.35 L** | ₹1.43 L | 5 |
 | 3 | Rope system | ₹1.03 L | **₹1.10 L** | ₹1.17 L | 7 |
-| 4 | Mechanical transmission | ₹1.08 L | **₹1.15 L** | ₹1.22 L | 25 |
-| 5 | Carrier assembly | ₹0.42 L | **₹0.45 L** | ₹0.48 L | 7 |
+| 4 | Mechanical transmission | ₹1.08 L | **₹1.15 L** | ₹1.22 L | 27 |
+| 5 | Carrier assembly | ₹0.42 L | **₹0.45 L** | ₹0.48 L | 11 |
 | 6 | Electrical and control systems | ₹0.80 L | **₹0.85 L** | ₹0.90 L | 3 |
 | 7 | Safety equipment | ₹0.28 L | **₹0.30 L** | ₹0.32 L | 4 |
 | 8 | Installation and testing | ₹0.76 L | **₹0.80 L** | ₹0.84 L | 0 |
 | 9 | Engineering review | ₹0.53 L | **₹0.55 L** | ₹0.57 L | 0 |
 | 10 | Contingency | ₹0.68 L | **₹0.70 L** | ₹0.72 L | 0 |
-| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 57 |
+| | **Total** | **₹9.00 L** | **₹9.50 L** | **₹10.00 L** | 63 |
 
 ## 4. Category detail
 
@@ -70,7 +71,7 @@ section 7 for the transparent Phase 3B budget-delta table and unpriced items lis
 **Includes**
 - Lower and upper station structural steel frames and bracing (upper deck widened for the Phase 3B guide-wheel supports)
 - Loading / unloading deck grating and platforms
-- Anchor saddles, support posts and eight individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)
+- Anchor saddles, support posts and ten individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)
 - Safety barriers, machine guards and brackets
 
 **Excludes**
@@ -102,13 +103,13 @@ section 7 for the transparent Phase 3B budget-delta table and unpriced items lis
 
 ### 4. Mechanical transmission — ₹1.08 L / ₹1.15 L / ₹1.22 L
 
-**Purpose.** Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and eight guide wheels.
+**Purpose.** Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and ten guide wheels.
 
 **Includes**
 - Three-phase motor, VFD and associated power/control cabling within the drive package
 - Coupling, spring-applied brake and helical-bevel gearbox
 - Drive shaft, bull/return wheel bearings and housings, and guide-wheel bearings, shafts and housings
-- Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and eight spoked grooved/flanged guide wheels
+- Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and ten spoked grooved/flanged guide wheels
 
 **Excludes**
 - Main electrical panel and site supply (Electrical & control systems)
@@ -116,17 +117,18 @@ section 7 for the transparent Phase 3B budget-delta table and unpriced items lis
 
 **Status.** Preliminary allowance — drive sizing, torque and bearing life calculations pending
 
-**Mapped registry components (25):** `motor`, `vfd`, `coupling`, `brake`, `gearbox`, `drive-shaft`, `bearings`, `bearing-housings`, `bull-wheel`, `bull-flanges`, `bull-spokes`, `bull-hub-shaft`, `bull-section-model`, `return-wheel`, `return-flanges`, `return-spokes`, `return-hub-shaft`, `guide-D-A1`, `guide-D-A2`, `guide-D-B1`, `guide-D-B2`, `guide-U-A1`, `guide-U-A2`, `guide-U-B1`, `guide-U-B2`
+**Mapped registry components (27):** `motor`, `vfd`, `coupling`, `brake`, `gearbox`, `drive-shaft`, `bearings`, `bearing-housings`, `bull-wheel`, `bull-flanges`, `bull-spokes`, `bull-hub-shaft`, `bull-section-model`, `return-wheel`, `return-flanges`, `return-spokes`, `return-hub-shaft`, `guide-D-A1`, `guide-D-A2`, `guide-D-A3`, `guide-D-B1`, `guide-D-B2`, `guide-D-B3`, `guide-U-A1`, `guide-U-A2`, `guide-U-B1`, `guide-U-B2`
 
 ### 5. Carrier assembly — ₹0.42 L / ₹0.45 L / ₹0.48 L
 
-**Purpose.** Trolley, grooved rollers, haul-rope grip, retention device, hanger and agricultural basket.
+**Purpose.** Reference-styled carrier (identical for Carrier A and Carrier B): four-wheel tandem trolley, haul-rope attachment, articulated suspension, central hanger and red reinforced steel produce basket.
 
 **Includes**
-- Trolley frame and two grooved track-rope rollers with bearings
-- Adjustable haul-rope grip and retention / anti-derailment hardware
-- Hanger, shackle and pivot assembly
-- Galvanised cargo basket, securing straps and replaceable liner
+- Two heavy-duty tandem bogie frames per carrier with grooved trolley wheels, horizontal axles, bearings and axle retainers (4 wheels per carrier, 8 total)
+- Rigid main connecting frame with cross-members, connecting plates, clevis brackets and two bogie pivots
+- Two conceptual haul-rope clamp stations per carrier with sag-following straps (grip mechanism unverified)
+- Articulated suspension linkage (reinforced brackets, V-arms, equaliser disc, toothed quadrant, apex pin) and central hanger bracket
+- Open-top red-painted reinforced steel goods basket with framed panels, corner posts, stiffeners, skids and mounting cross-beam, plus securing straps
 
 **Excludes**
 - Produce payload (not a project cost)
@@ -134,7 +136,7 @@ section 7 for the transparent Phase 3B budget-delta table and unpriced items lis
 
 **Status.** Preliminary allowance — payload-to-dead-mass ratio to be confirmed
 
-**Mapped registry components (7):** `trolley-wheels`, `trolley-frame`, `haul-grip`, `retention`, `hanger`, `cargo-basket`, `cargo-straps`
+**Mapped registry components (11):** `trolley-wheels`, `wheel-axle-bearing`, `tandem-bogie`, `bogie-pivot`, `trolley-frame`, `haul-grip`, `suspension-linkage`, `retention`, `hanger`, `cargo-basket`, `cargo-straps`
 
 ### 6. Electrical and control systems — ₹0.80 L / ₹0.85 L / ₹0.90 L
 
@@ -254,28 +256,35 @@ centreline-to-rope distance and separation for the rope-to-rope distance only.
 
 ## 7. Phase 3B mechanical refinement — budget delta (unpriced)
 
-Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 8 guide wheels, 8 individual support assemblies, bearings/shafts/hardware and revised structural supports) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.
+Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 10 guide wheels, 10 individual support assemblies, bearings/shafts/hardware, revised structural supports and the redesigned four-wheel tandem carriers with articulated suspension and red steel baskets) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.
 
 | Item | Change | Quantity | Category | Budget basis | Costing status |
 | --- | --- | --- | --- | --- | --- |
 | Bull-wheel assemblies (drive + passive return) | Replaces the Phase 3A single-piece sheaves with two spoked, grooved, twin-flange wheels: revolved rim, two bolted flange rings, eight spokes, hub, through shaft, bearings/housings and fasteners | 2 assemblies (1 drive + 1 passive return) | mechanical | existing-allowance | Retained inside the Mechanical transmission allowance; revised scope is NOT separately priced and no supplier quotation exists. |
-| Guide wheels (downhill routing + uphill support rollers) | Replaces two guide sheaves with eight spoked grooved/flanged wheels: four downhill over/under routing wheels (2 per lane) and four uphill straight support rollers (2 per lane) | 8 wheels (net +6 vs Phase 3A) | mechanical | proposed-addition-unpriced | Additional wheels, flanges and grooved rims are unpriced; to be costed against the retained Mechanical transmission allowance. |
-| Individual guide-wheel mechanical support assemblies (stakeholder terminology: transformer) | New fixed supports — one per guide wheel: base plate, grout pad, anchor bolts, pedestal column, portal yoke, gussets and bearing housing brackets | 8 assemblies (4 lower + 4 upper) | structural | proposed-addition-unpriced | Additional fabricated steelwork and fixings are unpriced; to be costed against the retained Structural fabrication allowance. Purely mechanical fixed supports, not electrical transformers. |
-| Bearings, shafts and mounting hardware | Two bearings and one through shaft per guide wheel (16 guide bearings, 8 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners | Guide supports: 16 bearings, 8 shafts; bull/return: 4 bearings | mechanical | proposed-addition-unpriced | Bearing and hardware quantities are not separately priced; exact bearing type and life calculation remain pending. |
-| Revised structural supports and station decks | Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for four downhill supports and cross-section display stand; eight grouted mounting locations | 2 station decks + 8 support mounting locations | structural | proposed-addition-unpriced | Steelwork revisions are unpriced pending fabrication drawings and rate analysis. |
-| Haul rope (revised closed-loop geometry) | Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.15 m with the six-circle over/under downhill route; diameter unchanged (12 mm illustrative) | 1 loop | rope | affected-existing | Length change is small and carried inside the retained Rope system allowance; rope grade, tension and fatigue remain unverified. |
-| Machine guards and brackets (revised) | Guard concepts adapted to the spoked bull wheels, eight guide wheels and downhill routing cluster | 4 guard concepts (illustrative) | safety | affected-existing | No separate Phase 3B cost is assigned; aperture, reach and interlock requirements remain subject to risk assessment. |
-| Engineering review for Phase 3B scope | Additional checks required: bull-wheel rim/groove/flange and spoke design, eight support load paths, over/under routing clearance, guide-wheel bearing life and rope fatigue | 1 extended review scope | engineering | existing-allowance | Retained inside the Engineering review allowance; mandatory before any fabrication or procurement. |
+| Guide wheels (downhill routing + uphill support rollers) | Replaces two guide sheaves with ten spoked grooved/flanged wheels: six downhill vertical-dip routing wheels (3 per lane: entry, bottom, exit, all on vertical ROPE_V axles) and four uphill straight support rollers (2 per lane) | 10 wheels (net +8 vs Phase 3A) | mechanical | proposed-addition-unpriced | Additional wheels, flanges and grooved rims are unpriced; to be costed against the retained Mechanical transmission allowance. |
+| Individual guide-wheel mechanical support assemblies (stakeholder terminology: transformer) | New fixed supports — one per guide wheel: base plate, grout pad, anchor bolts, pedestal column, portal yoke, gussets and bearing housing brackets | 10 assemblies (6 lower + 4 upper) | structural | proposed-addition-unpriced | Additional fabricated steelwork and fixings are unpriced; to be costed against the retained Structural fabrication allowance. Purely mechanical fixed supports, not electrical transformers. |
+| Bearings, shafts and mounting hardware | Two bearings and one through shaft per guide wheel (20 guide bearings, 10 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners | Guide supports: 20 bearings, 10 shafts; bull/return: 4 bearings | mechanical | proposed-addition-unpriced | Bearing and hardware quantities are not separately priced; exact bearing type and life calculation remain pending. |
+| Revised structural supports and station decks | Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for six downhill vertical-dip supports and cross-section display stand; ten grouted mounting locations | 2 station decks + 10 support mounting locations | structural | proposed-addition-unpriced | Steelwork revisions are unpriced pending fabrication drawings and rate analysis. |
+| Haul rope (revised closed-loop geometry) | Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.14 m with the eight-circle 3D vertical-dip downhill route; diameter unchanged (12 mm illustrative) | 1 loop | rope | affected-existing | Length change is small and carried inside the retained Rope system allowance; rope grade, tension and fatigue remain unverified. |
+| Machine guards and brackets (revised) | Guard concepts adapted to the spoked bull wheels, ten guide wheels and vertical-dip routing cluster | 4 guard concepts (illustrative) | safety | affected-existing | No separate Phase 3B cost is assigned; aperture, reach and interlock requirements remain subject to risk assessment. |
+| Carrier four-wheel tandem trolley and frame (both carriers) | Replaces the two-wheel trolley/placeholder retainer with the reference-styled four-wheel tandem trolley: 8 grooved wheels (4 per carrier) on 4 tandem bogies, 8 horizontal axles with bearings and retainers, 4 bogie pivots and 2 rigid main connecting frames | 2 identical carriers: 8 wheels, 8 axle/bearing assemblies, 4 bogie frames, 4 pivots, 2 main frames | mechanical | proposed-addition-unpriced | Unpriced scope inside the retained Carrier assembly allowance; no supplier quotation exists and wheel/grip hardware is not yet selected. |
+| Haul-rope attachment, articulated suspension, hanger and red steel basket (both carriers) | Replaces the single grip, simple hanger and timber slatted basket with 4 conceptual haul-rope clamp stations and straps, 2 articulated suspension linkages (V-arms, equaliser disc, toothed quadrant, apex pin), 2 central hanger brackets and 2 open-top red-painted reinforced steel baskets with mounting cross-beams | 2 identical carriers: 4 clamp stations, 2 suspension linkages, 2 hangers, 2 red steel baskets | mechanical | proposed-addition-unpriced | Unpriced scope inside the retained Carrier assembly allowance; the exact haul-rope grip mechanism is conceptual and unvalidated, and the existing straps/bands are retained. |
+| Engineering review for Phase 3B scope | Additional checks required: bull-wheel rim/groove/flange and spoke design, ten support load paths, vertical-dip routing clearance, guide-wheel bearing life and rope fatigue, four-wheel carrier bogie/pivot/suspension strength and haul-rope grip validation | 1 extended review scope | engineering | existing-allowance | Retained inside the Engineering review allowance; mandatory before any fabrication or procurement. |
 
 ### Phase 3B components with no price assigned
 
 - Two complete spoked grooved/flanged bull-wheel assemblies (fabrication/casting, machining, balancing)
-- Eight spoked grooved/flanged guide wheels (four routing, four support)
-- Eight individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)
+- Ten spoked grooved/flanged guide wheels (six routing, four support)
+- Ten individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)
 - Guide-wheel bearings, shafts, seals, fasteners and spare wear parts
-- Revised upper/lower deck steelwork and eight grouted mounting locations
+- Revised upper/lower deck steelwork and ten grouted mounting locations
 - Additional guarding for the spoked bull wheels and downhill routing cluster
 - Freight, erection and alignment labour for the additional wheels and supports
+- Eight grooved trolley wheels with sealed bearings, axles, bearing caps and axle retaining hardware (illustrative donor hardware not selected)
+- Four tandem bogie frames, four bogie pivots and two welded main connecting frames (fabricated steelwork)
+- Four conceptual haul-rope clamp stations with sag-following straps (grip design and rope compatibility unverified)
+- Two articulated suspension linkages with equaliser discs, toothed quadrants and pins, two central hanger brackets
+- Two red-painted reinforced steel goods baskets with framed panels, skids and mounting cross-beams
 
 No supplier quotations exist for any Phase 3B item. The retained category allowances in
 section 3 are **not** evidence that the Phase 3B scope is fully funded; a procurement costing

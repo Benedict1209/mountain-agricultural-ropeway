@@ -21,7 +21,7 @@ export const COMPONENTS: ComponentInfo[] = [
     name: 'Drive bull wheel (spoked, grooved)',
     category: 'Drive',
     purpose:
-      'Lower powered terminal wheel. Transfers drive torque into the haul rope through a recessed circumferential groove between two raised retaining flanges. The mixed-sense loop solver gives this wheel a 194.1° wrap over its pitch radius.',
+      'Lower powered terminal wheel. Transfers drive torque into the haul rope through a recessed circumferential groove between two raised retaining flanges. The 3D loop solver gives this wheel a 180.0° wrap over its pitch radius, feeding the two parallel lanes.',
     note:
       'Pitch radius 0.55 m, width 0.12 m, flange height 0.06 m and 8 spokes are illustrative scene values. The revolved rim profile seats a 12 mm haul rope on the groove bottom at pitch radius; the flanges guide the rope but are not by themselves a derailment-prevention device. Spoke count and proportions are presentation assumptions, not manufacturing dimensions.',
     preset: 'bull',
@@ -40,12 +40,12 @@ export const COMPONENTS: ComponentInfo[] = [
   },
   {
     id: 'guides',
-    name: 'Guide wheels (4 downhill routing + 4 uphill support rollers)',
+    name: 'Guide wheels (4 downhill two-wheel routing + 4 uphill support rollers)',
     category: 'Rope guidance',
     purpose:
-      'Eight individual grooved/flanged guide wheels. Four sit near the lower bull wheel in an offset over/under routing per lane (D-A1 over, D-A2 under, D-B1 over, D-B2 under) with solved wraps; four sit near the upper station as straight-aligned zero-wrap support rollers (two per lane). Each spins independently at rope speed.',
+      'Eight individual grooved/flanged guide wheels, all on vertical-plane axles (ROPE_V). Four sit near the lower bull wheel as a two-wheel guide per lane (entry over, exit under: D-A1/A2 and D-B1/B2) with zero-wrap tangent contacts and a straight exit-to-bull segment; four sit near the upper station as straight-aligned zero-wrap support rollers (two per lane). Each spins independently at rope speed.',
     note:
-      'Guide pitch radius 0.14 m, width 0.07 m, 5 spokes. Wraps and tangency are solved from the closed haul-loop geometry. The downhill over/under arrangement follows the stakeholder sketch conceptually and requires engineering validation before manufacture.',
+      'Guide pitch radius 0.14 m, width 0.07 m, 5 spokes. Wraps, contact points and tangency are solved from the closed 3D haul-loop geometry. The vertical-dip routing follows the stakeholder sketch conceptually and requires engineering validation before manufacture.',
     preset: 'guides',
     classification: 'ILL',
   },
@@ -56,7 +56,7 @@ export const COMPONENTS: ComponentInfo[] = [
     purpose:
       'Continuous closed loop driven by the bull wheel along exact solved tangent lines and wrap arcs. Cart A grips the carry leg at lane A and Cart B grips the return leg at lane B, so both carts move in opposite directions.',
     note:
-      'Diameter 12 mm and the ≈33.15 m solved loop length are illustrative. Rope construction, tension and certification require engineering selection.',
+      'Diameter 12 mm and the ≈33.14 m solved 3D loop length are illustrative. Rope construction, tension and certification require engineering selection.',
     preset: 'overview',
     classification: 'ILL / ENG',
   },
@@ -73,24 +73,24 @@ export const COMPONENTS: ComponentInfo[] = [
   },
   {
     id: 'trolley',
-    name: 'Trolley & haul-rope grip',
+    name: 'Four-wheel tandem carrier & haul-rope attachment',
     category: 'Carrier',
     purpose:
-      'Each of two counterbalanced carts has two enlarged illustrative grooved/flanged wheels riding its own fixed track rope while an adjustable grip clamps that lane’s moving haul-rope leg below it.',
+      'Each of the two identical carriers runs on four vertically oriented grooved trolley wheels: two tandem bogies of two wheels each, linked by a rigid main connecting frame. An articulated suspension linkage and central hanger carry the red steel goods basket, while two conceptual clamp stations hang from the bogies onto that lane’s moving haul-rope leg.',
     note:
-      'The prototype shows illustrative enlarged wheels (radius 0.12 m, wheelbase 0.38 m) and placeholder under-rope retention plates. Final wheel/gauge details, bearings, grip force and retention geometry are not designed here.',
+      'Illustrative dimensions: groove rolling radius 0.12 m, 0.22 m wheelbase per bogie, bogie pivots at ±0.215 m, main frame and suspension sized to clear the track rope, haul rope and terminal guide wheels at both stops. Grip force, bearing life and structural strength are not designed here.',
     preset: 'trolley',
     classification: 'ILL',
   },
   {
     id: 'cargo',
-    name: 'Hanger & produce basket',
+    name: 'Central hanger & reinforced red steel basket',
     category: 'Payload',
     purpose:
-      'Gravity-hung basket carrying crates and sacks of agricultural produce. A damped pivot lets it swing naturally during acceleration and braking.',
+      'Open-top red-painted steel goods basket with framed solid panels, mounting cross-beam and skids, hung from the suspension linkage apex pin. A damped pivot lets the basket swing naturally while staying gravity-aligned; crates and sacks appear when payload is enabled.',
     note:
-      'Payload mass, basket capacity and structural ratings are deliberately undefined. Goods only — never passengers.',
-    preset: 'trolley',
+      'Exterior basket 0.46 × 0.54 × 0.32 m. Payload mass, basket capacity and structural ratings are deliberately undefined; 200 kg per carrier is a provisional design target only. Goods only — never passengers.',
+    preset: 'cargo',
     classification: 'UNC / ENG',
   },
   {
@@ -189,6 +189,10 @@ export const PANEL_PRESET_ORDER: CameraPresetId[] = [
   'ropeSeparation',
   'exploded',
   'counterbalance',
+  'bogie',
+  'haulGrip',
+  'suspension',
+  'bothCarriers',
 ];
 
 /** All presets, in panel order. */
@@ -227,30 +231,38 @@ export const PRINCIPLE_STEPS: PrincipleStep[] = [
   {
     title: '3 · Bull wheel rotation',
     caption:
-      'The output shaft turns the spoked bull wheel; its 194.1° solved rope wrap over the pitch radius lets friction drag the haul rope around the mixed-sense loop.',
+      'The output shaft turns the spoked bull wheel; its 180.0° solved rope wrap over the pitch radius lets friction drag the haul rope around the mixed-sense loop.',
     preset: 'bull',
     highlight: ['bull-wheel'],
   },
   {
     title: '4 · Haul-rope movement',
     caption:
-      'The closed haul-rope loop travels continuously over the four downhill over/under routing guides and four uphill support rollers — Cart A grips the carry leg at lane A while Cart B grips the return leg at lane B, so the carts move in opposite directions.',
+      'The closed haul-rope loop travels continuously through four downhill two-wheel guides (two per lane) and four uphill support rollers — Cart A grips the carry leg at lane A while Cart B grips the return leg at lane B, so the carts move in opposite directions.',
     preset: 'guides',
     highlight: ['haul-rope', 'guide-D-A1', 'guide-D-A2', 'guide-D-B1', 'guide-D-B2'],
   },
   {
     title: '5 · Counterbalanced cart movement',
     caption:
-      'Each cart’s illustrative grooved/flanged wheels ride its own parallel fixed track rope while its grip clamps that lane’s moving haul-rope leg, dragging the two carts in sync.',
+      'Each carrier’s four grooved wheels run on two tandem bogies over its own fixed track rope; the rigid main frame shares load between the bogies while two clamp stations grip that lane’s moving haul-rope leg so the identical carriers move in opposite directions.',
     preset: 'trolley',
-    highlight: ['trolley-frame', 'trolley-wheels', 'haul-grip', 'track-rope', 'retention'],
+    highlight: [
+      'trolley-frame',
+      'trolley-wheels',
+      'tandem-bogie',
+      'bogie-pivot',
+      'haul-grip',
+      'track-rope',
+      'retention',
+    ],
   },
   {
     title: '6 · Cargo transportation',
     caption:
-      'Both gravity hangers swing freely below their carts, keeping the produce baskets upright as one cart climbs while the other descends — goods only, never passengers.',
+      'An articulated suspension linkage and central hanger keep the red steel produce baskets gravity-aligned as one carrier climbs while the other descends — goods only, never passengers.',
     preset: 'cargo',
-    highlight: ['hanger', 'cargo-basket'],
+    highlight: ['suspension-linkage', 'hanger', 'cargo-basket'],
   },
   {
     title: '7 · Terminal arrival',

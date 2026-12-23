@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { params } from '../config/parameters';
-import { cosTheta, haulRopeRadius, sinTheta } from '../config/derived';
+import { haulRopeRadius } from '../config/derived';
 import { ROPE_W } from './frame';
 import type { MaterialSet } from './materials';
 
@@ -430,7 +430,8 @@ export function buildWheelSupportAssembly(opts: WheelSupportOptions): BuiltSuppo
   staticGroup.name = `${name}-static`;
   group.add(staticGroup);
 
-  // Rotating wheel assembly, oriented with its axis along ROPE_W.
+  // Rotating wheel assembly, oriented by `wheelQuat` (ROPE_W for bull/return,
+  // ROPE_V for the vertical guide wheels).
   wheel.group.quaternion.copy(wheelQuat);
   group.add(wheel.group);
 
@@ -439,8 +440,12 @@ export function buildWheelSupportAssembly(opts: WheelSupportOptions): BuiltSuppo
   const fasteners: THREE.Object3D[] = [];
 
   const deckY = deckTopWorld - wheelCentreZ; // local scene y of deck top
-  const axisX = -sinTheta;
-  const axisY = cosTheta;
+  // Actual wheel axle in scene coordinates, derived from the wheel orientation
+  // so the support always follows the wheel it carries: ROPE_W for the
+  // horizontal working-plane bull/return wheels (axle nearly vertical), ROPE_V
+  // for the vertical guide wheels (horizontal lateral axle).
+  const axle = new THREE.Vector3(0, 1, 0).applyQuaternion(wheelQuat);
+  const horizontalAxle = Math.abs(axle.y) < 0.5;
 
   const addBase = (x: number, z: number, label: string, size = baseSize): void => {
     const plate = box(size, 0.022, size, mats.steelDark, x, deckY + 0.024, z, `${label}-base-plate`);
@@ -462,12 +467,13 @@ export function buildWheelSupportAssembly(opts: WheelSupportOptions): BuiltSuppo
     );
   };
 
-  const addBearing = (w: number, label: string): void => {
-    const cx = w * axisX;
-    const cy = w * axisY;
+  const addBearing = (sign: 1 | -1, label: string): void => {
+    const cx = sign * bearingOffset * axle.x;
+    const cy = sign * bearingOffset * axle.y;
+    const cz = sign * bearingOffset * axle.z;
     const housing = new THREE.Group();
     housing.name = `${name}-bearing-${label}`;
-    housing.position.set(cx, cy, 0);
+    housing.position.set(cx, cy, cz);
     housing.quaternion.copy(wheelQuat);
 
     const housingLen = Math.max(0.045, housingRadius * 1.15);
@@ -525,93 +531,163 @@ export function buildWheelSupportAssembly(opts: WheelSupportOptions): BuiltSuppo
     bearings.push(housing);
   };
 
-  // Lower bearing (w = -bearingOffset) and its pedestal column from the deck.
-  const lowerX = -bearingOffset * axisX;
-  const lowerY = -bearingOffset * axisY;
-  addBearing(-bearingOffset, 'lower');
-  if (includeLowerPedestal) {
-    const colTop = lowerY - housingRadius;
-    const colH = colTop - deckY;
-    if (colH > 0.05) {
-      const col = box(postSection, colH, postSection, mats.steelDark, lowerX, deckY + colH / 2, 0, `${name}-pedestal-column`);
-      staticGroup.add(col);
-      // Column stiffener gussets in the two world planes.
-      for (const sz of [-1, 1]) {
-        const gs = gusset(postSection * 1.4, Math.min(0.14, colH * 0.5), 0.016, mats.steel, `${name}-gusset`);
-        gs.position.set(lowerX, deckY + 0.022, sz * (postSection / 2 - 0.008));
-        gs.rotation.y = sz > 0 ? -Math.PI / 2 : Math.PI / 2;
-        staticGroup.add(gs);
-      }
-      // Cap saddle tying the column top to the bearing housing.
-      staticGroup.add(
-        box(postSection * 1.35, 0.028, postSection * 1.35, mats.steel, lowerX, colTop - 0.014, 0, `${name}-saddle`),
-      );
-    }
-    addBase(lowerX, 0, `${name}-column`, baseSize * 0.78);
-  }
+  // Both bearings sit on the actual wheel axle at ±bearingOffset (outside the
+  // wheel width on the shaft). Names 'lower' / 'upper' follow the negative /
+  // positive axle direction; on a vertical guide wheel's horizontal lateral
+  // axle these are the two lateral sides of the wheel.
+  addBearing(-1, 'lower');
+  addBearing(1, 'upper');
+  const lowerX = -bearingOffset * axle.x;
+  const lowerY = -bearingOffset * axle.y;
+  const upperX = bearingOffset * axle.x;
+  const upperY = bearingOffset * axle.y;
+  const flangeR = wheel.spec.pitchRadius + wheel.spec.flangeHeight;
 
-  // Upper bearing (w = +bearingOffset) and the fixed portal yoke above wheel.
-  const upperX = -bearingOffset * axisX;
-  const upperY = bearingOffset * axisY;
-  addBearing(bearingOffset, 'upper');
-
-  if (includePortal) {
-    const beamCentreY = upperY + housingRadius + 0.05 + beamHeight / 2;
-    const beamHalfH = beamHeight / 2;
-    const postTop = beamCentreY - beamHalfH;
-    const postH = postTop - deckY - 0.022;
+  if (horizontalAxle) {
+    // Vertical guide wheels (axle ROPE_V, horizontal lateral). The fixed
+    // support is kept entirely below the wheel so it can never foul the haul
+    // rope wrapping around the vertical wheel or the track rope passing above
+    // the lane.
     const beamLen = postLateralOffset * 2 + postSection * 2;
-
-    // Cross-beam over the wheel.
-    const beam = box(beamWidthX, beamHeight, beamLen, mats.steelDark, 0, beamCentreY, 0, `${name}-yoke-beam`);
-    staticGroup.add(beam);
-    // Beam end plates and bolts.
-    for (const sz of [-1, 1]) {
-      const endZ = sz * (postLateralOffset + postSection * 0.5);
-      const endPlate = box(beamWidthX * 1.25, beamHeight * 1.25, 0.018, mats.steel, 0, beamCentreY, endZ + sz * (postSection * 0.5 + 0.009), `${name}-yoke-end-plate`);
-      staticGroup.add(endPlate);
-      for (const sy of [-1, 1]) {
-        const bolt = cyl(0.01, 0.01, 0.022, 6, mats.galv, `${name}-yoke-bolt`);
-        bolt.rotation.x = Math.PI / 2;
-        bolt.position.set(0, beamCentreY + sy * beamHeight * 0.28, endZ + sz * (postSection * 0.5 + 0.026));
-        staticGroup.add(bolt);
-        fasteners.push(bolt);
+    if (includePortal) {
+      const beamTop = -(flangeR + 0.06);
+      const beamUnderside = beamTop - beamHeight;
+      const beamCentreY = beamTop - beamHeight / 2;
+      const beam = box(beamWidthX, beamHeight, beamLen, mats.steelDark, 0, beamCentreY, 0, `${name}-yoke-beam`);
+      staticGroup.add(beam);
+      for (const sz of [-1, 1]) {
+        const endZ = sz * (postLateralOffset + postSection * 0.5);
+        const endPlate = box(beamWidthX * 1.2, beamHeight * 1.18, 0.018, mats.steel, 0, beamCentreY, endZ + sz * (postSection * 0.5 + 0.009), `${name}-yoke-end-plate`);
+        staticGroup.add(endPlate);
+      }
+      // Portal end posts down to deck base plates.
+      const postH = beamUnderside - deckY - 0.022;
+      for (const sz of [-1, 1]) {
+        const pz = sz * postLateralOffset;
+        if (postH > 0.03) {
+          const post = box(postSection, postH, postSection, mats.steelDark, 0, deckY + 0.022 + postH / 2, pz, `${name}-yoke-post`);
+          staticGroup.add(post);
+        }
+        addBase(0, pz, `${name}-post-${sz > 0 ? 'b' : 'a'}`, baseSize);
+        if (postH > 0.03) {
+          for (const sx of [-1, 1]) {
+            const bg = gusset(postSection * 1.3, Math.min(0.11, postH * 0.4), 0.014, mats.steel, `${name}-base-gusset`);
+            bg.position.set(sx * (postSection / 2), deckY + 0.022, pz);
+            bg.rotation.y = sx > 0 ? 0 : Math.PI;
+            staticGroup.add(bg);
+          }
+        }
+      }
+      // Bearing pedestal columns from the yoke beam up to each housing.
+      for (const [sign, label] of [
+        [-1, 'lower'],
+        [1, 'upper'],
+      ] as const) {
+        const bz = sign * bearingOffset * axle.z;
+        const pedestalH = Math.max(0.02, -housingRadius - beamTop);
+        const ped = box(postSection, pedestalH, postSection, mats.steelDark, 0, beamTop + pedestalH / 2, bz, `${name}-bearing-pedestal-${label}`);
+        staticGroup.add(ped);
+        staticGroup.add(box(postSection * 1.35, 0.024, postSection * 1.35, mats.steel, 0, -housingRadius - 0.012, bz, `${name}-bearing-saddle`));
+      }
+      // Central pedestal column under the yoke beam.
+      if (includeLowerPedestal) {
+        const colH = beamUnderside - deckY - 0.022;
+        if (colH > 0.05) {
+          const col = box(postSection, colH, postSection, mats.steelDark, 0, deckY + 0.022 + colH / 2, 0, `${name}-pedestal-column`);
+          staticGroup.add(col);
+          for (const sx of [-1, 1]) {
+            const gs = gusset(postSection * 1.4, Math.min(0.14, colH * 0.5), 0.016, mats.steel, `${name}-gusset`);
+            gs.position.set(sx * (postSection / 2 - 0.008), deckY + 0.022, 0);
+            gs.rotation.y = sx > 0 ? 0 : Math.PI;
+            staticGroup.add(gs);
+          }
+        }
+        addBase(0, 0, `${name}-column`, baseSize * 0.78);
       }
     }
-
-    // Portal side posts down to deck base plates.
-    for (const sz of [-1, 1]) {
-      const pz = sz * postLateralOffset;
-      const post = box(postSection, postH, postSection, mats.steelDark, 0, deckY + 0.022 + postH / 2, pz, `${name}-yoke-post`);
-      staticGroup.add(post);
-      addBase(0, pz, `${name}-post-${sz > 0 ? 'b' : 'a'}`, baseSize);
-      // Knee gusset from post to beam.
-      const kg = gusset(beamHeight * 1.6, postSection * 1.4, 0.014, mats.steel, `${name}-knee-gusset`);
-      kg.position.set(beamWidthX / 2 - 0.007, beamCentreY - beamHalfH, pz);
-      kg.rotation.y = -Math.PI / 2;
-      staticGroup.add(kg);
-      // Base gussets.
-      for (const sx of [-1, 1]) {
-        const bg = gusset(postSection * 1.3, Math.min(0.11, postH * 0.4), 0.014, mats.steel, `${name}-base-gusset`);
-        bg.position.set(sx * (postSection / 2), deckY + 0.022, pz);
-        bg.rotation.y = sx > 0 ? 0 : Math.PI;
-        staticGroup.add(bg);
+  } else {
+    // Working-plane bull/return wheels (axle ROPE_W, nearly vertical): the
+    // lower bearing sits on a pedestal column and the upper bearing hangs from
+    // the fixed portal yoke above the wheel.
+    if (includeLowerPedestal) {
+      const colTop = lowerY - housingRadius;
+      const colH = colTop - deckY;
+      if (colH > 0.05) {
+        const col = box(postSection, colH, postSection, mats.steelDark, lowerX, deckY + colH / 2, 0, `${name}-pedestal-column`);
+        staticGroup.add(col);
+        // Column stiffener gussets in the two world planes.
+        for (const sz of [-1, 1]) {
+          const gs = gusset(postSection * 1.4, Math.min(0.14, colH * 0.5), 0.016, mats.steel, `${name}-gusset`);
+          gs.position.set(lowerX, deckY + 0.022, sz * (postSection / 2 - 0.008));
+          gs.rotation.y = sz > 0 ? -Math.PI / 2 : Math.PI / 2;
+          staticGroup.add(gs);
+        }
+        // Cap saddle tying the column top to the bearing housing.
+        staticGroup.add(
+          box(postSection * 1.35, 0.028, postSection * 1.35, mats.steel, lowerX, colTop - 0.014, 0, `${name}-saddle`),
+        );
       }
+      addBase(lowerX, 0, `${name}-column`, baseSize * 0.78);
     }
 
-    // Upper bearing hanger saddle from the cross-beam down to the housing.
-    const hangerH = Math.max(0.02, beamCentreY - beamHalfH - (upperY + housingRadius));
-    const hanger = box(
-      Math.max(0.06, housingRadius * 1.3),
-      hangerH,
-      Math.max(0.06, housingRadius * 1.3),
-      mats.steel,
-      upperX,
-      upperY + housingRadius + hangerH / 2,
-      0,
-      `${name}-upper-bearing-saddle`,
-    );
-    staticGroup.add(hanger);
+    if (includePortal) {
+      const beamCentreY = upperY + housingRadius + 0.05 + beamHeight / 2;
+      const beamHalfH = beamHeight / 2;
+      const postTop = beamCentreY - beamHalfH;
+      const postH = postTop - deckY - 0.022;
+      const beamLen = postLateralOffset * 2 + postSection * 2;
+
+      // Cross-beam over the wheel.
+      const beam = box(beamWidthX, beamHeight, beamLen, mats.steelDark, 0, beamCentreY, 0, `${name}-yoke-beam`);
+      staticGroup.add(beam);
+      // Beam end plates and bolts.
+      for (const sz of [-1, 1]) {
+        const endZ = sz * (postLateralOffset + postSection * 0.5);
+        const endPlate = box(beamWidthX * 1.25, beamHeight * 1.25, 0.018, mats.steel, 0, beamCentreY, endZ + sz * (postSection * 0.5 + 0.009), `${name}-yoke-end-plate`);
+        staticGroup.add(endPlate);
+        for (const sy of [-1, 1]) {
+          const bolt = cyl(0.01, 0.01, 0.022, 6, mats.galv, `${name}-yoke-bolt`);
+          bolt.rotation.x = Math.PI / 2;
+          bolt.position.set(0, beamCentreY + sy * beamHeight * 0.28, endZ + sz * (postSection * 0.5 + 0.026));
+          staticGroup.add(bolt);
+          fasteners.push(bolt);
+        }
+      }
+
+      // Portal side posts down to deck base plates.
+      for (const sz of [-1, 1]) {
+        const pz = sz * postLateralOffset;
+        const post = box(postSection, postH, postSection, mats.steelDark, 0, deckY + 0.022 + postH / 2, pz, `${name}-yoke-post`);
+        staticGroup.add(post);
+        addBase(0, pz, `${name}-post-${sz > 0 ? 'b' : 'a'}`, baseSize);
+        // Knee gusset from post to beam.
+        const kg = gusset(beamHeight * 1.6, postSection * 1.4, 0.014, mats.steel, `${name}-knee-gusset`);
+        kg.position.set(beamWidthX / 2 - 0.007, beamCentreY - beamHalfH, pz);
+        kg.rotation.y = -Math.PI / 2;
+        staticGroup.add(kg);
+        // Base gussets.
+        for (const sx of [-1, 1]) {
+          const bg = gusset(postSection * 1.3, Math.min(0.11, postH * 0.4), 0.014, mats.steel, `${name}-base-gusset`);
+          bg.position.set(sx * (postSection / 2), deckY + 0.022, pz);
+          bg.rotation.y = sx > 0 ? 0 : Math.PI;
+          staticGroup.add(bg);
+        }
+      }
+
+      // Upper bearing hanger saddle from the cross-beam down to the housing.
+      const hangerH = Math.max(0.02, beamCentreY - beamHalfH - (upperY + housingRadius));
+      const hanger = box(
+        Math.max(0.06, housingRadius * 1.3),
+        hangerH,
+        Math.max(0.06, housingRadius * 1.3),
+        mats.steel,
+        upperX,
+        upperY + housingRadius + hangerH / 2,
+        0,
+        `${name}-upper-bearing-saddle`,
+      );
+      staticGroup.add(hanger);
+    }
   }
 
   return { group, staticGroup, wheel, bearings, basePlates, fasteners };

@@ -73,8 +73,9 @@ Phase 2 / Phase 3B prototype: the searchable component directory, the 3D inspect
 tour and the preliminary bill of materials. For each entry it records what the component is,
 what it does, how it works, why the concept was chosen, what is still undefined and what must be
 validated before any real build. Phase 3B entries cover the spoked grooved/flanged bull and
-return wheels, eight guide wheels and eight individual fixed guide-wheel support assemblies
-(stakeholder terminology: "transformer").
+return wheels, ten guide wheels and ten individual fixed guide-wheel support assemblies
+(stakeholder terminology: "transformer"), plus the redesigned four-wheel tandem carriers
+(shared builder for Carrier A and Carrier B) with articulated suspension and red steel baskets.
 
 **Registry size:** ${ENGINEERING_COMPONENTS.length} components across
 ${COMPONENT_CATEGORIES.length} discipline categories (${COMPONENT_CATEGORIES.join(', ')}).
@@ -258,8 +259,9 @@ competitive tendering. The prototype does not price hardware against vendor data
 prices, no certifications and no approvals appear anywhere in this document.
 
 **Phase 3B status.** The Phase 3B mechanical refinement (two spoked grooved/flanged bull-wheel
-assemblies, eight spoked guide wheels, eight individual fixed guide-wheel support assemblies,
-associated bearings/shafts/hardware, revised structural supports and guards) is **not separately
+assemblies, ten spoked guide wheels, ten individual fixed guide-wheel support assemblies,
+associated bearings/shafts/hardware, revised structural supports and guards, and the redesigned
+four-wheel tandem carriers with articulated suspension and red steel baskets) is **not separately
 priced**. The ₹9.00 / ₹9.50 / ₹10.00 lakh totals below remain the retained planning envelopes,
 not a fully costed Phase 3B procurement estimate. Final procurement costing is pending — see
 section 7 for the transparent Phase 3B budget-delta table and unpriced items list.

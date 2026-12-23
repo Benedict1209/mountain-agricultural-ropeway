@@ -60,7 +60,7 @@ export const params = {
       deckLength: 4.3,
       deckWidth: 2.4,
       /** ILL bull-wheel centre height above ground; flange underside clears the deck. */
-      bullCentreZ: 1.7,
+      bullCentreZ: 1.74,
     },
     upper: {
       /** ILL upper station centre, vertically above the upper return wheel. */
@@ -89,9 +89,11 @@ export const params = {
      * ILL normal offset of both fixed track ropes above the haul-rope plane.
      * Clearance is axial (along the working-plane normal): this offset must
      * clear the wheel-stack half-widths plus the track-rope radius, including
-     * the free-span sag; it is not a lateral wheel-rim clearance.
+     * the free-span sag; it is not a lateral wheel-rim clearance. Raised to
+     * open the reference vertical stack: the moving haul rope sits visibly
+     * below the trolley and clamp arms above the suspension apex and basket.
      */
-    trackRopeOffsetNormal: 0.38,
+    trackRopeOffsetNormal: 0.633,
     /** ILL visual sag of both fixed track ropes, free span only. */
     trackSag: 0.12,
     sagStartU: 2.28,
@@ -101,9 +103,9 @@ export const params = {
     upperSaddleMargin: 1.15,
     /**
      * ILL carrier travel stops, clear of the lower routing guides and upper
-     * support rollers. Phase 3B: the lower stop sits 0.6 m past the A2
-     * routing wheel so the parked basket and hanger clear the guide rims
-     * (measured >= 59 mm) instead of interpenetrating them.
+     * support rollers. The lower stop sits beyond the outer downhill dip
+     * wheel (A3 / B1 flange edge at u ≈ 1.99 m) so the parked basket and
+     * hanger clear every guide rim.
      */
     lowerStopU: 2.8,
     upperStopMarginU: 1.95,
@@ -133,24 +135,32 @@ export const params = {
     bullSpokes: 8,
     /**
      * ILL lower-station routing / deflection guide wheel pitch radius.
-     * Four routing wheels (two per lane) form the downhill over/under route.
+     * Four routing wheels (two per lane) form the downhill two-wheel guide:
+     * the rope passes OVER the higher entry wheel, along a descending diagonal,
+     * then UNDER the lower exit wheel and on a straight tangent to the bull
+     * wheel. All guide wheel axles remain along ROPE_V.
      */
     guidePitchRadius: 0.14,
     guideWidth: 0.07,
     guideFlangeHeight: 0.035,
     guideSpokes: 5,
     /**
-     * ILL downhill routing guide centres in rope-frame (u, v), solved so the
-     * loop closes with straight lane legs at v = -/+laneOffset:
-     *   bull(CCW) -> A1(over,CW) -> A2(under,CCW) -> return(CCW) ->
-     *   B1(over,CCW) -> B2(under,CW) -> bull.
-     * A2's exit and B1's entry are the long straight lane legs.
+     * ILL downhill vertical-dip routing parameters in rope-frame (u, w),
+     * shared by both lanes (lane centres sit at v = -/+laneOffset):
+     *  - `entryU`: u of the first outer wheel centre (w = -guidePitchRadius);
+     *  - `dipSweepDeg`: outer wheel wrap half-angle alpha;
+     *  - `tangentSpan`: straight tangent span L between adjacent dip wheels.
+     * The middle wheel centre sits at w2 = -r + 2r cos(alpha) - L sin(alpha)
+     * and u2 = entryU + 2r sin(alpha) + L cos(alpha); the third outer wheel is
+     * mirrored at u3 = 2u2 - entryU. This makes the entry and exit contacts
+     * exactly tangent to the w = 0 lane legs at the top of the outer wheels.
      */
     guideRouting: {
-      a1: { u: 1.39, v: -0.51 },
-      a2: { u: 1.797, v: -0.41 },
-      b1: { u: 1.434, v: 0.41 },
-      b2: { u: 1.096, v: 0.57 },
+      // entryU is set so the outer dip wheel flange (u ≈ 1.99 m) keeps the
+      // parked lower-stop basket and hanger (stop u = 2.8 m) well clear.
+      entryU: 1.04,
+      dipSweepDeg: 20,
+      tangentSpan: 0.3,
     },
     /**
      * ILL uphill support roller positions, measured downhill from the upper
@@ -158,7 +168,7 @@ export const params = {
      * roller sits outboard of its lane so the straight haul rope rests on it
      * with zero wrap. These are tangent supports, not loop circles.
      */
-    guideSupportOffsets: [1.5, 0.98] as const,
+    guideSupportOffsets: [1.46, 0.98] as const,
     /** ILL drive train scene dimensions. */
     motorShaftRadius: 0.085,
     motorLength: 0.66,
@@ -181,21 +191,50 @@ export const params = {
 
   trolley: {
     /**
-     * ILL clearly-labelled enlarged grooved/flanged wheels. These are
-     * illustrative presentation dimensions, not selected commercial wheels.
+     * ILL four-wheel tandem travelling trolley (Phase 3B carrier redesign).
+     *
+     * Each carrier has two tandem bogies; each bogie carries two vertically
+     * oriented grooved wheels on horizontal lateral axles (axis along ROPE_V).
+     * `wheelRadius` is the effective rolling radius at the groove bottom: the
+     * track rope centre sits a further trackRopeRadius (0.012 m) above the
+     * wheel centre. All values are illustrative presentation dimensions, not
+     * selected commercial wheels.
      */
     wheelRadius: 0.12,
-    wheelbase: 0.38,
-    frameLength: 0.58,
-    frameWidth: 0.22,
-    frameHeight: 0.2,
-    /** ILL grip drop below the track rope centreline, equals track offset. */
+    /** ILL overall wheel width along the axle. */
+    wheelWidth: 0.064,
+    /** ILL flange height above the groove bottom radius. */
+    wheelFlangeHeight: 0.028,
+    wheelHubRadius: 0.038,
+    wheelHubLength: 0.08,
+    /** ILL wheel spacing inside one tandem bogie. */
+    wheelbase: 0.22,
+    /** ILL bogie frame length. */
+    frameLength: 0.4,
+    /** ILL bogie overall lateral width (flange to flange). */
+    frameWidth: 0.164,
+    /** ILL bogie side-plate height. */
+    frameHeight: 0.185,
+    /** ILL distance from the carrier centre to each tandem bogie pivot. */
+    bogiePivotOffset: 0.215,
+    /** ILL lateral bogie rocker pivot-pin drop below the track-rope centreline. */
+    bogiePivotDrop: 0.075,
+    /** ILL main connecting frame overall lateral width. */
+    mainFrameWidth: 0.15,
+    /** ILL half-spread of the two upper suspension pivots. */
+    suspensionSpread: 0.155,
+    /** ILL vertical drop from each upper suspension pivot to the central apex pin. */
+    suspensionArmDrop: 0.2,
+    /** ILL nominal track-rope normal offset above the haul-rope plane. */
     gripDrop: 0.38,
     gripLateral: 0,
-    clampLength: 0.16,
+    clampLength: 0.09,
+    /** ILL open jaw gap around the 0.012 m haul rope (rope radius + clearance). */
+    clampGap: 0.028,
     /**
-     * ILL placeholder retention (hold-down) geometry until the final
-     * offset retention / anti-derailment detail is mechanically confirmed.
+     * ILL axle retaining hardware envelope (washers, nuts, split pins). The
+     * earlier under-rope keeper placeholder is replaced by the deep flanged
+     * groove plus this retaining hardware.
      */
     retentionGap: 0.03,
     retentionThickness: 0.016,
@@ -203,17 +242,21 @@ export const params = {
   },
 
   carrier: {
-    pivotDrop: 0.1,
     /**
-     * ILL hanger bar length. Phase 3B: 0.26 -> 0.325 m drops the basket 65 mm
-     * so the basket's rear-wall top slat passes below the haul rope (which
-     * runs ~39 mm inside the old top slat at the rear of the load) instead of
-     * grazing through it.
+     * ILL drop from the track-rope centreline to the central suspension apex
+     * pin (the basket + hanger gravity pivot). The pin stays below the haul
+     * rope at its lowest sagged position; the parked basket floor stays inside
+     * the 0.25-0.90 m loading band above each deck. Increased with the raised
+     * track-rope offset so the clamp/arm stack clears the upper pivots while
+     * the deep bucket still hangs inside the loading band.
      */
-    hangerLength: 0.325,
-    basketDepth: 0.28,
-    basketLength: 0.58,
-    basketWidth: 0.44,
+    pivotDrop: 0.635,
+    /** ILL height of the red hanger bracket from the apex pin to the basket rim. */
+    hangerLength: 0.075,
+    /** ILL overall exterior basket depth (rim to skid underside). */
+    basketDepth: 0.38,
+    basketLength: 0.46,
+    basketWidth: 0.54,
     swingClampDeg: 5,
     swingDamping: 0.32,
     effectivePendulumLength: 0.5,

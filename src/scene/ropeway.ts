@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { params } from '../config/parameters';
 import {
+  CARRY_W,
   guideWheels,
+  HAUL_DROP,
   haulCarryLocal,
   haulLoopLength,
+  haulTravelLocal,
   loop,
   lowerSaddleU,
   lowerStopU,
@@ -33,6 +36,13 @@ import {
   returnWheelSpec,
   type BuiltWheel,
 } from './mechanics';
+import {
+  CARRIER_ARM_TOP_Y,
+  CARRIER_CLAMP_TOP_OFFSET,
+  WHEEL_CENTRE_Y,
+  buildCarrier,
+  type CarrierRig,
+} from './carrier';
 
 const D2R = Math.PI / 180;
 
@@ -426,7 +436,7 @@ function buildDrive(
   // up to the lower end of the bull-wheel shaft at w = -0.34 m.
   const outputGroup = new THREE.Group();
   outputGroup.name = 'output-shaft';
-  const outputFlangePoint = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -0.34);
+  const outputFlangePoint = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -(0.34 + HAUL_DROP));
   outputGroup.position.copy(outputFlangePoint).addScaledVector(ROPE_W, -0.3);
   outputGroup.quaternion.copy(wheelQuat);
   const outShaft = cyl(0.032, 0.032, 0.3, 18, mats.galv, 'drive-shaft');
@@ -440,7 +450,7 @@ function buildDrive(
 
   // Static bearing fork cheeks rising from the gearbox cover to the lower
   // bull-wheel bearing housing (which sits at w = -0.15 m from the wheel).
-  const lowerBearingLocal = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -0.15);
+  const lowerBearingLocal = new THREE.Vector3(0, 0.78, 0).addScaledVector(ROPE_W, -(0.15 + HAUL_DROP));
   for (const sz of [-1, 1]) {
     const cheek = box(
       0.16,
@@ -536,24 +546,26 @@ function buildUpperStation(mats: MaterialSet): THREE.Group {
 
   // Light shelter frame over the uphill arrival bay (kept clear of the
   // support roller portals at the downhill edge of the deck).
-  const roofY = deckTop + 1.85;
-  const roofX0 = centreX + 0.3;
+  // Slightly higher, wider and longer shelter canopy (Change 3). Height +20%,
+  // lateral width +15%, length +20% extended toward the guide-wheel (downhill) side.
+  const roofY = deckTop + 2.22;
+  const roofX0 = centreX + 0.05;
   const roofX1 = centreX + 1.45;
   const roofSpan = roofX1 - roofX0 + 0.12;
   const roofMid = (roofX0 + roofX1) / 2;
   for (const x of [roofX0, roofX1]) {
-    for (const y of [-1.02, 1.02]) {
-      g.add(box(0.08, 1.85, 0.08, mats.steel, x, deckTop + 0.92, y));
+    for (const y of [-1.17, 1.17]) {
+      g.add(box(0.08, 2.22, 0.08, mats.steel, x, deckTop + 1.11, y));
     }
   }
-  for (const y of [-1.02, 1.02]) {
+  for (const y of [-1.17, 1.17]) {
     g.add(box(roofSpan, 0.1, 0.1, mats.steel, roofMid, roofY, y));
   }
   for (const x of [roofX0, roofX1]) {
-    g.add(box(0.1, 0.1, 2.1, mats.steel, x, roofY, 0));
+    g.add(box(0.1, 0.1, 2.42, mats.steel, x, roofY, 0));
   }
-  for (const y of [-1.16, -0.58, 0, 0.58, 1.16]) {
-    g.add(box(roofSpan + 0.14, 0.03, 0.58, mats.galv, roofMid, roofY + 0.09, y));
+  for (const y of [-1.33, -0.67, 0, 0.67, 1.33]) {
+    g.add(box(roofSpan + 0.14, 0.03, 0.67, mats.galv, roofMid, roofY + 0.09, y));
   }
 
   // Staged produce at the unloading end.
@@ -642,104 +654,6 @@ function buildAnchor(
   return g;
 }
 
-/** Carved timber basket with produce, hanging from the trolley. */
-function buildCargo(mats: MaterialSet): THREE.Group {
-  const g = new THREE.Group();
-  g.name = 'cargo';
-  const L = params.carrier.basketLength;
-  const W = params.carrier.basketWidth;
-  const H = params.carrier.basketDepth;
-
-  // Slatted floor.
-  for (let i = 0; i < 5; i++) {
-    g.add(box(L, 0.018, W / 5 - 0.008, mats.basket, 0, -H, -W / 2 + (W / 5) * (i + 0.5), 'slat'));
-  }
-  // Side slats.
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 3; i++) {
-      g.add(
-        box(L, 0.05, 0.016, mats.basket, 0, -H * (0.22 + i * 0.32), (s * W) / 2, 'slat'),
-      );
-      g.add(
-        box(0.016, 0.05, W, mats.basket, (s * L) / 2, -H * (0.22 + i * 0.32), 0, 'slat'),
-      );
-    }
-  }
-  // Corner posts.
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      g.add(
-        box(0.028, H, 0.028, mats.timber, (sx * L) / 2, -H / 2, (sz * W) / 2, 'post'),
-      );
-    }
-  }
-  // Skids under the basket.
-  for (const s of [-1, 1]) {
-    g.add(box(L * 0.9, 0.03, 0.04, mats.timber, 0, -H - 0.02, (s * W) / 2.6));
-  }
-
-  // Produce: two crates and three sacks.
-  const crateGeo = new THREE.BoxGeometry(0.24, 0.16, 0.2);
-  const cr1 = new THREE.Mesh(crateGeo, mats.crate);
-  cr1.position.set(-0.12, -H + 0.09, -0.08);
-  cr1.rotation.y = 0.08;
-  cr1.castShadow = true;
-  cr1.receiveShadow = true;
-  const cr2 = new THREE.Mesh(crateGeo, mats.crate);
-  cr2.position.set(-0.13, -H + 0.09, 0.1);
-  cr2.rotation.y = -0.06;
-  cr2.castShadow = true;
-  g.add(cr1, cr2);
-
-  // Crate banding.
-  for (const c of [cr1, cr2]) {
-    for (const dx of [-0.06, 0.06]) {
-      const band = box(0.012, 0.162, 0.202, mats.steelDark, 0, 0, 0);
-      band.position.copy(c.position);
-      band.position.x += dx;
-      band.rotation.y = c.rotation.y;
-      g.add(band);
-    }
-  }
-
-  const sackGeo = new THREE.SphereGeometry(0.1, 12, 10);
-  const sackPositions: Array<[number, number, number, number]> = [
-    [0.14, -H + 0.1, -0.11, 0.2],
-    [0.16, -H + 0.1, 0.03, -0.35],
-    [0.12, -H + 0.1, 0.15, 0.5],
-  ];
-  for (const [x, y, z, rot] of sackPositions) {
-    const sack = new THREE.Mesh(sackGeo, mats.burlap);
-    sack.position.set(x, y, z);
-    sack.scale.set(0.95, 0.75, 0.9);
-    sack.rotation.set(0.1, rot, 0.12);
-    sack.castShadow = true;
-    sack.receiveShadow = true;
-    g.add(sack);
-  }
-
-  // Tie-down straps.
-  for (const z of [-0.14, 0.14]) {
-    g.add(box(L + 0.02, 0.014, 0.035, mats.rubber, 0, -H + 0.02, z));
-  }
-
-  return g;
-}
-
-interface CartRig {
-  group: THREE.Group;
-  wheels: THREE.Object3D[];
-  hanger: THREE.Group;
-  cargo: THREE.Group;
-  arrow: THREE.Mesh;
-  /** Haul-rope grip parts, re-posed every frame to follow the haul plane. */
-  gripArm: THREE.Mesh;
-  gripClamp: THREE.Mesh;
-  gripHandle: THREE.Mesh;
-  /** Local y of the trolley frame underside the grip arm hangs from. */
-  gripArmTop: number;
-}
-
 export interface GuideWheelRig {
   id: string;
   def: GuideWheelDef;
@@ -776,236 +690,11 @@ export interface RopewayAssembly {
   hangerB: THREE.Group;
   cargoB: THREE.Group;
   directionArrowB: THREE.Object3D;
+  /** Both shared-builder carrier rigs (Carrier A at index 0, Carrier B at 1). */
+  carriers: CarrierRig[];
   update: (state: SimState) => void;
   setTechnical: (on: boolean) => void;
   dispose: () => void;
-}
-
-/**
- * Build one cart: illustrative enlarged grooved/flanged trolley wheels,
- * fabricated frame, haul-rope grip, placeholder under-rope retention geometry,
- * gravity hanger, cargo basket and technical-mode direction arrow.
- */
-function buildCart(mats: MaterialSet, name: string, arrowMat: THREE.Material): CartRig {
-  const g = new THREE.Group();
-  g.name = name;
-
-  const t = params.trolley;
-  const R = t.wheelRadius;
-  const halfW = 0.03;
-  const flangeR = R + 0.02;
-  const grooveHalf = halfW * 0.3;
-
-  // Lathe profile authored about +Y, then turned onto local +Z so each wheel
-  // spins with rotation.z. Groove bottom is at pitch radius R; raised flanges
-  // and the placeholder keeper below are illustrative, not final hardware.
-  const wheelGeo = (() => {
-    const profile: Array<[number, number]> = [
-      [R * 0.26, -halfW],
-      [flangeR, -halfW],
-      [flangeR, -halfW * 0.72],
-      [R, -grooveHalf],
-      [R, grooveHalf],
-      [flangeR, halfW * 0.72],
-      [flangeR, halfW],
-      [R * 0.26, halfW],
-    ];
-    const geo = new THREE.LatheGeometry(
-      profile.map(([r, y]) => new THREE.Vector2(r, y)),
-      32,
-    );
-    geo.rotateX(Math.PI / 2);
-    geo.computeVertexNormals();
-    return geo;
-  })();
-  const hubGeo = new THREE.CylinderGeometry(R * 0.26, R * 0.26, halfW * 2.6, 16);
-  hubGeo.rotateX(Math.PI / 2);
-
-  const yWheel = params.rope.trackDiameter / 2 + R;
-  const frameY = yWheel + R + 0.085;
-  const bodyHalfH = 0.0375;
-  const wheels: THREE.Object3D[] = [];
-
-  for (const dx of [-t.wheelbase / 2, t.wheelbase / 2]) {
-    const wheel = new THREE.Mesh(wheelGeo, mats.galv);
-    wheel.name = 'trolley-wheel';
-    wheel.position.set(dx, yWheel, 0);
-    wheel.castShadow = true;
-    wheel.receiveShadow = true;
-
-    const hub = new THREE.Mesh(hubGeo, mats.steelDark);
-    hub.name = 'trolley-bearing';
-    wheel.add(hub);
-    g.add(wheel);
-    wheels.push(wheel);
-
-    // Axle bracket from the wheel centre up to the frame.
-    const bracketH = frameY - bodyHalfH - yWheel;
-    const bracketY = yWheel + bracketH / 2;
-    g.add(box(0.055, bracketH, 0.06, mats.steelDark, dx, bracketY, 0, 'trolley-bracket'));
-
-    // ---- Placeholder retention / hold-down geometry ---------------------
-    // Under-rope keeper plate with a clear running gap, carried on two
-    // vertical straps beside the wheel. Clearly illustrative (ILL) until the
-    // final offset retention detail is mechanically confirmed.
-    const retY =
-      -(params.rope.trackDiameter / 2 + t.retentionGap + t.retentionThickness / 2);
-    g.add(
-      box(0.14, t.retentionThickness, t.retentionWidth, mats.safety, dx, retY, 0, 'retainer-plate'),
-    );
-    const strapTop = frameY - bodyHalfH;
-    const strapH = strapTop - retY;
-    const strapY = (strapTop + retY) / 2;
-    for (const sz of [-1, 1]) {
-      g.add(
-        box(
-          0.022,
-          strapH,
-          0.014,
-          mats.steelDark,
-          dx,
-          strapY,
-          sz * (t.retentionWidth / 2 + 0.012),
-          'retainer-bolt',
-        ),
-      );
-    }
-  }
-
-  // Fabricated trolley frame.
-  g.add(box(t.frameLength, 0.075, t.frameWidth, mats.painted, 0, frameY, 0, 'trolley-body'));
-  for (const sz of [-1, 1]) {
-    g.add(
-      box(
-        t.frameLength * 0.94,
-        0.11,
-        0.024,
-        mats.steelDark,
-        0,
-        frameY - 0.015,
-        sz * (t.frameWidth / 2 - 0.012),
-        'trolley-frame-member',
-      ),
-    );
-  }
-  g.add(box(0.12, 0.045, t.frameWidth * 0.8, mats.steel, 0, frameY + 0.058, 0, 'trolley-cap'));
-  g.add(box(0.1, 0.04, 0.05, mats.safety, 0, frameY + 0.058, t.frameWidth * 0.32, 'trolley-marker'));
-
-  // Haul-rope grip, between the wheels and directly over the moving rope.
-  // The grip is re-posed every frame in poseCart. Its local drop is the
-  // track-rope normal offset after sag, so the clamp meets the haul-rope plane
-  // (w = 0) over the whole span instead of floating below it mid-span. The arm
-  // is a unit-height box scaled to the current frame-to-clamp gap.
-  const gripArmTop = frameY - bodyHalfH;
-  const gripArm = box(0.045, 1, 0.06, mats.steel, 0, gripArmTop, 0, 'grip-arm');
-  const gripClamp = box(
-    t.clampLength,
-    0.09,
-    0.12,
-    mats.steelDark,
-    0,
-    -t.gripDrop,
-    0,
-    'haul-grip',
-  );
-  const gripHandle = box(
-    0.08,
-    0.03,
-    0.08,
-    mats.safety,
-    0,
-    -t.gripDrop + 0.075,
-    0,
-    'grip-handle',
-  );
-  g.add(gripArm);
-  g.add(gripClamp);
-  g.add(gripHandle);
-
-  // Rear cantilever and hanger pivot post.
-  // Phase 3B: the cantilever, pivot post and the whole gravity-hanger chain
-  // are offset laterally by hangerSideOffset (local +z) so the bar, shackle
-  // and yoke cross the haul-rope plane beside the rope (>= 44 mm edge
-  // clearance) instead of straight through it; the haul-rope grip stays
-  // centred on the rope at local z = 0 where it engages it.
-  const hangerSideOffset = 0.1;
-  const frameHalf = t.frameLength / 2;
-  const pivotX = -frameHalf - 0.05;
-  g.add(
-    box(
-      0.22,
-      0.06,
-      t.frameWidth * 0.8,
-      mats.steelDark,
-      -frameHalf + 0.03,
-      frameY - 0.02,
-      hangerSideOffset,
-      'cantilever',
-    ),
-  );
-  const pivotTop = frameY;
-  const pivotBottom = -params.carrier.pivotDrop;
-  const pivotH = pivotTop - pivotBottom;
-  g.add(
-    box(
-      0.05,
-      pivotH,
-      0.05,
-      mats.steelDark,
-      pivotX,
-      (pivotTop + pivotBottom) / 2,
-      hangerSideOffset,
-      'hanger-pivot',
-    ),
-  );
-
-  // Technical-mode travel arrow.
-  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 12), arrowMat);
-  arrow.name = name === 'trolley' ? 'travel-arrow' : 'travel-arrow-b';
-  arrow.rotation.z = -Math.PI / 2;
-  arrow.position.set(frameHalf + 0.14, frameY, 0);
-  arrow.visible = false;
-  g.add(arrow);
-
-  // Gravity hanger and cargo.
-  const hanger = new THREE.Group();
-  hanger.name = 'hanger';
-  hanger.position.set(pivotX, -params.carrier.pivotDrop, hangerSideOffset);
-  g.add(hanger);
-  hanger.add(
-    box(
-      0.05,
-      params.carrier.hangerLength,
-      0.05,
-      mats.steel,
-      0,
-      -params.carrier.hangerLength / 2,
-      0,
-      'hanger-bar',
-    ),
-  );
-  const shackle = cyl(0.03, 0.03, 0.06, 14, mats.galv, 'hanger-shackle');
-  shackle.position.y = -params.carrier.hangerLength;
-  hanger.add(shackle);
-  hanger.add(
-    box(0.14, 0.03, 0.1, mats.steel, 0, -params.carrier.hangerLength - 0.02, 0, 'hanger-yoke'),
-  );
-
-  const cargo = buildCargo(mats);
-  cargo.position.set(0, -params.carrier.hangerLength, 0);
-  hanger.add(cargo);
-
-  return {
-    group: g,
-    wheels,
-    hanger,
-    cargo,
-    arrow,
-    gripArm,
-    gripClamp,
-    gripHandle,
-    gripArmTop,
-  };
 }
 
 export function buildRopeway(mats: MaterialSet): RopewayAssembly {
@@ -1017,7 +706,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
 
   // ---- Bull wheels and guide wheels ------------------------------------
   const bullBuilt = buildGroovedWheel(bullWheelSpec(), mats);
-  const bullWorld = ropeLocalToWorld(0, 0, 0);
+  const bullWorld = ropeLocalToWorld(0, 0, -HAUL_DROP);
   const bullSupport = buildWheelSupportAssembly({
     name: 'support-bull',
     label: 'Lower drive bull-wheel fixed support frame and bearings',
@@ -1041,7 +730,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   const bull = bullBuilt.group;
 
   const returnBuilt = buildGroovedWheel(returnWheelSpec(), mats);
-  const returnWorld = ropeLocalToWorld(planeDistance, 0, 0);
+  const returnWorld = ropeLocalToWorld(planeDistance, 0, CARRY_W - HAUL_DROP);
   const returnSupport = buildWheelSupportAssembly({
     name: 'support-return',
     label: 'Upper passive return-wheel fixed support frame and bearings',
@@ -1064,9 +753,10 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   group.add(returnSupport.group);
   const returnWheel = returnBuilt.group;
 
-  // Eight guide wheels (four downhill over/under routing guides + four uphill
-  // zero-wrap support rollers), each carried by its own fixed individual
-  // mechanical support assembly ("transformer" in stakeholder terminology).
+  // Eight guide wheels (four downhill two-wheel guides, two per lane,
+  // + four uphill zero-wrap support rollers), each carried by its own
+  // fixed individual mechanical support assembly ("transformer" in
+  // stakeholder terminology).
   const guideRigs: GuideWheelRig[] = [];
   const guideRigById: Record<string, GuideWheelRig> = {};
   for (const def of guideWheels) {
@@ -1121,7 +811,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
   // rope stays seated in the wheel grooves instead of being pulled off the
   // pitch circle between samples.
   const loopPts = sampleLoop(loop.pieces, 0.015).map((s) => {
-    const p = ropeLocalToWorld(s.u, s.v, 0);
+    const p = ropeLocalToWorld(s.u, s.v, s.w);
     return engToScene(p.x, p.y, p.z);
   });
   const haulCurve = new PolylineCurve(loopPts);
@@ -1329,8 +1019,9 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     roughness: 0.5,
     metalness: 0.2,
   });
-  const cartA = buildCart(mats, 'trolley', arrowMat);
-  const cartB = buildCart(mats, 'trolley-b', arrowMat);
+  const cartA = buildCarrier(mats, 'trolley', arrowMat);
+  const cartB = buildCarrier(mats, 'trolley-b', arrowMat);
+  const carriers: CarrierRig[] = [cartA, cartB];
   group.add(cartA.group, cartB.group);
   const trolley = cartA.group;
   const trolleyWheels = cartA.wheels;
@@ -1363,14 +1054,31 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     obj.quaternion.copy(axisQuat).multiply(spinQ);
   };
 
+  const invQuat = new THREE.Quaternion();
+  const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+  /** Actual track-rope point at lane u, expressed in carrier-local coordinates. */
+  const trackLocalPoint = (rig: CarrierRig, lane: Lane, u: number): THREE.Vector3 => {
+    const tl = trackLocal(u, lane);
+    const w = ropeLocalToWorld(tl.u, tl.v, tl.w);
+    return engToScene(w.x, w.y, w.z).sub(rig.group.position).applyQuaternion(invQuat);
+  };
+  /** Actual haul-rope point on the travel span at lane u, in carrier-local coordinates. */
+  const haulLocalPoint = (rig: CarrierRig, lane: Lane, u: number): THREE.Vector3 => {
+    const hl = haulTravelLocal(u, lane);
+    const w = ropeLocalToWorld(hl.u, hl.v, hl.w);
+    return engToScene(w.x, w.y, w.z).sub(rig.group.position).applyQuaternion(invQuat);
+  };
+
   const poseCart = (
-    rig: CartRig,
+    rig: CarrierRig,
     lane: Lane,
     s: number,
     wheelAngle: number,
     swingAngle: number,
     uphillSign: 1 | -1,
     direction: SimState['direction'],
+    payloadKg: number,
   ): void => {
     // Cart pose from its lane's fixed track rope, including the shared sag.
     const t = trackAtS(s, lane);
@@ -1393,24 +1101,74 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     basis.makeBasis(xAxis, yAxis, zAxis);
     rig.group.quaternion.setFromRotationMatrix(basis);
 
-    // Grip follows the sag: t.p.w is the track-rope normal offset after sag,
-    // which is the distance from the cart origin down to the haul-rope plane
-    // (w = 0). That keeps the clamp on the rope everywhere; the arm scales to
-    // span the remaining gap.
-    const clampY = -t.p.w;
-    const armBottom = clampY + 0.045;
-    const armH = Math.max(0.01, rig.gripArmTop - armBottom);
-    rig.gripArm.scale.y = armH;
-    rig.gripArm.position.y = (rig.gripArmTop + armBottom) / 2;
-    rig.gripClamp.position.y = clampY;
-    rig.gripHandle.position.y = clampY + 0.075;
+    rig.group.updateMatrixWorld(true);
+    invQuat.copy(rig.group.quaternion).invert();
 
-    // Wheel spin: rolling without slip along the cart's own lane.
-    for (const w of rig.wheels) w.rotation.z = wheelAngle;
+    // Four-wheel tandem trolley: each bogie is placed on the actual chord
+    // between its two track-rope contact points (slope + sag), so both wheels
+    // in the bogie sit on the rope at the groove pitch radius. Wheel spin uses
+    // the effective grooved rolling radius via the simulated wheel angle.
+    const wb = params.trolley.wheelbase;
+    const bogieDx = params.trolley.bogiePivotOffset;
+    const pivots: THREE.Vector3[] = [];
+    for (const b of rig.bogies) {
+      const dx = b.index === 0 ? -bogieDx : bogieDx;
+      const uB = t.p.u + dx;
+      const cL = trackLocalPoint(rig, lane, uB - wb / 2);
+      const cR = trackLocalPoint(rig, lane, uB + wb / 2);
+      const phi = Math.atan2(cR.y - cL.y, cR.x - cL.x);
+      b.group.position.set((cL.x + cR.x) / 2, (cL.y + cR.y) / 2, 0);
+      b.group.rotation.z = phi;
+      const halfChord = Math.hypot(cR.x - cL.x, cR.y - cL.y) / 2;
+      for (let k = 0; k < b.wheels.length; k++) {
+        const wx = k === 0 ? -halfChord : halfChord;
+        b.wheels[k].position.set(wx, WHEEL_CENTRE_Y, 0);
+        b.wheels[k].rotation.z = wheelAngle;
+        b.axles[k].position.set(wx, WHEEL_CENTRE_Y, 0);
+      }
+      pivots.push(
+        new THREE.Vector3(0, -params.trolley.bogiePivotDrop, 0)
+          .applyAxisAngle(Z_AXIS, phi)
+          .add(b.group.position),
+      );
+
+      // Haul-rope clamp station under this bogie's outboard clamp arm. The
+      // clamp jaws stay centred on the actual travel-span haul rope (including
+      // sag), directly below the arm mount on the bogie underside, and the
+      // unit-height steel arm is re-posed each frame from that mount down to
+      // the clamp shoe so the connection never floats or gaps.
+      const clamp = rig.clamps[b.index];
+      const armX = b.armLocalX;
+      const hl = haulLocalPoint(rig, lane, uB + armX);
+      clamp.group.position.set(hl.x, hl.y, 0);
+      const top = new THREE.Vector3(armX, CARRIER_ARM_TOP_Y, 0)
+        .applyAxisAngle(Z_AXIS, phi)
+        .add(b.group.position);
+      const clampTopY = hl.y + CARRIER_CLAMP_TOP_OFFSET;
+      const spanX = top.x - hl.x;
+      const spanY = top.y - clampTopY;
+      const spanLen = Math.max(0.012, Math.hypot(spanX, spanY));
+      clamp.strap.position.set((top.x + hl.x) / 2, (top.y + clampTopY) / 2, 0);
+      clamp.strap.rotation.z = Math.atan2(-spanX, spanY);
+      clamp.strap.scale.y = spanLen;
+    }
+
+    // Rigid main frame and articulated suspension align with the chord between
+    // the two bogie pivots; the central hanger stays pinned at its apex.
+    const p0 = pivots[0];
+    const p1 = pivots[1];
+    const mainAng = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+    rig.mainFrame.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, 0);
+    rig.mainFrame.rotation.z = mainAng;
+    rig.suspension.position.copy(rig.mainFrame.position);
+    rig.suspension.rotation.z = mainAng;
 
     // Hanger hangs under gravity: undo the local incline, then add swing.
     const tilt = -Math.atan2(UP.dot(xAxis), UP.dot(yAxis));
     rig.hanger.rotation.z = tilt + swingAngle;
+
+    // Agricultural goods are visible only while this carrier carries payload.
+    rig.produce.visible = payloadKg > 0.001;
 
     // Direction chevron for technical mode. Cart B travels opposite cart A.
     if (direction !== 'none') {
@@ -1430,8 +1188,8 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     drive.motorGroup.rotation.x = state.motorAngle;
     spinWheel(drive.outputGroup, state.bullAngle);
 
-    poseCart(cartA, 'A', state.s, state.trolleyWheelAngle, state.swingAngle, 1, state.direction);
-    poseCart(cartB, 'B', state.sB, state.trolleyWheelAngleB, state.swingAngleB, -1, state.direction);
+    poseCart(cartA, 'A', state.s, state.trolleyWheelAngle, state.swingAngle, 1, state.direction, state.payloadA);
+    poseCart(cartB, 'B', state.sB, state.trolleyWheelAngleB, state.swingAngleB, -1, state.direction, state.payloadB);
 
     // Haul rope texture flow proves the rope is moving: one marker tile per
     // tile-length of rope travel, in the tube travel direction, wrapped to
@@ -1489,6 +1247,7 @@ export function buildRopeway(mats: MaterialSet): RopewayAssembly {
     hangerB,
     cargoB,
     directionArrowB,
+    carriers,
     update,
     setTechnical,
     dispose,

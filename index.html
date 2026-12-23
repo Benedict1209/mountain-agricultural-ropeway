@@ -233,7 +233,7 @@
               <button class="view" data-preset="motor" type="button">Motor / gearbox</button>
               <button class="view" data-preset="bull" type="button">Bull wheel</button>
               <button class="view" data-preset="guides" type="button">Guide wheels (8)</button>
-              <button class="view" data-preset="trolley" type="button">Trolley / hanger</button>
+              <button class="view" data-preset="trolley" type="button">Trolley wheels &amp; track</button>
               <button class="view" data-preset="follow" type="button">Follow carrier</button>
               <button class="view" data-preset="cartA" type="button">Cart A</button>
               <button class="view" data-preset="cartB" type="button">Cart B</button>
@@ -257,6 +257,10 @@
               <button class="view" data-preset="ropeSeparation" type="button">Track vs haul rope</button>
               <button class="view" data-preset="exploded" type="button">Exploded view</button>
               <button class="view" data-preset="counterbalance" type="button">Counterbalancing</button>
+              <button class="view" data-preset="bogie" type="button">Tandem bogie</button>
+              <button class="view" data-preset="haulGrip" type="button">Haul-rope attachment</button>
+              <button class="view" data-preset="suspension" type="button">Suspension linkage</button>
+              <button class="view" data-preset="bothCarriers" type="button">Both carriers</button>
             </div>
             <div class="btn-row two">
               <button id="btn-reset-view" class="ctrl ghost" type="button">Reset view</button>
@@ -362,10 +366,10 @@
           <dl class="facts">
             <div><dt>Site radius</dt><dd>≈ 100 ft / 30.48 m (site boundary, not the ropeway span)</dd></div>
             <div><dt>Wheel-centre span</dt><dd>14.60 m horizontal · 2.45 m rise · 14.80 m along the incline (≈ 47.9 ft)</dd></div>
-            <div><dt>Track-rope lanes</dt><dd>Two stationary parallel ropes at lane offset ±0.45 m from the centreline (lane separation 0.90 m; illustrative, enlarged)</dd></div>
-            <div><dt>Bull / return pitch radius</dt><dd>0.45 m illustrative (matching lane offset), haul-loop length ≈ 32.57 m</dd></div>
+            <div><dt>Track-rope lanes</dt><dd>Two stationary parallel ropes at lane offset ±0.55 m from the centreline (lane separation 1.10 m; illustrative, enlarged)</dd></div>
+            <div><dt>Bull / return pitch radius</dt><dd>0.55 m illustrative (matching lane offset), 3D haul-loop length ≈ 33.14 m</dd></div>
             <div><dt>Mountain height</dt><dd>≈ 3.35 m (≈ 11.0 ft) before local ridges, inside the stated 10–15 ft range</dd></div>
-            <div><dt>Lower terminal</dt><dd>0.90 m deck (≈ 3.0 ft), inside the stated 3–4 ft range</dd></div>
+            <div><dt>Lower terminal</dt><dd>0.92 m deck (≈ 3.0 ft), inside the stated 3–4 ft range</dd></div>
             <div><dt>Waypoint / lower terminal</dt><dd>Illustrative only; no survey, geotech or access data supplied</dd></div>
           </dl>
 
@@ -392,21 +396,25 @@
             budget. The prototype does not price hardware, and no figure here is a quotation.
           </p>
 
-          <h3>Haul-loop and dual-cart geometry (Phase 3A)</h3>
+          <h3>Haul-loop and dual-cart geometry (Phase 3B vertical-dip routing)</h3>
           <p>
-            The source plan shows two guide sheaves with an estimated 19° wrap on a straight carrier leg. A straight lane
-            tangent to two equal wheels at the same offset cannot wrap an intermediate sheave, so the prototype solves a
-            mixed-sense closed loop around the bull wheel, return wheel and two guide sheaves and keeps the two fixed track
-            ropes exactly parallel at v = ±0.45 m (Cart A on lane A, Cart B on lane B). The solved illustrative haul loop is
-            ≈ 32.57 m long with wraps of ≈ 155.2° (bull), 180° (return), −32.6° (guide B) and +57.4° (guide A); these values
-            are computed by the loop solver and asserted in the geometry tests, not copied from the plan. Full derivation:
-            <code>docs/DUAL_CART_GEOMETRY_DERIVATION.md</code>.
+            The prototype solves a mixed-sense closed 3D loop around the bull wheel, the upper return wheel and six
+            vertical-axle downhill guide wheels (two per lane) that form a two-wheel guide in each lane plane, while keeping
+            the two fixed track ropes exactly parallel at v = ±0.55 m (Cart A on lane A, Cart B on lane B). All guide-wheel
+            axles remain vertical (ROPE_V), so every wrap arc lies in the wheel's own vertical plane rather than the
+            horizontal working plane. The solved illustrative haul loop is ≈ 33.14 m long with signed wraps of 180.0°
+            (bull), 180.0° (return) and +20° / −40° / +20° (lane A) and −20° / +40° / −20° (lane B) on the six downhill
+            routing wheels; these values are computed by the solver and asserted in the geometry tests. Verification record:
+            <code>docs/CABLE_ROUTING_VERIFICATION.md</code>.
           </p>
           <p>
             The two carts are mechanically linked only by the counter-moving haul-rope loop: Cart A grips the carry leg at
             lane A while Cart B grips the return leg at lane B, so their travel positions always sum to the lane travel length.
-            Wheels (radius 0.12 m, wheelbase 0.38 m) are deliberately enlarged and clearly illustrative for visibility; the
-            under-rope retention keepers are placeholder geometry. Neither is a final mechanical design. Simulated overspeed
+            Both carriers use one shared builder and the same reference-styled architecture: four vertically oriented grooved
+            trolley wheels on two tandem bogies (two wheels per bogie, horizontal lateral axles), a rigid main connecting frame,
+            two conceptual haul-rope clamp stations, an articulated suspension linkage with equaliser discs, a central hanger and
+            an open-top red-painted steel basket. Illustrative dimensions (groove rolling radius 0.12 m, 0.22 m bogie wheelbase,
+            bogie pivots at ±0.215 m) are presentation values, not a final mechanical design. Simulated overspeed
             protection monitors unscaled line speed (simulated speed ÷ time-scale) against an illustrative 1.25 × nominal
             (0.375 m/s) threshold, so the 4× demo preset does not trip it; the “Simulate overspeed” debug button injects a
             runaway above the threshold and latches a fault until Safety reset. This is software simulation only — no

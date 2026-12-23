@@ -9,7 +9,7 @@
  *
  * PHASE 3B NOTE: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are
  * retained unchanged, but the Phase 3B mechanical refinement adds scope (two
- * spoked bull-wheel assemblies, eight guide wheels, eight individual fixed
+ * spoked bull-wheel assemblies, ten guide wheels, ten individual fixed
  * guide-wheel support assemblies, associated bearings/shafts/hardware and
  * revised structural supports). Those additions are NOT separately priced and
  * no supplier quotations exist. The totals are therefore retained planning
@@ -68,7 +68,7 @@ export const BOM_CATEGORIES: BomCategory[] = [
     includes: [
       'Lower and upper station structural steel frames and bracing (upper deck widened for the Phase 3B guide-wheel supports)',
       'Loading / unloading deck grating and platforms',
-      'Anchor saddles, support posts and eight individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)',
+      'Anchor saddles, support posts and ten individual fixed guide-wheel support assemblies (base plates, pedestal columns, portal yokes, gussets, anchor bolts)',
       'Safety barriers, machine guards and brackets',
     ],
     excludes: ['Concrete foundations (Civil construction)', 'Guide-wheel shafts and bearings (Mechanical transmission)', 'Mechanical drive components (Mechanical transmission)'],
@@ -98,12 +98,12 @@ export const BOM_CATEGORIES: BomCategory[] = [
     id: 'mechanical',
     order: 4,
     name: 'Mechanical transmission',
-    purpose: 'Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and eight guide wheels.',
+    purpose: 'Motor, VFD, coupling, brake, gearbox, shafts, bearings, spoked bull wheels, return wheel and ten guide wheels.',
     includes: [
       'Three-phase motor, VFD and associated power/control cabling within the drive package',
       'Coupling, spring-applied brake and helical-bevel gearbox',
       'Drive shaft, bull/return wheel bearings and housings, and guide-wheel bearings, shafts and housings',
-      'Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and eight spoked grooved/flanged guide wheels',
+      'Two spoked grooved/flanged bull-wheel assemblies (drive + passive return) and ten spoked grooved/flanged guide wheels',
     ],
     excludes: ['Main electrical panel and site supply (Electrical & control systems)', 'Guide-wheel support steelwork and foundations (Structural / Civil)'],
     lowLakh: 1.08,
@@ -115,12 +115,14 @@ export const BOM_CATEGORIES: BomCategory[] = [
     id: 'carrier',
     order: 5,
     name: 'Carrier assembly',
-    purpose: 'Trolley, grooved rollers, haul-rope grip, retention device, hanger and agricultural basket.',
+    purpose:
+      'Reference-styled carrier (identical for Carrier A and Carrier B): four-wheel tandem trolley, haul-rope attachment, articulated suspension, central hanger and red reinforced steel produce basket.',
     includes: [
-      'Trolley frame and two grooved track-rope rollers with bearings',
-      'Adjustable haul-rope grip and retention / anti-derailment hardware',
-      'Hanger, shackle and pivot assembly',
-      'Galvanised cargo basket, securing straps and replaceable liner',
+      'Two heavy-duty tandem bogie frames per carrier with grooved trolley wheels, horizontal axles, bearings and axle retainers (4 wheels per carrier, 8 total)',
+      'Rigid main connecting frame with cross-members, connecting plates, clevis brackets and two bogie pivots',
+      'Two conceptual haul-rope clamp stations per carrier with sag-following straps (grip mechanism unverified)',
+      'Articulated suspension linkage (reinforced brackets, V-arms, equaliser disc, toothed quadrant, apex pin) and central hanger bracket',
+      'Open-top red-painted reinforced steel goods basket with framed panels, corner posts, stiffeners, skids and mounting cross-beam, plus securing straps',
     ],
     excludes: ['Produce payload (not a project cost)', 'Rope grips supplied with rope (Rope system)'],
     lowLakh: 0.42,
@@ -287,8 +289,8 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     id: 'guide-wheels',
     item: 'Guide wheels (downhill routing + uphill support rollers)',
     change:
-      'Replaces two guide sheaves with eight spoked grooved/flanged wheels: four downhill over/under routing wheels (2 per lane) and four uphill straight support rollers (2 per lane)',
-    quantity: '8 wheels (net +6 vs Phase 3A)',
+      'Replaces two guide sheaves with ten spoked grooved/flanged wheels: six downhill vertical-dip routing wheels (3 per lane: entry, bottom, exit, all on vertical ROPE_V axles) and four uphill straight support rollers (2 per lane)',
+    quantity: '10 wheels (net +8 vs Phase 3A)',
     category: 'mechanical',
     basis: 'proposed-addition-unpriced',
     note: 'Additional wheels, flanges and grooved rims are unpriced; to be costed against the retained Mechanical transmission allowance.',
@@ -298,7 +300,7 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     item: 'Individual guide-wheel mechanical support assemblies (stakeholder terminology: transformer)',
     change:
       'New fixed supports — one per guide wheel: base plate, grout pad, anchor bolts, pedestal column, portal yoke, gussets and bearing housing brackets',
-    quantity: '8 assemblies (4 lower + 4 upper)',
+    quantity: '10 assemblies (6 lower + 4 upper)',
     category: 'structural',
     basis: 'proposed-addition-unpriced',
     note: 'Additional fabricated steelwork and fixings are unpriced; to be costed against the retained Structural fabrication allowance. Purely mechanical fixed supports, not electrical transformers.',
@@ -307,8 +309,8 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     id: 'bearings-shafts-hardware',
     item: 'Bearings, shafts and mounting hardware',
     change:
-      'Two bearings and one through shaft per guide wheel (16 guide bearings, 8 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners',
-    quantity: 'Guide supports: 16 bearings, 8 shafts; bull/return: 4 bearings',
+      'Two bearings and one through shaft per guide wheel (20 guide bearings, 10 guide shafts), plus bull/return bearing sets, bearing housings, caps, cover plates, anchor bolts and fasteners',
+    quantity: 'Guide supports: 20 bearings, 10 shafts; bull/return: 4 bearings',
     category: 'mechanical',
     basis: 'proposed-addition-unpriced',
     note: 'Bearing and hardware quantities are not separately priced; exact bearing type and life calculation remain pending.',
@@ -317,8 +319,8 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     id: 'revised-structural-supports',
     item: 'Revised structural supports and station decks',
     change:
-      'Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for four downhill supports and cross-section display stand; eight grouted mounting locations',
-    quantity: '2 station decks + 8 support mounting locations',
+      'Upper deck widened to ≈3.2 m for the four uphill support mounts; lower deck mounts for six downhill vertical-dip supports and cross-section display stand; ten grouted mounting locations',
+    quantity: '2 station decks + 10 support mounting locations',
     category: 'structural',
     basis: 'proposed-addition-unpriced',
     note: 'Steelwork revisions are unpriced pending fabrication drawings and rate analysis.',
@@ -327,7 +329,7 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     id: 'haul-rope-revised',
     item: 'Haul rope (revised closed-loop geometry)',
     change:
-      'Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.15 m with the six-circle over/under downhill route; diameter unchanged (12 mm illustrative)',
+      'Closed-loop length revised from ≈32.57 m (Phase 3A) to ≈33.14 m with the eight-circle 3D vertical-dip downhill route; diameter unchanged (12 mm illustrative)',
     quantity: '1 loop',
     category: 'rope',
     basis: 'affected-existing',
@@ -337,17 +339,37 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
     id: 'guards-revised',
     item: 'Machine guards and brackets (revised)',
     change:
-      'Guard concepts adapted to the spoked bull wheels, eight guide wheels and downhill routing cluster',
+      'Guard concepts adapted to the spoked bull wheels, ten guide wheels and vertical-dip routing cluster',
     quantity: '4 guard concepts (illustrative)',
     category: 'safety',
     basis: 'affected-existing',
     note: 'No separate Phase 3B cost is assigned; aperture, reach and interlock requirements remain subject to risk assessment.',
   },
   {
+    id: 'carrier-trolley-redesign',
+    item: 'Carrier four-wheel tandem trolley and frame (both carriers)',
+    change:
+      'Replaces the two-wheel trolley/placeholder retainer with the reference-styled four-wheel tandem trolley: 8 grooved wheels (4 per carrier) on 4 tandem bogies, 8 horizontal axles with bearings and retainers, 4 bogie pivots and 2 rigid main connecting frames',
+    quantity: '2 identical carriers: 8 wheels, 8 axle/bearing assemblies, 4 bogie frames, 4 pivots, 2 main frames',
+    category: 'mechanical',
+    basis: 'proposed-addition-unpriced',
+    note: 'Unpriced scope inside the retained Carrier assembly allowance; no supplier quotation exists and wheel/grip hardware is not yet selected.',
+  },
+  {
+    id: 'carrier-suspension-basket-redesign',
+    item: 'Haul-rope attachment, articulated suspension, hanger and red steel basket (both carriers)',
+    change:
+      'Replaces the single grip, simple hanger and timber slatted basket with 4 conceptual haul-rope clamp stations and straps, 2 articulated suspension linkages (V-arms, equaliser disc, toothed quadrant, apex pin), 2 central hanger brackets and 2 open-top red-painted reinforced steel baskets with mounting cross-beams',
+    quantity: '2 identical carriers: 4 clamp stations, 2 suspension linkages, 2 hangers, 2 red steel baskets',
+    category: 'mechanical',
+    basis: 'proposed-addition-unpriced',
+    note: 'Unpriced scope inside the retained Carrier assembly allowance; the exact haul-rope grip mechanism is conceptual and unvalidated, and the existing straps/bands are retained.',
+  },
+  {
     id: 'engineering-review-phase3b',
     item: 'Engineering review for Phase 3B scope',
     change:
-      'Additional checks required: bull-wheel rim/groove/flange and spoke design, eight support load paths, over/under routing clearance, guide-wheel bearing life and rope fatigue',
+      'Additional checks required: bull-wheel rim/groove/flange and spoke design, ten support load paths, vertical-dip routing clearance, guide-wheel bearing life and rope fatigue, four-wheel carrier bogie/pivot/suspension strength and haul-rope grip validation',
     quantity: '1 extended review scope',
     category: 'engineering',
     basis: 'existing-allowance',
@@ -362,17 +384,22 @@ export const PHASE_3B_DELTA: Phase3BDeltaRow[] = [
  */
 export const PHASE_3B_UNPRICED: string[] = [
   'Two complete spoked grooved/flanged bull-wheel assemblies (fabrication/casting, machining, balancing)',
-  'Eight spoked grooved/flanged guide wheels (four routing, four support)',
-  'Eight individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)',
+  'Ten spoked grooved/flanged guide wheels (six routing, four support)',
+  'Ten individual fixed guide-wheel mechanical support assemblies (fabricated steelwork, bearing housings, anchor bolts)',
   'Guide-wheel bearings, shafts, seals, fasteners and spare wear parts',
-  'Revised upper/lower deck steelwork and eight grouted mounting locations',
+  'Revised upper/lower deck steelwork and ten grouted mounting locations',
   'Additional guarding for the spoked bull wheels and downhill routing cluster',
   'Freight, erection and alignment labour for the additional wheels and supports',
+  'Eight grooved trolley wheels with sealed bearings, axles, bearing caps and axle retaining hardware (illustrative donor hardware not selected)',
+  'Four tandem bogie frames, four bogie pivots and two welded main connecting frames (fabricated steelwork)',
+  'Four conceptual haul-rope clamp stations with sag-following straps (grip design and rope compatibility unverified)',
+  'Two articulated suspension linkages with equaliser discs, toothed quadrants and pins, two central hanger brackets',
+  'Two red-painted reinforced steel goods baskets with framed panels, skids and mounting cross-beams',
 ];
 
 /** Plain-language budget status shown in the BOM modal and docs. */
 export const PHASE_3B_BUDGET_NOTE =
-  'Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 8 guide wheels, 8 individual support assemblies, bearings/shafts/hardware and revised structural supports) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.';
+  'Phase 3B mechanical refinement: the INR 9.00 / 9.50 / 10.00 lakh planning allowances are retained unchanged. Phase 3B additions (2 bull-wheel assemblies, 10 guide wheels, 10 individual support assemblies, bearings/shafts/hardware, revised structural supports and the redesigned four-wheel tandem carriers with articulated suspension and red steel baskets) are unpriced scope inside those retained envelopes — not supplier quotations and not a fully costed procurement estimate. Final procurement costing is pending.';
 
 /** Format lakhs as a rupee figure without pretending to be a quotation. */
 export function formatLakh(value: number): string {

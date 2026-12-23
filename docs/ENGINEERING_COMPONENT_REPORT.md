@@ -10,10 +10,11 @@ Phase 2 / Phase 3B prototype: the searchable component directory, the 3D inspect
 tour and the preliminary bill of materials. For each entry it records what the component is,
 what it does, how it works, why the concept was chosen, what is still undefined and what must be
 validated before any real build. Phase 3B entries cover the spoked grooved/flanged bull and
-return wheels, eight guide wheels and eight individual fixed guide-wheel support assemblies
-(stakeholder terminology: "transformer").
+return wheels, ten guide wheels and ten individual fixed guide-wheel support assemblies
+(stakeholder terminology: "transformer"), plus the redesigned four-wheel tandem carriers
+(shared builder for Carrier A and Carrier B) with articulated suspension and red steel baskets.
 
-**Registry size:** 57 components across
+**Registry size:** 63 components across
 7 discipline categories (Civil & site, Platforms & structure, Rope system, Drive train, Return & guidance, Carrier, Electrical & safety).
 
 **Status of this document:** illustrative prototype documentation. Nothing here is a certified
@@ -77,30 +78,36 @@ foundation loads and similar values remain deliberately undefined (see
 | 31 | [`return-spokes`](#return-spokes) Return wheel — radial spokes | Return & guidance | mechanical | ILL | Modelled in 3D |
 | 32 | [`return-hub-shaft`](#return-hub-shaft) Return wheel — hub & shaft | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
 | 33 | [`return-support-frame`](#return-support-frame) Return-wheel fixed support frame & bearing brackets | Return & guidance | structural | ILL / ENG | Modelled in 3D |
-| 34 | [`guide-D-A1`](#guide-D-A1) Downhill routing guide wheel D-A1 (over) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 35 | [`guide-D-A2`](#guide-D-A2) Downhill routing guide wheel D-A2 (under) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 36 | [`guide-D-B1`](#guide-D-B1) Downhill routing guide wheel D-B1 (over) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 37 | [`guide-D-B2`](#guide-D-B2) Downhill routing guide wheel D-B2 (under) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 38 | [`guide-U-A1`](#guide-U-A1) Uphill straight support roller U-A1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 39 | [`guide-U-A2`](#guide-U-A2) Uphill straight support roller U-A2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 40 | [`guide-U-B1`](#guide-U-B1) Uphill straight support roller U-B1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 41 | [`guide-U-B2`](#guide-U-B2) Uphill straight support roller U-B2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
-| 42 | [`guide-support-assemblies`](#guide-support-assemblies) Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Return & guidance | structural | ILL / ENG | Modelled in 3D |
-| 43 | [`trolley-wheels`](#trolley-wheels) Grooved / flanged trolley wheels (illustrative enlarged) | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 44 | [`trolley-frame`](#trolley-frame) Trolley frame and axle brackets | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 45 | [`haul-grip`](#haul-grip) Haul-rope grip (clamp) | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 46 | [`retention`](#retention) Trolley retention placeholder (under-rope keeper) | Carrier | carrier | ILL / UNC / ENG | Schematic 3D only |
-| 47 | [`hanger`](#hanger) Hanger assembly and gravity pivot | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 48 | [`cargo-basket`](#cargo-basket) Agricultural cargo basket | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 49 | [`cargo-straps`](#cargo-straps) Cargo securing straps and tie-downs | Carrier | carrier | ILL / ENG | Modelled in 3D |
-| 50 | [`control-panel`](#control-panel) Electrical control panel and operator station | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
-| 51 | [`maintenance-path`](#maintenance-path) Maintenance and porter path | Civil & site | civil | ILL | Modelled in 3D |
-| 52 | [`terrace-crops`](#terrace-crops) Terrace crops and cultivated beds | Civil & site | civil | ILL | Modelled in 3D |
-| 53 | [`limit-switches`](#limit-switches) Travel limit switches and over-travel stops | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
-| 54 | [`overspeed-protection`](#overspeed-protection) Simulated overspeed protection (speed supervision) | Electrical & safety | safety | ILL / UNC / ENG / PVAL | Not separately modelled |
-| 55 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
-| 56 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
-| 57 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
+| 34 | [`guide-D-A1`](#guide-D-A1) Downhill routing guide wheel D-A1 (vertical-dip entry, lane A) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 35 | [`guide-D-A2`](#guide-D-A2) Downhill routing guide wheel D-A2 (vertical-dip bottom, lane A) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 36 | [`guide-D-A3`](#guide-D-A3) Downhill routing guide wheel D-A3 (vertical-dip exit, lane A) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 37 | [`guide-D-B1`](#guide-D-B1) Downhill routing guide wheel D-B1 (vertical-dip entry, lane B) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 38 | [`guide-D-B2`](#guide-D-B2) Downhill routing guide wheel D-B2 (vertical-dip bottom, lane B) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 39 | [`guide-D-B3`](#guide-D-B3) Downhill routing guide wheel D-B3 (vertical-dip exit, lane B) | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 40 | [`guide-U-A1`](#guide-U-A1) Uphill straight support roller U-A1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 41 | [`guide-U-A2`](#guide-U-A2) Uphill straight support roller U-A2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 42 | [`guide-U-B1`](#guide-U-B1) Uphill straight support roller U-B1 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 43 | [`guide-U-B2`](#guide-U-B2) Uphill straight support roller U-B2 | Return & guidance | mechanical | ILL / ENG | Modelled in 3D |
+| 44 | [`guide-support-assemblies`](#guide-support-assemblies) Individual Guide-Wheel Mechanical Support Assembly — stakeholder terminology: transformer. | Return & guidance | structural | ILL / ENG | Modelled in 3D |
+| 45 | [`trolley-wheels`](#trolley-wheels) Grooved trolley wheel | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 46 | [`wheel-axle-bearing`](#wheel-axle-bearing) Wheel axle and bearing | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 47 | [`tandem-bogie`](#tandem-bogie) Tandem bogie frame | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 48 | [`bogie-pivot`](#bogie-pivot) Bogie pivot | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 49 | [`trolley-frame`](#trolley-frame) Main connecting frame | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 50 | [`haul-grip`](#haul-grip) Haul-rope attachment | Carrier | carrier | ILL / UNC / ENG | Schematic 3D only |
+| 51 | [`suspension-linkage`](#suspension-linkage) Articulated suspension linkage | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 52 | [`retention`](#retention) Axle retaining hardware | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 53 | [`hanger`](#hanger) Central hanger | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 54 | [`cargo-basket`](#cargo-basket) Reinforced agricultural goods basket | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 55 | [`cargo-straps`](#cargo-straps) Cargo securing straps and tie-downs | Carrier | carrier | ILL / ENG | Modelled in 3D |
+| 56 | [`control-panel`](#control-panel) Electrical control panel and operator station | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
+| 57 | [`maintenance-path`](#maintenance-path) Maintenance and porter path | Civil & site | civil | ILL | Modelled in 3D |
+| 58 | [`terrace-crops`](#terrace-crops) Terrace crops and cultivated beds | Civil & site | civil | ILL | Modelled in 3D |
+| 59 | [`limit-switches`](#limit-switches) Travel limit switches and over-travel stops | Electrical & safety | electrical | ILL / ENG | Schematic 3D only |
+| 60 | [`overspeed-protection`](#overspeed-protection) Simulated overspeed protection (speed supervision) | Electrical & safety | safety | ILL / UNC / ENG / PVAL | Not separately modelled |
+| 61 | [`emergency-stop`](#emergency-stop) Emergency-stop station (E-stop) | Electrical & safety | safety | UPR / ILL / ENG / PVAL | Schematic 3D only |
+| 62 | [`earthing`](#earthing) Earthing and bonding system | Electrical & safety | electrical | ILL / ENG / PVAL | Schematic 3D only |
+| 63 | [`machine-guards`](#machine-guards) Machine guards and nip-point protection | Platforms & structure | safety | ILL / ENG | Schematic 3D only |
 
 ## 5. Component detail
 
@@ -432,15 +439,15 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG / PVAL |
 | 3D status | Modelled in 3D |
 | Scene selectors | `haul-rope` |
-| Quantity | 1 closed haul loop, computed illustrative length ≈ 33.15 m and diameter 12 mm (scene value only); bull wrap ≈ 194.1°, return wrap 180.0°, routing-guide wraps ≈ −35.7° / +28.1° / +23.2° / −29.6° |
+| Quantity | 1 closed haul loop, computed illustrative length ≈ 33.14 m and diameter 12 mm (scene value only); bull wrap ≈ 180.0°, return wrap 180.0°, vertical-dip routing-guide wraps ≈ +20.0° / −40.0° / +20.0° (lane A) and −20.0° / +40.0° / −20.0° (lane B) about +v |
 
 **Function.** Transmits drive force to both cart grips: Cart A clamps the carry leg at lane A and Cart B clamps the return leg at lane B, so they move in opposite directions.
 
-**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and four mixed-sense routing guide wheels redirect the legs, the four uphill support rollers carry the straight spans with zero wrap, and each cart grips its own leg at its own lane.
+**Principle of operation.** Friction between the bull wheel and rope (Euler–Eytelwein capstan action) pulls the closed loop; the return wheel and six mixed-sense vertical-dip routing guide wheels redirect the legs in three-dimensional space (entering and leaving tangentially at w = 0 while dipping below the working plane between the wheels), the four uphill support rollers carry the straight spans with zero wrap, and each cart grips its own leg at its own lane.
 
 **Why this concept.** A galvanised 6×36 IWRC rope is flexible over the guide sheaves, widely available and repairable, making it a practical candidate for a small slow-speed drive.
 
-**Specification status.** Loop length, piece topology and wrap angles are computed from the illustrative layout and unit-tested. Rope diameter, tension and drive friction are provisional. The over/under downhill routing is conceptual and follows the stakeholder sketch pending engineering validation.
+**Specification status.** Loop length, piece topology and wrap angles are computed from the 3D illustrative layout and unit-tested. Rope diameter, tension and drive friction are provisional. The vertical-dip downhill routing is conceptual and follows the stakeholder sketch pending engineering validation.
 
 **Budget allowance.** ₹1.03 L–1.17 (target ₹1.10 L) · Rope system allowance (preliminary)
 
@@ -780,8 +787,8 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `trolley-bearing`, `support-bull-bearing-lower`, `support-bull-bearing-upper`, `support-return-bearing-lower`, `support-return-bearing-upper`, `support-D-A1-bearing-lower`, `support-D-A1-bearing-upper`, `support-D-A2-bearing-lower`, `support-D-A2-bearing-upper`, `support-D-B1-bearing-lower`, `support-D-B1-bearing-upper`, `support-D-B2-bearing-lower`, `support-D-B2-bearing-upper`, `support-U-A1-bearing-lower`, `support-U-A1-bearing-upper`, `support-U-A2-bearing-lower`, `support-U-A2-bearing-upper`, `support-U-B1-bearing-lower`, `support-U-B1-bearing-upper`, `support-U-B2-bearing-lower`, `support-U-B2-bearing-upper` |
-| Quantity | Illustrative bearings in drive shaft, both bull-wheel bearings, both return-wheel bearings, two per guide-wheel support assembly (16) and trolley rollers |
+| Scene selectors | `trolley-bearing`, `support-bull-bearing-lower`, `support-bull-bearing-upper`, `support-return-bearing-lower`, `support-return-bearing-upper`, `support-D-A1-bearing-lower`, `support-D-A1-bearing-upper`, `support-D-A2-bearing-lower`, `support-D-A2-bearing-upper`, `support-D-A3-bearing-lower`, `support-D-A3-bearing-upper`, `support-D-B1-bearing-lower`, `support-D-B1-bearing-upper`, `support-D-B2-bearing-lower`, `support-D-B2-bearing-upper`, `support-D-B3-bearing-lower`, `support-D-B3-bearing-upper`, `support-U-A1-bearing-lower`, `support-U-A1-bearing-upper`, `support-U-A2-bearing-lower`, `support-U-A2-bearing-upper`, `support-U-B1-bearing-lower`, `support-U-B1-bearing-upper`, `support-U-B2-bearing-lower`, `support-U-B2-bearing-upper` |
+| Quantity | Illustrative bearings in drive shaft, both bull-wheel bearings, both return-wheel bearings, two per guide-wheel support assembly (20) and trolley rollers |
 
 **Function.** Supports rotating shafts and wheels with low friction while locating them axially and radially.
 
@@ -809,7 +816,7 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `support-bull-bearing-cap`, `support-return-bearing-cap`, `support-D-A1-bearing-cap`, `support-D-A2-bearing-cap`, `support-D-B1-bearing-cap`, `support-D-B2-bearing-cap`, `support-U-A1-bearing-cap`, `support-U-A2-bearing-cap`, `support-U-B1-bearing-cap`, `support-U-B2-bearing-cap` |
+| Scene selectors | `support-bull-bearing-cap`, `support-return-bearing-cap`, `support-D-A1-bearing-cap`, `support-D-A2-bearing-cap`, `support-D-A3-bearing-cap`, `support-D-B1-bearing-cap`, `support-D-B2-bearing-cap`, `support-D-B3-bearing-cap`, `support-U-A1-bearing-cap`, `support-U-A2-bearing-cap`, `support-U-B1-bearing-cap`, `support-U-B2-bearing-cap` |
 | Quantity | Two bearing housings per bull/return wheel and per guide-wheel support assembly (illustrative, 20 total) plus trolley roller bearings |
 
 **Function.** Locates and protects the bearing, carries loads into the fixed support frame and keeps lubricant in / contaminants out.
@@ -838,11 +845,11 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `bull-rim` |
-| Quantity | 1 drive bull wheel rim (illustrative pitch radius 0.55 m, 194.1° computed wrap; spoke count and proportions are scene assumptions) |
+| Quantity | 1 drive bull wheel rim (illustrative pitch radius 0.55 m, 180.0° computed wrap; spoke count and proportions are scene assumptions) |
 
 **Function.** Drives the haul rope by friction and sets the rope speed from its rotational speed; the groove seats the 12 mm rope at the pitch radius.
 
-**Principle of operation.** The rope wraps 194.1° around the rim; groove contact produces capstan friction so rotating the wheel pulls the carry leg and feeds the return leg at the same rope speed. The groove bottom sits one rope radius below the pitch radius so the rope seats without intersecting the wheel.
+**Principle of operation.** The rope wraps 180.0° around the rim; groove contact produces capstan friction so rotating the wheel pulls the carry leg and feeds the return leg at the same rope speed. The groove bottom sits one rope radius below the pitch radius so the rope seats without intersecting the wheel.
 
 **Why this concept.** A dedicated spoked steel bull wheel with a machined groove gives a durable, inspectable traction surface and suits the inclined-shaft drive layout.
 
@@ -1146,7 +1153,7 @@ foundation loads and similar values remain deliberately undefined (see
 - Tensioning interface review
 - Access and guarding
 
-#### guide-D-A1 — Downhill routing guide wheel D-A1 (over)
+#### guide-D-A1 — Downhill routing guide wheel D-A1 (vertical-dip entry, lane A)
 
 | Field | Value |
 | --- | --- |
@@ -1155,15 +1162,15 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-D-A1-wheel` |
-| Quantity | 1 routing guide wheel D-A1 (downhill, lane A, over, wrap ≈ −35.7°) |
+| Quantity | 1 routing guide wheel D-A1 (downhill, lane A, vertical-dip entry, wrap ≈ +20.0°) |
 
-**Function.** First lane-A routing wheel: guides the moving haul rope over the top (+v side) and turns it down toward D-A2 before the long uphill carry lane.
+**Function.** First lane-A vertical-dip routing wheel: receives the haul rope along +u at the top contact (w = 0) and deflects it downward into the lane-A dip toward D-A2.
 
-**Principle of operation.** The rope wraps ≈35.7° clockwise (sense −1) over the wheel rim; the wheel spins independently at rope speed / radius (0.55/0.14 ≈ 3.93× bull-wheel speed).
+**Principle of operation.** The rope wraps +20.0° right-handed about +v (sense +1) while the wheel spins independently at rope speed / radius; entry contact is exactly tangent to the straight span at w = 0.
 
-**Why this concept.** A grooved/flanged routing wheel gives a defined, inspectable bend in the over/under downhill route from the stakeholder sketch without wrapping the stationary track rope.
+**Why this concept.** A grooved/flanged routing wheel in the vertical lane plane gives a defined, inspectable bend that keeps the rope in the wheel groove while clearing the stationary track rope above.
 
-**Specification status.** Scene geometry illustrative; wrap solved numerically from the closed loop. Manufacturing tolerances and rope fatigue design pending.
+**Specification status.** Scene geometry illustrative; wrap and contacts solved from the closed 3D loop. Manufacturing tolerances and rope fatigue design pending.
 
 **Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
 
@@ -1172,10 +1179,10 @@ foundation loads and similar values remain deliberately undefined (see
 **Validation still required.**
 - Rope D:d fatigue check and contact pressure
 - Shaft and bearing load calculation
-- Over/under routing clearance validation against the sketch
+- Vertical-dip routing clearance validation
 - Guard and support stiffness
 
-#### guide-D-A2 — Downhill routing guide wheel D-A2 (under)
+#### guide-D-A2 — Downhill routing guide wheel D-A2 (vertical-dip bottom, lane A)
 
 | Field | Value |
 | --- | --- |
@@ -1184,13 +1191,13 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-D-A2-wheel` |
-| Quantity | 1 routing guide wheel D-A2 (downhill, lane A, under, wrap ≈ +28.1°) |
+| Quantity | 1 routing guide wheel D-A2 (downhill, lane A, vertical-dip bottom, wrap ≈ −40.0°) |
 
-**Function.** Second lane-A routing wheel: receives the rope from D-A1, carries it under the wheel (−v side) and exits exactly tangent onto the straight uphill carry lane at v = −0.55 m.
+**Function.** Middle lane-A vertical-dip wheel: turns the descending rope around the −w underside of the wheel and sends it rising toward D-A3.
 
-**Principle of operation.** The rope wraps ≈28.1° counter-clockwise (sense +1) under the rim; the wheel spins independently at rope speed / radius.
+**Principle of operation.** The rope wraps −40.0° about +v (sense −1) beneath the wheel centre; the wheel spins independently at rope speed / radius in the opposite sense to D-A1.
 
-**Why this concept.** Completes the over/under lane-A route while guaranteeing a straight tangent exit into the long carry span.
+**Why this concept.** Completes the three-wheel vertical dip that returns the rope to the same w = 0 line and heading without a spline or sideways deflection.
 
 **Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
 
@@ -1201,10 +1208,39 @@ foundation loads and similar values remain deliberately undefined (see
 **Validation still required.**
 - Rope D:d fatigue check
 - Shaft and bearing load calculation
-- Over/under routing clearance validation
+- Vertical-dip routing clearance validation
 - Guard and support stiffness
 
-#### guide-D-B1 — Downhill routing guide wheel D-B1 (over)
+#### guide-D-A3 — Downhill routing guide wheel D-A3 (vertical-dip exit, lane A)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-A3-wheel` |
+| Quantity | 1 routing guide wheel D-A3 (downhill, lane A, vertical-dip exit, wrap ≈ +20.0°) |
+
+**Function.** Last lane-A vertical-dip routing wheel: receives the rising rope from D-A2 and exits at the top contact exactly tangent onto the straight uphill carry lane at w = 0.
+
+**Principle of operation.** The rope wraps +20.0° about +v (sense +1) and leaves along +u at w = 0; the wheel spins independently at rope speed / radius.
+
+**Why this concept.** Guarantees a straight tangent exit into the long carry span while completing the vertical dip.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check
+- Shaft and bearing load calculation
+- Vertical-dip routing clearance validation
+- Guard and support stiffness
+
+#### guide-D-B1 — Downhill routing guide wheel D-B1 (vertical-dip entry, lane B)
 
 | Field | Value |
 | --- | --- |
@@ -1213,13 +1249,13 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-D-B1-wheel` |
-| Quantity | 1 routing guide wheel D-B1 (downhill, lane B, over, wrap ≈ +23.2°) |
+| Quantity | 1 routing guide wheel D-B1 (downhill, lane B, vertical-dip entry, wrap ≈ −20.0°) |
 
-**Function.** First lane-B routing wheel on the return leg: receives the rope from the straight downhill lane and carries it over the +v side toward D-B2.
+**Function.** First lane-B vertical-dip routing wheel on the return leg: receives the rope from the straight downhill lane along −u at the top contact (w = 0) and deflects it toward D-B2.
 
-**Principle of operation.** The rope wraps ≈23.2° counter-clockwise (sense +1) over the rim; the wheel spins independently at rope speed / radius.
+**Principle of operation.** The rope wraps −20.0° about +v (sense −1) and enters tangent to the straight span at w = 0; the wheel spins independently at rope speed / radius.
 
-**Why this concept.** Mirrors the lane-A over/under routing on the return lane so both lanes follow the sketch concept.
+**Why this concept.** Mirrors the lane-A vertical dip on the return lane so both lanes follow the same coherent 3D routing.
 
 **Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
 
@@ -1230,10 +1266,10 @@ foundation loads and similar values remain deliberately undefined (see
 **Validation still required.**
 - Rope D:d fatigue check
 - Shaft and bearing load calculation
-- Over/under routing clearance validation
+- Vertical-dip routing clearance validation
 - Guard and support stiffness
 
-#### guide-D-B2 — Downhill routing guide wheel D-B2 (under)
+#### guide-D-B2 — Downhill routing guide wheel D-B2 (vertical-dip bottom, lane B)
 
 | Field | Value |
 | --- | --- |
@@ -1242,13 +1278,13 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `guide-D-B2-wheel` |
-| Quantity | 1 routing guide wheel D-B2 (downhill, lane B, under, wrap ≈ −29.6°) |
+| Quantity | 1 routing guide wheel D-B2 (downhill, lane B, vertical-dip bottom, wrap ≈ +40.0°) |
 
-**Function.** Second lane-B routing wheel: carries the rope under the wheel and returns it to the drive bull wheel.
+**Function.** Middle lane-B vertical-dip wheel: turns the descending rope around the −w underside and sends it rising toward D-B3 and the bull wheel.
 
-**Principle of operation.** The rope wraps ≈29.6° clockwise (sense −1) under the rim; the wheel spins independently at rope speed / radius.
+**Principle of operation.** The rope wraps +40.0° about +v (sense +1) beneath the wheel centre; the wheel spins independently at rope speed / radius in the opposite sense to D-B1.
 
-**Why this concept.** Completes the lane-B over/under route back to the bull wheel, matching the sketch.
+**Why this concept.** Completes the lane-B three-wheel vertical dip while keeping the loop closed and the track rope clear.
 
 **Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
 
@@ -1259,7 +1295,36 @@ foundation loads and similar values remain deliberately undefined (see
 **Validation still required.**
 - Rope D:d fatigue check
 - Shaft and bearing load calculation
-- Over/under routing clearance validation
+- Vertical-dip routing clearance validation
+- Guard and support stiffness
+
+#### guide-D-B3 — Downhill routing guide wheel D-B3 (vertical-dip exit, lane B)
+
+| Field | Value |
+| --- | --- |
+| Discipline | Return & guidance |
+| BOM group | mechanical — ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `guide-D-B3-wheel` |
+| Quantity | 1 routing guide wheel D-B3 (downhill, lane B, vertical-dip exit, wrap ≈ −20.0°) |
+
+**Function.** Last lane-B vertical-dip routing wheel: receives the rising rope from D-B2 and exits at the top contact exactly tangent to the straight lane toward the bull wheel (−u, w = 0).
+
+**Principle of operation.** The rope wraps −20.0° about +v (sense −1) and leaves along −u at w = 0; the wheel spins independently at rope speed / radius.
+
+**Why this concept.** Returns the lane-B rope to the exact w = 0 line and heading required by the bull-wheel tangent.
+
+**Specification status.** Scene geometry illustrative; wrap solved numerically. Manufacturing tolerances and rope fatigue design pending.
+
+**Budget allowance.** ₹1.08 L–1.22 (target ₹1.15 L) · Mechanical transmission allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — drive sizing, torque and bearing life calculations pending.
+
+**Validation still required.**
+- Rope D:d fatigue check
+- Shaft and bearing load calculation
+- Vertical-dip routing clearance validation
 - Guard and support stiffness
 
 #### guide-U-A1 — Uphill straight support roller U-A1
@@ -1386,14 +1451,14 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | structural — ₹1.27 L–1.43 (target ₹1.35 L) · Structural fabrication allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `support-D-A1-static`, `support-D-A2-static`, `support-D-B1-static`, `support-D-B2-static`, `support-U-A1-static`, `support-U-A2-static`, `support-U-B1-static`, `support-U-B2-static` |
-| Quantity | 8 individual fixed support assemblies total: 4 downhill routing (D-A1, D-A2, D-B1, D-B2) + 4 uphill straight (U-A1, U-A2, U-B1, U-B2); each has 2 bearing housings, 1 shaft, 3 base plates and anchor bolts (illustrative) |
+| Scene selectors | `support-D-A1-static`, `support-D-A2-static`, `support-D-A3-static`, `support-D-B1-static`, `support-D-B2-static`, `support-D-B3-static`, `support-U-A1-static`, `support-U-A2-static`, `support-U-B1-static`, `support-U-B2-static` |
+| Quantity | 10 individual fixed support assemblies total: 6 downhill vertical-dip routing (D-A1, D-A2, D-A3, D-B1, D-B2, D-B3) + 4 uphill straight (U-A1, U-A2, U-B1, U-B2); each has 2 bearing housings, 1 shaft, 3 base plates and anchor bolts (illustrative) |
 
 **Function.** Holds each guide wheel’s shaft and bearings in a fixed position relative to the station deck while allowing only the grooved/flanged wheel to rotate freely with the haul rope.
 
-**Principle of operation.** The wheel is mounted on a shaft carried by two bearings in fixed housings: the lower housing sits on a pedestal column from the base plate, and the upper housing hangs from the portal cross-beam. The static frame carries rope contact loads in bending and shear into the deck anchor bolts. Nothing tilts, slides, hydraulically adjusts, self-balances or is powered — the support group never rotates or moves.
+**Principle of operation.** The wheel is mounted on a shaft carried by two bearings in fixed housings. The static frame carries rope contact loads in bending and shear into the deck anchor bolts. Nothing tilts, slides, hydraulically adjusts, self-balances or is powered — the support group never rotates or moves.
 
-**Why this concept.** Individual fixed supports match the stakeholder sketch (two supported wheels per side at each terminal) and give each guide wheel a clear, inspectable, replaceable mounting with no shared mechanism that could misalign neighbours.
+**Why this concept.** Individual fixed supports match the stakeholder sketch and give each guide wheel a clear, inspectable, replaceable mounting with no shared mechanism that could misalign neighbours.
 
 **Specification status.** Conceptual illustrative geometry only. No tilting, hydraulic, powered or self-balancing function exists or is intended. Structural capacity, stiffness, weld fatigue, anchor design and alignment tolerances are undefined.
 
@@ -1402,7 +1467,7 @@ foundation loads and similar values remain deliberately undefined (see
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — fabrication drawings and steel rate analysis pending.
 
 **Validation still required.**
-- Structural load path, stiffness and anchor-bolt design for all 8 supports
+- Structural load path, stiffness and anchor-bolt design for all 10 supports
 - Weld and bracket fatigue check
 - Bearing alignment tolerance and shimming method
 - Clearance to rotating wheels, ropes and decks
@@ -1410,7 +1475,7 @@ foundation loads and similar values remain deliberately undefined (see
 
 ### 5.6 Carrier
 
-#### trolley-wheels — Grooved / flanged trolley wheels (illustrative enlarged)
+#### trolley-wheels — Grooved trolley wheel
 
 | Field | Value |
 | --- | --- |
@@ -1419,27 +1484,27 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `trolley-wheel` |
-| Quantity | 4 wheels total (2 per cart × 2 carts; illustrative enlarged wheelbase 0.38 m, radius 0.12 m) — placeholder dimensions, not final hardware |
+| Quantity | 8 wheels total (4 per carrier × 2 identical carriers; 2 wheels per bogie, 2 bogies per carrier) — illustrative dimensions, not final hardware |
 
-**Function.** Carry each cart frame and payload along its lane’s track rope with low rolling resistance while the flanges and groove keep the rope located.
+**Function.** Carry the carrier and its payload along its lane’s fixed track rope with low rolling resistance; the machined circular groove matches the track rope and the side flanges keep the rope centred in the groove.
 
-**Principle of operation.** Each grooved rim matches the track-rope diameter; rolling contact converts cart translation into rotation (angle = travel / radius; cart B rotates in the opposite sense because it travels counter to cart A). Raised flanges and placeholder keepers keep the rope seated.
+**Principle of operation.** Each wheel rotates about a horizontal lateral axle while its groove rests on the actual track rope (wheel centre sits groove radius + rope radius = 0.132 m from the rope centreline, following slope and sag). Rolling without slip gives wheel angle = travel / effective rolling radius; the wheel reverses when travel reverses and does not spin when the carrier is at rest. Wheels spin on stationary track ropes only and are mechanically distinct from the ten stationary guide wheels.
 
-**Why this concept.** Two enlarged flanged wheels per cart spread load, make the rolling kinematics clearly visible for teaching, and are simple to inspect and replace; the enlarged radius and wheelbase are illustrative presentation choices, not hardware selections.
+**Why this concept.** Four grooved wheels in two tandem bogies follow the reference agricultural carrier photograph, share load over four rope contact points and keep pitch stability on the inclined, sagging track rope better than a two-wheel trolley.
 
-**Specification status.** Scene geometry is illustrative and enlarged for visibility. Wheel load, contact stress, bearing life, groove profile and final gauge are not designed.
+**Specification status.** Illustrative presentation geometry only. Wheel load, contact stress, groove profile, bearing life and final diameter are not designed or certified.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Wheel contact stress and fatigue check
-- Bearing load/life and seal specification
-- Groove profile match to selected track rope
-- Final wheel diameter/gauge selection and cart stability check
+- Wheel–rope contact stress and groove wear check for the 200 kg design target per carrier
+- Bearing load, life and seal specification
+- Groove profile match to the selected track rope and flange clearance check
+- Wheel diameter and rolling-radius calibration against measured travel
 
-#### trolley-frame — Trolley frame and axle brackets
+#### wheel-axle-bearing — Wheel axle and bearing
 
 | Field | Value |
 | --- | --- |
@@ -1447,28 +1512,28 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `trolley-body`, `trolley-cap`, `trolley-frame-member`, `trolley-bracket`, `trolley-marker` |
-| Quantity | 2 trolley frames (one per cart) with two axle brackets and hanger pivot (illustrative length 0.58 m) |
+| Scene selectors | `trolley-axle-assembly` |
+| Quantity | 8 axle and bearing assemblies total (4 per carrier: 2 per bogie × 2 bogies), each with one axle pin, two bearings, two caps and fasteners (illustrative) |
 
-**Function.** Holds each cart’s wheels and grip in correct relative positions and transfers its payload to its track rope.
+**Function.** Supports each grooved wheel for rotation about a horizontal lateral axis and transfers wheel loads from the axle pin into the bogie side plates while locating the wheel centrally in the bogie.
 
-**Principle of operation.** Payload hangs from the pivot; the frame spans between wheels, creating a couple that shares load and keeps the grip aligned with that cart’s haul-rope leg below.
+**Principle of operation.** Each axle pin spans the two bogie side plates; the wheel hub rotates on bearings seated in the side plates with the wheel web and hub clamped on the pin. The axle axis is horizontal and lateral (normal to the travel plane) so the wheel disc stays vertical and rolls along the rope.
 
-**Why this concept.** A simple welded or bolted steel frame is stiff, fabricable and lets the two rollers, grip and hanger be adjusted independently.
+**Why this concept.** Separate bearings in both side plates give a stiff, simply supported axle with low friction, keep the wheel square to the rope and allow wheel removal without cutting the bogie frame.
 
-**Specification status.** Visual fabrication only. Stress, weld fatigue, pivot wear and mass are undefined.
+**Specification status.** Illustrative geometry only. Axle bending stress, bearing life, fit tolerances and seal grade are undefined.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Frame stress and weld fatigue analysis
-- Pivot pin and bracket bearing stress
-- Weight optimisation vs stiffness
-- Galvanising / coating detail
+- Axle bending and shear check under wheel load plus dynamic factor
+- Bearing life (L10) and static load rating for the 200 kg design target per carrier
+- Fit, tolerance and bearing cap sealing specification
+- Maintenance and replacement procedure
 
-#### haul-grip — Haul-rope grip (clamp)
+#### tandem-bogie — Tandem bogie frame
 
 | Field | Value |
 | --- | --- |
@@ -1476,28 +1541,86 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `grip-arm`, `haul-grip`, `grip-handle` |
-| Quantity | 2 grips total (one per cart, clamping its lane’s haul-rope leg 0.38 m below the track rope at the same rope station) |
+| Scene selectors | `tandem-bogie-frame` |
+| Quantity | 4 tandem bogie frames total (2 per carrier × 2 carriers; 0.22 m wheelbase, 0.4 m frame length, 0.185 m frame height, 0.092 m side-plate spacing — illustrative) |
 
-**Function.** Transfers haul-rope pull to each cart without damaging the rope, so the two carts move in synchronized counter-motion.
+**Function.** Carry a pair of trolley wheels, spread payload between the two wheels of the pair and pitch about its central pivot so both wheels stay in contact with the sloping, sagging track rope.
 
-**Principle of operation.** Clamping jaws press on the haul rope under controlled bolt preload, generating friction (and/or controlled indentation) sufficient to transmit the required pull.
+**Principle of operation.** A rigid fabricated side-plate frame holds two wheel axles at fixed spacing. The frame pivots at its centre on the main connecting frame, so the two-wheel bogie equalises load between its wheels as rope slope and sag change along the span.
 
-**Why this concept.** A bolted split clamp is simple, adjustable and replaceable; it allows the rope to be inspected and the grip to be released for maintenance.
+**Why this concept.** The reference photograph shows two tandem bogies of two wheels each; a two-wheel equalising bogie gives each wheel a defined share of load and lets the four-wheel trolley follow rope curvature without twisting the main frame.
 
-**Specification status.** Visual clamp only. Required grip force, slip margin and rope-damage limits are undefined.
+**Specification status.** Visual fabrication geometry only. Stress, weld fatigue, pivot wear and mass are undefined; not a fabrication drawing.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Required pull and friction / grip-force calculation
-- Rope contact pressure and wire-damage check
-- Bolt preload, locking and inspection procedure
-- Slip test during commissioning
+- Frame stress and weld fatigue analysis for the design target payload plus dynamic factor
+- Pivot lug and side-plate bearing stress check
+- Axle bore alignment tolerance and fabrication jig
+- Coating, drainage and mass review
 
-#### retention — Trolley retention placeholder (under-rope keeper)
+#### bogie-pivot — Bogie pivot
+
+| Field | Value |
+| --- | --- |
+| Discipline | Carrier |
+| BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `bogie-pivot`, `bogie-pivot-pin`, `bogie-pivot-washer`, `bogie-pivot-nut` |
+| Quantity | 4 bogie pivots total (2 per carrier), each with one pivot pin, pivot lug, thrust washer and locknut (illustrative) |
+
+**Function.** Join each two-wheel bogie to the main connecting frame and let the bogie pitch about a lateral horizontal axis so its two wheels share load and stay on the rope.
+
+**Principle of operation.** A close-fit steel pin forms a simple revolute joint about the lateral axis. The bogie rotates freely on the pin; a thrust washer and locknut keep the joint seated while allowing pitch articulation as rope slope and sag vary.
+
+**Why this concept.** A single central pin per bogie is simple, visible and mechanically sufficient for an equalising two-wheel bogie; it matches the pivot connections visible in the reference photograph.
+
+**Specification status.** Illustrative geometry only. Pin shear, bearing pressure, wear life and locking method are undefined.
+
+**Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
+
+**Validation still required.**
+- Pivot pin double-shear and bearing pressure check
+- Wear allowance and bushing selection
+- Positive locking method and torque specification
+- Pitch range and articulation clearance check
+
+#### trolley-frame — Main connecting frame
+
+| Field | Value |
+| --- | --- |
+| Discipline | Carrier |
+| BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `main-frame` |
+| Quantity | 2 main connecting frames total (1 per carrier), each 0.5 m long × 0.15 m wide × 0.075 m deep with two side beams, connecting plates, two cross-members, clevis cheeks, gussets and bolts (illustrative) |
+
+**Function.** Connect the two tandem bogies into one four-wheel trolley, hold the bogie pivots at fixed spacing and transfer the suspended basket load from the central suspension to both bogies.
+
+**Principle of operation.** A rigid welded frame spans between the two bogie pivot pins. Each bogie pitches on its pivot to follow rope slope and sag, while the main frame sets the bogie spacing and carries a clevis at each end for the reinforced suspension brackets.
+
+**Why this concept.** A rigid steel connecting frame gives a direct, symmetric load path from the central suspension to both bogies, keeps the four-wheel wheelbase fixed and matches the channel/plate frame visible under the bogies in the reference photograph.
+
+**Specification status.** Visual fabrication geometry only. Bending, torsional stiffness, weld fatigue and mass are undefined.
+
+**Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
+
+**Validation still required.**
+- Bending, torsion and weld fatigue analysis under the 200 kg design target plus dynamic factor
+- Clevis and pivot lug stress check
+- Clearance check to the upper stop guide wheel at full travel
+- Fabrication and coating specification
+
+#### haul-grip — Haul-rope attachment
 
 | Field | Value |
 | --- | --- |
@@ -1505,28 +1628,28 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
 | Classification | ILL / UNC / ENG |
 | 3D status | Schematic 3D only |
-| Scene selectors | `retainer-plate`, `retainer-bolt` |
-| Quantity | 4 placeholder retainer plate sets (2 wheels per cart × 2 carts) — geometry illustrative and unresolved |
+| Scene selectors | `haul-rope-attachment` |
+| Quantity | 4 clamp stations total (2 per carrier × 2 carriers), each with upper and lower jaws, two cheeks, four bolts and a sag-following vertical strap (illustrative) |
 
-**Function.** Illustrates where a hold-down / anti-derailment device would sit below each track rope so the rope stays captured in the wheel groove if a cart is lifted or unloaded dynamically.
+**Function.** Transfers haul-rope pull from each lane’s moving haul-rope leg to the carrier so the two identical carriers move in synchronised opposite directions. The stationary track rope above supports the carrier; the moving haul rope below only pulls it.
 
-**Principle of operation.** A keeper plate below the rope with a clear running gap limits upward rope escape while allowing normal rolling; the current gap, thickness and width are placeholder scene values, not a mechanical design.
+**Principle of operation.** Clamp jaws straddle the moving haul rope and are intended to grip it by controlled preload generating friction; the strap hangs from the bogie underside and follows the rope sag, so the jaws stay centred on the haul rope through the span. The rope is not shown passing through solid structure: the model leaves an open jaw gap around it with no solid penetration.
 
-**Why this concept.** A simple mechanical keeper is a passive, fail-safe addition against derailment; in Phase 3A it is deliberately left as clearly-labelled placeholder geometry pending the final offset retention detail.
+**Why this concept.** Two clamp stations, one under each bogie, match the two vertical straps and red clamp blocks seen in the reference photograph and divide the pull between two attachment points.
 
-**Specification status.** Placeholder geometry only. Capture load, running gap, thickness, offset retention detail and locking method are undefined and deferred to Phase 3B.
+**Specification status.** Conceptual and schematic only. Required grip force, slip margin, rope-damage limits and strap strength are undefined; the attachment is not a validated rope grip.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Final offset retention / anti-derailment detail definition
-- Derailment / uplift scenario review
-- Keeper clearance and strength check
-- Fastener locking and debris management
+- Required pull, friction and grip-force calculation
+- Rope contact pressure and wire-damage check with the rope supplier
+- Strap and bolt strength under pull plus dynamic factor
+- Slip test during commissioning and torque inspection procedure
 
-#### hanger — Hanger assembly and gravity pivot
+#### suspension-linkage — Articulated suspension linkage
 
 | Field | Value |
 | --- | --- |
@@ -1534,28 +1657,86 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `hanger-bar`, `hanger-shackle`, `hanger-yoke`, `hanger-pivot` |
-| Quantity | 2 hanger assemblies (one per cart; illustrative hanger length 0.26 m below pivot) |
+| Scene selectors | `suspension-linkage` |
+| Quantity | 2 suspension linkages total (1 per carrier): 2 reinforced brackets, 2 upper pivot pins, 2 V-arms, 1 equaliser disc with toothed plates, 1 curved toothed quadrant and 1 apex pin each (illustrative) |
 
-**Function.** Keeps the basket hanging approximately vertical under gravity while allowing controlled swing as the carrier accelerates and brakes.
+**Function.** Carries the basket load from the main connecting frame down to the central hanger pin, shares load between the two arms and the curved toothed quadrant, and lets the suspended assembly articulate while the basket stays gravity-aligned.
 
-**Principle of operation.** A pin pivot lets the hanger rotate relative to the inclined trolley; gravity restores it toward vertical, and damping limits oscillation like a pendulum.
+**Principle of operation.** Two upper pivot pins connect the V-arms to the reinforced brackets under the main frame; the arms meet at the apex pin 0.425 m below the track rope centreline. A toothed equaliser disc and toothed curved quadrant are shown as an equalising and locking detail in the manner of the reference photograph. The central hanger pivots on the apex pin so the basket keeps hanging vertically.
 
-**Why this concept.** A positive pin-and-shackle hanger keeps the load hanging naturally below the trolley and makes the swing behaviour visible and testable.
+**Why this concept.** The reference photograph shows an articulated V-linkage with a large circular equaliser plate and a curved toothed quadrant rather than a plain vertical rod; reproducing this arrangement gives a mechanically coherent, inspectable load path from the frame to the hanger.
 
-**Specification status.** Motion and geometry are illustrative. Pin, shackle and yoke strength pending payload and dynamic-load calculation.
+**Specification status.** Illustrative kinematics and geometry only. Member stresses, pin shear, wear life of the toothed quadrant and load sharing are undefined.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Hanger and pivot strength under payload + dynamic factor
-- Shackle WLL and pin double-shear check
+- Strength check of V-arms, brackets, equaliser disc and apex pin under payload plus dynamic factor
+- Wear and load-sharing review of the toothed quadrant
+- Pin retention method and articulation range check
+- Clearance check to the haul rope and clamp straps at the stops
+
+#### retention — Axle retaining hardware
+
+| Field | Value |
+| --- | --- |
+| Discipline | Carrier |
+| BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `axle-retainer`, `retainer-bolt`, `trolley-wheel-hub-cap` |
+| Quantity | 8 wheels × 2 axle ends = 16 retainer sets (retainer plate, two bolts, locknut and hub cap per axle end; illustrative) |
+
+**Function.** Positively retains each axle pin and wheel bearing on its bogie side plates so the wheel cannot walk off the axle, and caps the wheel hub.
+
+**Principle of operation.** A bolted retainer plate and locknut on the axle end react any axial load and keep the bearing seated; the hub cap covers the bearing and protects it from dust and water. This replaces the previous placeholder under-rope keeper plates with hardware at the actual axle connections.
+
+**Why this concept.** Retaining hardware at the axle ends is a direct, inspectable way to secure the wheels; the previous under-rope keeper plate is no longer needed because the four wheels are now captured on the rope by deep grooves and flanges on the tandem bogies.
+
+**Specification status.** Illustrative geometry only. Retention load case, thread locking method and corrosion protection are undefined. A separate derailment / uplift retention review is still required.
+
+**Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
+
+**Validation still required.**
+- Retention load case and fastener sizing
+- Thread-locking and torque specification
+- Derailment and uplift retention review for the four-wheel trolley
+- Inspection interval and replacement criteria
+
+#### hanger — Central hanger
+
+| Field | Value |
+| --- | --- |
+| Discipline | Carrier |
+| BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
+| Classification | ILL / ENG |
+| 3D status | Modelled in 3D |
+| Scene selectors | `hanger` |
+| Quantity | 2 central hangers total (1 per carrier; 0.075 m hanger length below the apex at 0.425 m below the track rope, base plate with four bolts) |
+
+**Function.** Connect the basket rigidly to the apex pin of the suspension linkage and let the basket hang approximately vertical under gravity while permitting a small controlled swing during acceleration and braking.
+
+**Principle of operation.** A pin pivot at the linkage apex lets the hanger and basket rotate relative to the inclined trolley; gravity restores the basket toward vertical and a damped pendulum model gives the limited swing. The base plate is bolted to the basket cross-beam so the bracket and basket move as one body.
+
+**Why this concept.** A triangular bolted bracket with a single apex pin matches the red bracket clearly visible on top of the basket in the reference photograph and gives a direct, inspectable pinned connection.
+
+**Specification status.** Illustrative geometry and motion only. Pin and bracket strength, weld fatigue, swing damping and clearance limits are undefined.
+
+**Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
+
+**Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
+
+**Validation still required.**
+- Bracket, rib and weld strength under the 200 kg design target plus dynamic factor
+- Apex pin double-shear and bearing check
 - Swing clearance and damping review
-- Inspection / replacement interval
+- Base plate bolt torque and basket interface check
 
-#### cargo-basket — Agricultural cargo basket
+#### cargo-basket — Reinforced agricultural goods basket
 
 | Field | Value |
 | --- | --- |
@@ -1563,26 +1744,26 @@ foundation loads and similar values remain deliberately undefined (see
 | BOM group | carrier — ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary) |
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
-| Scene selectors | `cargo`, `cargo-slat`, `cargo-skid`, `cargo-crate`, `cargo-sack`, `cargo-post` |
-| Quantity | 2 baskets (one per cart; illustrative basket 0.58 × 0.44 × 0.28 m, carries produce only) |
+| Scene selectors | `basket-post`, `basket-rim`, `basket-frame`, `basket-panel`, `basket-stiffener`, `basket-floor`, `basket-skid`, `basket-cross-beam`, `basket-mount-bracket` |
+| Quantity | 2 baskets (1 per carrier; exterior 0.46 m long × 0.54 m wide × 0.32 m deep, open top; illustrative, produce only) |
 
-**Function.** Contains and protects agricultural produce during transport and makes loading/unloading straightforward.
+**Function.** Contain and protect agricultural produce during transport and make loading and unloading through the open top straightforward.
 
-**Principle of operation.** The basket carries produce as a hanging bin; slatted or mesh sides shed water and allow airflow, while skids protect the floor when set down.
+**Principle of operation.** The basket is a rigid welded steel bin hung from its top cross-beam. Framed solid panels and stiffeners carry produce pressure and impact; the open top allows loading from the deck or ground; skids protect the floor and let the basket stand on a deck.
 
-**Why this concept.** A slatted/galvanised basket is light, cleanable, ventilated for fresh produce and visually communicates the agricultural purpose.
+**Why this concept.** The reference photograph shows a tall red solid-panelled rectangular steel basket with stiffeners, corner posts and a top rim; a reinforced steel basket is robust, cleanable and suited to repeated outdoor goods service.
 
-**Specification status.** Illustrative scale only. Basket tare mass, load rating and hygiene/food-contact suitability are undefined.
+**Specification status.** Illustrative scale only. Basket tare mass, load rating, panel thickness, drainage and food-contact suitability are undefined. No real-world load certification is claimed.
 
 **Budget allowance.** ₹0.42 L–0.48 (target ₹0.45 L) · Carrier assembly allowance (preliminary)
 
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Basket strength and stiffness under 200 kg target payload + dynamic factor
+- Basket strength and stiffness under the 200 kg design target per carrier plus dynamic factor
 - Tare mass and centre of gravity measurement
-- Food-contact / cleaning suitability
-- Lifting and tie-down point design
+- Panel thickness, weld and mounting cross-beam design
+- Drainage, cleaning and food-contact suitability review
 
 #### cargo-straps — Cargo securing straps and tie-downs
 
@@ -1593,7 +1774,7 @@ foundation loads and similar values remain deliberately undefined (see
 | Classification | ILL / ENG |
 | 3D status | Modelled in 3D |
 | Scene selectors | `cargo-strap`, `cargo-band` |
-| Quantity | 2 illustrative over-basket straps plus crate bands per cart load (2 loads represented) |
+| Quantity | 2 illustrative over-basket straps plus crate bands per carrier load (2 loads represented) |
 
 **Function.** Stops produce shifting or falling from the basket during acceleration, braking and swing.
 
@@ -1608,7 +1789,7 @@ foundation loads and similar values remain deliberately undefined (see
 **Budget status.** Preliminary budget allowance — not a supplier quotation. Preliminary allowance — payload-to-dead-mass ratio to be confirmed.
 
 **Validation still required.**
-- Load-shift and restraint calculation for the 200 kg target payload
+- Load-shift and restraint calculation for the 200 kg design target payload
 - Strap webbing and buckle WLL / UV life
 - Operator loading procedure and inspection criteria
 
@@ -1773,6 +1954,6 @@ Registry component counts per BOM group:
 - structural: 5
 - safety: 4
 - rope: 7
-- mechanical: 25
-- carrier: 7
+- mechanical: 27
+- carrier: 11
 - electrical: 3

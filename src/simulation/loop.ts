@@ -1,57 +1,64 @@
 /**
- * Planar belt solver for the haul-rope loop.
+ * Three-dimensional belt / rope-loop solver for the haul-rope loop.
  *
- * The haul rope is a closed loop driving a set of grooved wheels in one plane
- * (the inclined working plane, u = along the incline, v = lateral).
+ * The haul rope is a closed spatial curve driving grooved wheels whose planes
+ * need not coincide. Each wheel is a circle in 3D rope-frame coordinates
+ * (u = along the incline, v = lateral, w = working-plane normal):
  *
- * A loop is defined as an ordered list of circles. Each circle carries a wrap
- * sense: +1 for counter-clockwise travel and -1 for clockwise travel (the
- * default is +1, so a plain open belt keeps working unchanged). Between two
- * consecutive circles the rope runs along a straight oriented tangent:
+ *   centre, radius, plane normal `axis` (also the positive wrap-sense axis),
+ *   and a wrap sense (+1 = positive right-hand rotation about `axis`,
+ *   -1 = negative).
  *
- *   - same sense  -> external tangent (a normal open belt)
- *   - mixed sense -> internal tangent (the rope crosses between the circles,
- *                    which is what lets the return leg stay perfectly straight
- *                    while the two deflection sheaves turn the rope back)
+ * Between two consecutive circles the rope runs along a straight common
+ * tangent line. Because a tangent line to a circle lies in that circle's
+ * plane, a line bridging two non-parallel circle planes must lie along their
+ * line of intersection (the cross product of their normals). Two parallel,
+ * non-coplanar circles have no common tangent line. These constraints are
+ * solved explicitly here; no smoothing spline is used to hide a mismatch.
  *
- * Around each circle the rope wraps a signed arc: positive for CCW, negative
- * for CW. A closed simple loop still has a total signed turning of exactly
- * +360 deg, because the signed sweeps of the mixed-sense wheels cancel exactly.
+ * Around each circle the rope wraps a signed arc. `sweep` is signed about the
+ * wheel's own `axis` (positive for sense +1, negative for sense -1).
  */
 
-export interface Circle2 {
+export interface LoopVec {
   u: number;
   v: number;
-  r: number;
-  /**
-   * Wrap sense: +1 counter-clockwise (default), -1 clockwise.
-   * The direction of travel around the loop is what this describes.
-   */
+  w: number;
+}
+
+export interface LoopCircle3 {
+  centre: LoopVec;
+  radius: number;
+  /** Unit normal to the wheel plane; also the positive rotation axis. */
+  axis: LoopVec;
+  /** Wrap sense about `axis`: +1 positive right-hand, -1 negative. */
   sense?: 1 | -1;
 }
 
-export interface Tangent2 {
-  /** Shared outward unit normal at the contact point of the first circle. */
-  nu: number;
-  nv: number;
+export interface Tangent3 {
   /** Contact point on the first circle. */
-  p1: { u: number; v: number };
+  p1: LoopVec;
   /** Contact point on the second circle. */
-  p2: { u: number; v: number };
+  p2: LoopVec;
   /** Unit direction of travel from p1 to p2. */
-  dir: { u: number; v: number };
+  dir: LoopVec;
 }
 
 export interface ArcPiece {
   kind: 'arc';
   circleIndex: number;
-  centre: { u: number; v: number };
+  centre: LoopVec;
   radius: number;
-  /** Wrap sense of this arc: +1 CCW, -1 CW. */
+  /** Unit wheel-plane normal / positive wrap axis. */
+  axis: LoopVec;
+  /** Orthonormal in-plane basis with e1 x e2 = axis. */
+  e1: LoopVec;
+  e2: LoopVec;
+  /** Wrap sense of this arc about `axis`: +1 or -1. */
   sense: 1 | -1;
-  /** Start angle in radians, measured from +u towards +v. */
+  /** Start angle in radians, measured in the (e1, e2) basis. */
   a0: number;
-  /** Signed sweep: positive for CCW travel, negative for CW travel. */
+  /** Signed sweep about `axis`; sign follows `sense`. */
   sweep: number;
   length: number;
   /** Constant arc-length value of the start of the arc along the closed loop. */
@@ -60,8 +67,8 @@ export interface ArcPiece {
 
 export interface LinePiece {
   kind: 'line';
-  p1: { u: number; v: number };
-  p2: { u: number; v: number };
+  p1: LoopVec;
+  p2: LoopVec;
   length: number;
   s0: number;
 }
@@ -69,6 +76,20 @@ export interface LinePiece {
 export type LoopPiece = ArcPiece | LinePiece;
 
 const TAU = Math.PI * 2;
+
+const vec = (u: number, v: number, w: number): LoopVec => ({ u, v, w });
+const add = (a: LoopVec, b: LoopVec): LoopVec => vec(a.u + b.u, a.v + b.v, a.w + b.w);
+const sub = (a: LoopVec, b: LoopVec): LoopVec => vec(a.u - b.u, a.v - b.v, a.w - b.w);
+const scale = (a: LoopVec, k: number): LoopVec => vec(a.u * k, a.v * k, a.w * k);
+const dot = (a: LoopVec, b: LoopVec): number => a.u * b.u + a.v * b.v + a.w * b.w;
+const cross = (a: LoopVec, b: LoopVec): LoopVec =>
+  vec(a.v * b.w - a.w * b.v, a.w * b.u - a.u * b.w, a.u * b.v - a.v * b.u);
+const lengthOf = (a: LoopVec): number => Math.hypot(a.u, a.v, a.w);
+const normalize = (a: LoopVec): LoopVec => {
+  const l = lengthOf(a);
+  if (l < 1e-12) throw new Error('Zero-length vector in loop geometry');
+  return scale(a, 1 / l);
+};
 
 const normAngle = (a: number): number => {
   const t = a % TAU;
@@ -80,81 +101,128 @@ const ccwSweep = (a0: number, a1: number): number => {
   return d < 1e-12 ? TAU : d;
 };
 
-const senseOf = (c: Circle2): 1 | -1 => c.sense ?? 1;
+const senseOf = (c: LoopCircle3): 1 | -1 => c.sense ?? 1;
+
+/** Deterministic right-handed in-plane basis (e1 x e2 = axis). */
+export function planeBasis(axisIn: LoopVec): { axis: LoopVec; e1: LoopVec; e2: LoopVec } {
+  const axis = normalize(axisIn);
+  // Use rope-frame +u as the reference when it is not parallel to the axis.
+  const ref = Math.abs(axis.u) < 0.9 ? vec(1, 0, 0) : vec(0, 1, 0);
+  const e1 = normalize(sub(ref, scale(axis, dot(ref, axis))));
+  const e2 = normalize(cross(axis, e1));
+  return { axis, e1, e2 };
+}
+
+const polarAngle = (v: LoopVec, e1: LoopVec, e2: LoopVec): number =>
+  Math.atan2(dot(v, e2), dot(v, e1));
 
 /**
- * Oriented tangent between two circles, honouring each circle's wrap sense.
+ * Oriented common tangent line between two circles in 3D, honouring each
+ * circle's wrap sense about its own axis.
  *
- * With s1, s2 in {+1,-1} the signed radius adjustment is k = r1 - s1*s2*r2:
- *   same sense     -> k = r1 - r2  (external tangent)
- *   opposite sense -> k = r1 + r2  (internal tangent)
+ * Supported configurations:
+ *  - coplanar circles (same plane / parallel axes in the same plane), solved
+ *    as the general planar mixed-sense tangent in the shared plane;
+ *  - circles whose planes intersect in a line, where the only possible common
+ *    tangent direction is along that intersection line. Candidate radial
+ *    directions perpendicular to the intersection line are enumerated and the
+ *    unique one matching both wrap senses is returned.
  *
- * The tangent normal n1 at circle 1 satisfies (c2 - c1) . n1 = k, so the
- * outward normals on the two circles are parallel (n2 = s1*s2*n1). The travel
- * direction is the tangent of circle 1 in its wrap sense; the solution whose
- * direction runs from p1 towards p2 is selected.
+ * Parallel, non-coplanar circles have no common tangent line and throw.
  */
-export function orientedTangent(c1: Circle2, c2: Circle2): Tangent2 {
+export function orientedTangent(c1: LoopCircle3, c2: LoopCircle3): Tangent3 {
+  const b1 = planeBasis(c1.axis);
+  const b2 = planeBasis(c2.axis);
   const s1 = senseOf(c1);
   const s2 = senseOf(c2);
-  const du = c2.u - c1.u;
-  const dv = c2.v - c1.v;
-  const L = Math.hypot(du, dv);
-  if (L < 1e-9) throw new Error('Coincident loop circles');
-  const k = c1.r - s1 * s2 * c2.r;
-  if (Math.abs(k) > L) {
-    const kind = s1 === s2 ? 'external' : 'internal';
-    throw new Error(
-      `No ${kind} tangent between circles (r1=${c1.r}, r2=${c2.r}, centre distance ${L.toFixed(3)})`,
-    );
+  const nCross = cross(b1.axis, b2.axis);
+  const nCrossLen = lengthOf(nCross);
+
+  if (nCrossLen < 1e-9) {
+    if (dot(b1.axis, b2.axis) < 0) {
+      throw new Error('Oppositely oriented axes between coplanar circles are not supported');
+    }
+    if (Math.abs(dot(sub(c2.centre, c1.centre), b1.axis)) > 1e-9) {
+      throw new Error(
+        'No common tangent between parallel circles in distinct planes (perpendicular-plane mismatch)',
+      );
+    }
+    // Planar mixed-sense tangent in the shared (e1, e2) basis.
+    const du = dot(sub(c2.centre, c1.centre), b1.e1);
+    const dv = dot(sub(c2.centre, c1.centre), b1.e2);
+    const L = Math.hypot(du, dv);
+    if (L < 1e-9) throw new Error('Coincident loop circles');
+    const k = c1.radius - s1 * s2 * c2.radius;
+    if (Math.abs(k) > L) {
+      const kind = s1 === s2 ? 'external' : 'internal';
+      throw new Error(
+        `No ${kind} tangent between circles (r1=${c1.radius}, r2=${c2.radius}, centre distance ${L.toFixed(3)})`,
+      );
+    }
+    const ratio = k / L;
+    const phi = Math.atan2(dv, du);
+    const delta = Math.acos(Math.max(-1, Math.min(1, ratio)));
+    for (const sign of [1, -1]) {
+      const a = phi + sign * delta;
+      const nx = Math.cos(a);
+      const ny = Math.sin(a);
+      const radial1 = add(scale(b1.e1, nx), scale(b1.e2, ny));
+      const p1 = add(c1.centre, scale(radial1, c1.radius));
+      const radial2 = scale(radial1, s1 * s2);
+      const p2 = add(c2.centre, scale(radial2, c2.radius));
+      const deltaP = sub(p2, p1);
+      const dl = lengthOf(deltaP);
+      if (dl < 1e-9) continue;
+      const dir = scale(deltaP, 1 / dl);
+      // Tangent of circle 1 at p1 in its wrap sense (about b1.axis).
+      const tangent1 = scale(cross(b1.axis, radial1), s1);
+      if (dot(dir, tangent1) > 1 - 1e-9) {
+        return { p1, p2, dir };
+      }
+    }
+    throw new Error('Failed to solve oriented tangent');
   }
-  const ratio = k / L;
-  const phi = Math.atan2(dv, du);
-  const delta = Math.acos(Math.max(-1, Math.min(1, ratio)));
-  for (const sign of [1, -1]) {
-    const a = phi + sign * delta;
-    const nu = Math.cos(a);
-    const nv = Math.sin(a);
-    const p1 = { u: c1.u + c1.r * nu, v: c1.v + c1.r * nv };
-    const n2u = s1 * s2 * nu;
-    const n2v = s1 * s2 * nv;
-    const p2 = { u: c2.u + c2.r * n2u, v: c2.v + c2.r * n2v };
-    const dx = p2.u - p1.u;
-    const dy = p2.v - p1.v;
-    const dl = Math.hypot(dx, dy);
-    if (dl < 1e-9) continue;
-    // Tangent of circle 1 at p1 in its wrap sense.
-    const hx = s1 * -nv;
-    const hy = s1 * nu;
-    if ((dx / dl) * hx + (dy / dl) * hy > 1 - 1e-9) {
-      return { nu, nv, p1, p2, dir: { u: dx / dl, v: dy / dl } };
+
+  // Non-parallel planes: the tangent line must lie along their intersection.
+  const d0 = normalize(nCross);
+  const rad1 = normalize(cross(b1.axis, d0));
+  const rad2 = normalize(cross(b2.axis, d0));
+  for (const sr1 of [1, -1] as const) {
+    const radial1 = scale(rad1, sr1);
+    const p1 = add(c1.centre, scale(radial1, c1.radius));
+    const tangent1 = scale(cross(b1.axis, radial1), s1);
+    for (const sr2 of [1, -1] as const) {
+      const radial2 = scale(rad2, sr2);
+      const p2 = add(c2.centre, scale(radial2, c2.radius));
+      const deltaP = sub(p2, p1);
+      const dl = lengthOf(deltaP);
+      if (dl < 1e-9) continue;
+      const dir = scale(deltaP, 1 / dl);
+      // Direction must lie along the planes' intersection line.
+      if (lengthOf(cross(deltaP, d0)) > 1e-7 * dl) continue;
+      // Both contact tangents must agree with the travel direction.
+      const tangent2 = scale(cross(b2.axis, radial2), s2);
+      if (dot(dir, tangent1) < 1 - 1e-7) continue;
+      if (dot(dir, tangent2) < 1 - 1e-7) continue;
+      return { p1, p2, dir };
     }
   }
-  throw new Error('Failed to solve oriented tangent');
+  throw new Error('No tangent satisfies both non-parallel wheel planes and wrap senses');
 }
 
 /**
- * External tangent between two circles for a counter-clockwise loop, i.e. the
- * tangent along which the direction of travel equals the CCW tangent of the
- * first circle at the contact point. Kept as a named wrapper for clarity.
- */
-export function externalTangent(c1: Circle2, c2: Circle2): Tangent2 {
-  return orientedTangent(c1, c2);
-}
-
-/**
- * Build the closed loop for an ordered list of circles. Returns pieces in
+ * Build the closed loop for an ordered list of 3D circles. Returns pieces in
  * travel order: arc, line, arc, line, ... starting at the first circle.
  */
-export function buildLoop(circles: readonly Circle2[]): {
+export function buildLoop(circles: readonly LoopCircle3[]): {
   pieces: LoopPiece[];
-  tangents: Tangent2[];
+  tangents: Tangent3[];
   length: number;
 } {
   const n = circles.length;
   if (n < 2) throw new Error('A loop needs at least two circles');
 
-  const tangents: Tangent2[] = [];
+  const tangents: Tangent3[] = [];
   for (let i = 0; i < n; i++) {
     tangents.push(orientedTangent(circles[i], circles[(i + 1) % n]));
   }
@@ -163,19 +231,23 @@ export function buildLoop(circles: readonly Circle2[]): {
   let s = 0;
   for (let i = 0; i < n; i++) {
     const c = circles[i];
+    const { axis, e1, e2 } = planeBasis(c.axis);
     const sense = senseOf(c);
     const incoming = tangents[(i - 1 + n) % n];
     const outgoing = tangents[i];
-    const a0 = Math.atan2(incoming.p2.v - c.v, incoming.p2.u - c.u);
-    const a1 = Math.atan2(outgoing.p1.v - c.v, outgoing.p1.u - c.u);
-    // CCW travel increases the polar angle; CW travel decreases it.
+    const a0 = polarAngle(sub(incoming.p2, c.centre), e1, e2);
+    const a1 = polarAngle(sub(outgoing.p1, c.centre), e1, e2);
+    // Positive sense increases the polar angle; negative sense decreases it.
     const sweep = sense > 0 ? ccwSweep(a0, a1) : -ccwSweep(a1, a0);
-    const length = c.r * Math.abs(sweep);
+    const length = c.radius * Math.abs(sweep);
     pieces.push({
       kind: 'arc',
       circleIndex: i,
-      centre: { u: c.u, v: c.v },
-      radius: c.r,
+      centre: { ...c.centre },
+      radius: c.radius,
+      axis,
+      e1,
+      e2,
       sense,
       a0,
       sweep,
@@ -184,10 +256,7 @@ export function buildLoop(circles: readonly Circle2[]): {
     });
     s += length;
 
-    const lineLength = Math.hypot(
-      outgoing.p2.u - outgoing.p1.u,
-      outgoing.p2.v - outgoing.p1.v,
-    );
+    const lineLength = lengthOf(sub(outgoing.p2, outgoing.p1));
     pieces.push({
       kind: 'line',
       p1: { ...outgoing.p1 },
@@ -201,9 +270,49 @@ export function buildLoop(circles: readonly Circle2[]): {
   return { pieces, tangents, length: s };
 }
 
+export function arcPointAt(piece: ArcPiece, a: number): LoopVec {
+  return add(
+    piece.centre,
+    add(scale(piece.e1, piece.radius * Math.cos(a)), scale(piece.e2, piece.radius * Math.sin(a))),
+  );
+}
+
+/** Unit travel tangent of an arc at polar angle a, following its signed sweep. */
+export function arcTangentAt(piece: ArcPiece, a: number): LoopVec {
+  const dir = Math.sign(piece.sweep) || 1;
+  const tangent = add(
+    scale(piece.e1, -Math.sin(a)),
+    scale(piece.e2, Math.cos(a)),
+  );
+  return normalize(scale(tangent, dir));
+}
+
+export function pieceStartPoint(piece: LoopPiece): LoopVec {
+  return piece.kind === 'arc'
+    ? arcPointAt(piece, piece.a0)
+    : { ...piece.p1 };
+}
+
+export function pieceEndPoint(piece: LoopPiece): LoopVec {
+  return piece.kind === 'arc'
+    ? arcPointAt(piece, piece.a0 + piece.sweep)
+    : { ...piece.p2 };
+}
+
+export function pieceStartTangent(piece: LoopPiece): LoopVec {
+  if (piece.kind === 'arc') return arcTangentAt(piece, piece.a0);
+  return normalize(sub(piece.p2, piece.p1));
+}
+
+export function pieceEndTangent(piece: LoopPiece): LoopVec {
+  if (piece.kind === 'arc') return arcTangentAt(piece, piece.a0 + piece.sweep);
+  return normalize(sub(piece.p2, piece.p1));
+}
+
 export interface LoopSample {
   u: number;
   v: number;
+  w: number;
   /** Arc length along the closed loop. */
   s: number;
   /** True when this sample lies on a wheel wrap. */
@@ -223,18 +332,13 @@ export function sampleLoop(
       const t = i / n;
       const s = piece.s0 + piece.length * t;
       if (piece.kind === 'arc') {
-        const a = piece.a0 + piece.sweep * t;
-        out.push({
-          u: piece.centre.u + piece.radius * Math.cos(a),
-          v: piece.centre.v + piece.radius * Math.sin(a),
-          s,
-          onArc: true,
-          circleIndex: piece.circleIndex,
-        });
+        const p = arcPointAt(piece, piece.a0 + piece.sweep * t);
+        out.push({ u: p.u, v: p.v, w: p.w, s, onArc: true, circleIndex: piece.circleIndex });
       } else {
         out.push({
           u: piece.p1.u + (piece.p2.u - piece.p1.u) * t,
           v: piece.p1.v + (piece.p2.v - piece.p1.v) * t,
+          w: piece.p1.w + (piece.p2.w - piece.p1.w) * t,
           s,
           onArc: false,
           circleIndex: -1,
@@ -243,9 +347,9 @@ export function sampleLoop(
     }
   }
   // NOTE: the closing sample is deliberately NOT repeated. Consumers build a
-  // closed curve/tube from these points (CatmullRomCurve3 with closed = true /
-  // TubeGeometry with closed = true), and a duplicated final point creates a
-  // zero-length segment at the wrap, which distorts the tube and the UV seam.
+  // closed curve/tube from these points (TubeGeometry with closed = true), and
+  // a duplicated final point creates a zero-length segment at the wrap, which
+  // distorts the tube and the UV seam.
   return out;
 }
 
@@ -254,31 +358,38 @@ export function pointAtLength(
   pieces: readonly LoopPiece[],
   totalLength: number,
   s: number,
-): { u: number; v: number; tangent: { u: number; v: number }; onArc: boolean; circleIndex: number } {
+): {
+  u: number;
+  v: number;
+  w: number;
+  tangent: LoopVec;
+  onArc: boolean;
+  circleIndex: number;
+} {
   let t = s % totalLength;
   if (t < 0) t += totalLength;
   for (const piece of pieces) {
     if (t <= piece.s0 + piece.length || piece === pieces[pieces.length - 1]) {
       const local = t - piece.s0;
-      const f = Math.min(1, Math.max(0, local / piece.length));
+      const f = Math.min(1, Math.max(0, local / (piece.length || 1)));
       if (piece.kind === 'arc') {
         const a = piece.a0 + piece.sweep * f;
-        const dir = piece.sweep >= 0 ? 1 : -1;
+        const p = arcPointAt(piece, a);
         return {
-          u: piece.centre.u + piece.radius * Math.cos(a),
-          v: piece.centre.v + piece.radius * Math.sin(a),
-          tangent: { u: dir * -Math.sin(a), v: dir * Math.cos(a) },
+          u: p.u,
+          v: p.v,
+          w: p.w,
+          tangent: arcTangentAt(piece, a),
           onArc: true,
           circleIndex: piece.circleIndex,
         };
       }
-      const dx = piece.p2.u - piece.p1.u;
-      const dy = piece.p2.v - piece.p1.v;
-      const l = Math.hypot(dx, dy) || 1;
+      const tangent = pieceStartTangent(piece);
       return {
-        u: piece.p1.u + dx * f,
-        v: piece.p1.v + dy * f,
-        tangent: { u: dx / l, v: dy / l },
+        u: piece.p1.u + (piece.p2.u - piece.p1.u) * f,
+        v: piece.p1.v + (piece.p2.v - piece.p1.v) * f,
+        w: piece.p1.w + (piece.p2.w - piece.p1.w) * f,
+        tangent,
         onArc: false,
         circleIndex: -1,
       };
@@ -286,3 +397,14 @@ export function pointAtLength(
   }
   throw new Error('unreachable');
 }
+
+/** Convenience vector helpers exported for validation / tests. */
+export const loopVec = {
+  add,
+  sub,
+  scale,
+  dot,
+  cross,
+  length: lengthOf,
+  normalize,
+};

@@ -257,12 +257,18 @@ describe('Phase 3B grooved wheel builders', () => {
 });
 
 describe('Phase 3B individual guide-wheel support assemblies', () => {
-  it('has exactly eight supports (four downhill + four uphill) with fixed parts and two bearings each', () => {
+  it('has exactly eight supports (four downhill two-wheel + four uphill) with fixed parts and two bearings each', () => {
     expect(guideWheels).toHaveLength(8);
     expect(downhillGuideWheels).toHaveLength(4);
     expect(uphillGuideWheels).toHaveLength(4);
     expect(supportAssemblyCount).toBe(8);
     expect(new Set(guideWheels.map((g) => g.id)).size).toBe(8);
+    expect(downhillGuideWheels.map((g) => g.id)).toEqual([
+      'D-A1',
+      'D-A2',
+      'D-B1',
+      'D-B2',
+    ]);
 
     const mats = stubMats();
     const wheelQuat = new THREE.Quaternion().setFromUnitVectors(
@@ -276,8 +282,10 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
       wheel: builtWheel,
       mats,
       wheelQuat,
+      // Same vertical drop below the wheel centre as the built D-A1 station
+      // (wheel centre world z ~1.73 over the 0.92 m lower deck).
       deckTopWorld: 0.92,
-      wheelCentreZ: 1.14,
+      wheelCentreZ: 1.735,
       bearingOffset: 0.09,
       housingRadius: 0.032,
       postLateralOffset: 0.235,
@@ -314,6 +322,42 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
     expect(axle.x).toBeCloseTo(ROPE_V.x, 9);
     expect(axle.y).toBeCloseTo(ROPE_V.y, 9);
     expect(axle.z).toBeCloseTo(ROPE_V.z, 9);
+
+    // Both bearing housings sit on the actual horizontal lateral axle at
+    // +/-bearingOffset (lateral sides of the vertical wheel), outside the
+    // wheel width so they cannot foul the rope groove or flanges.
+    const halfWidth = guideWheelSpec('guide-test').width / 2;
+    const bearingPositions = support.bearings.map((b) => b.position.clone());
+    expect(bearingPositions[0].dot(axle)).toBeCloseTo(-0.09, 9);
+    expect(bearingPositions[1].dot(axle)).toBeCloseTo(0.09, 9);
+    for (const p of bearingPositions) {
+      expect(p.distanceTo(new THREE.Vector3())).toBeCloseTo(0.09, 9);
+      expect(p.length()).toBeGreaterThan(halfWidth + 0.03);
+      // No vertical offset: bearings follow the horizontal axle exactly.
+      expect(p.y).toBeCloseTo(0, 9);
+    }
+    // The fixed frame for a vertical guide wheel is kept entirely below the
+    // wheel flange so it can never intersect the haul rope wrapping the groove.
+    support.group.updateMatrixWorld(true);
+    const beamBox = new THREE.Box3().setFromObject(
+      support.staticGroup.getObjectByName('support-test-yoke-beam')!,
+    );
+    const localBeam = beamBox.clone().translate(support.group.position.clone().negate());
+    expect(localBeam.max.y).toBeLessThan(-(guideWheelSpec('guide-test').pitchRadius + guideWheelSpec('guide-test').flangeHeight));
+    // The portal posts and central pedestal column visibly reach down to and
+    // bear on the station deck (base plates at the local deck level).
+    const localDeckY = 0.92 - 1.735;
+    for (const partName of ['support-test-yoke-post', 'support-test-pedestal-column']) {
+      const parts: THREE.Object3D[] = [];
+      support.staticGroup.traverse((o) => {
+        if (o.name === partName) parts.push(o);
+      });
+      expect(parts.length, partName).toBeGreaterThan(0);
+      const minY = Math.min(
+        ...parts.map((p) => new THREE.Box3().setFromObject(p).min.y),
+      );
+      expect(minY, `${partName} seats on the deck`).toBeCloseTo(localDeckY + 0.022, 6);
+    }
     disposeTree(support.group);
   });
 
@@ -368,7 +412,7 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
         .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), expected));
       expect(rig.wheel.quaternion.angleTo(expectedQ)).toBeLessThan(1e-9);
     }
-    // Downhill A1 (over) and A2 (under) counter-rotate for the same rope travel.
+    // Downhill A1 (dip entry) and A2 (dip bottom) counter-rotate for the same rope travel.
     expect(
       Math.sign(sim.state.guideAngles['D-A1']) *
         Math.sign(sim.state.guideAngles['D-A2']),
@@ -416,6 +460,27 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
         expect(sceneNames.has(selector), `${id} selector ${selector}`).toBe(true);
       }
     }
+    // Every modelled carrier component selector must resolve to real scene
+    // geometry (the four-wheel tandem carrier uses new part names).
+    for (const id of [
+      'trolley-wheels',
+      'wheel-axle-bearing',
+      'tandem-bogie',
+      'bogie-pivot',
+      'trolley-frame',
+      'haul-grip',
+      'suspension-linkage',
+      'retention',
+      'hanger',
+      'cargo-basket',
+      'cargo-straps',
+    ]) {
+      const entry = ENGINEERING_BY_ID.get(id);
+      expect(entry, id).toBeDefined();
+      for (const selector of entry!.sceneSelectors) {
+        expect(sceneNames.has(selector), `${id} selector ${selector}`).toBe(true);
+      }
+    }
     // Every modelled component selector resolves somewhere in the assembly
     // (environment, terrain and legacy catalog items are built elsewhere).
     const outsideRopeway = new Set([
@@ -425,8 +490,6 @@ describe('Phase 3B individual guide-wheel support assemblies', () => {
       'hanger-rope',
       'anchors',
       'brake',
-      'cargo-basket',
-      'cargo-straps',
       'maintenance-path',
       'terrace-crops',
     ]);
@@ -716,6 +779,8 @@ describe('Phase 3B BOM delta and registry', () => {
       'revised-structural-supports',
       'haul-rope-revised',
       'guards-revised',
+      'carrier-trolley-redesign',
+      'carrier-suspension-basket-redesign',
       'engineering-review-phase3b',
     ]);
     for (const row of PHASE_3B_DELTA) {
@@ -734,6 +799,8 @@ describe('Phase 3B BOM delta and registry', () => {
     expect(unpriced).toContain('guide-wheels');
     expect(unpriced).toContain('guide-support-assemblies');
     expect(unpriced).toContain('bearings-shafts-hardware');
+    expect(unpriced).toContain('carrier-trolley-redesign');
+    expect(unpriced).toContain('carrier-suspension-basket-redesign');
 
     expect(PHASE_3B_UNPRICED.length).toBeGreaterThanOrEqual(6);
     const joined = PHASE_3B_UNPRICED.join(' ');
@@ -746,8 +813,8 @@ describe('Phase 3B BOM delta and registry', () => {
 
     expect(LANE_TERMINOLOGY).toContain('0.55');
     expect(LANE_TERMINOLOGY).toContain('1.10 m');
-    expect(BOM_BY_ID.get('structural')!.includes.join(' ')).toContain('eight individual fixed guide-wheel support assemblies');
-    expect(BOM_BY_ID.get('mechanical')!.includes.join(' ')).toContain('eight spoked grooved/flanged guide wheels');
+    expect(BOM_BY_ID.get('structural')!.includes.join(' ')).toContain('ten individual fixed guide-wheel support assemblies');
+    expect(BOM_BY_ID.get('mechanical')!.includes.join(' ')).toContain('ten spoked grooved/flanged guide wheels');
     expect(BOM_BY_ID.get('mechanical')!.includes.join(' ')).toContain('Two spoked grooved/flanged bull-wheel assemblies');
   });
 
@@ -779,7 +846,7 @@ describe('Phase 3B BOM delta and registry', () => {
     expect(ENGINEERING_BY_ID.has('guide-sheave-b')).toBe(false);
   });
 
-  it('exposes accessible payload controls and 31 view tiles in index.html', () => {
+  it('exposes accessible payload controls and 35 view tiles in index.html', () => {
     for (const id of [
       'payload-section',
       'payload-a-range',
@@ -817,7 +884,7 @@ describe('Phase 3B BOM delta and registry', () => {
     expect(indexHtml).toContain('200 kg is a provisional target');
     expect(indexHtml).toContain('not a measured electricity saving');
     const tiles = indexHtml.match(/data-preset="/g) ?? [];
-    expect(tiles.length).toBe(31);
+    expect(tiles.length).toBe(35);
     for (const preset of [
       'overview',
       'bullSection',
@@ -850,9 +917,9 @@ describe('Phase 3B BOM delta and registry', () => {
 // ---------------------------------------------------------------------------
 describe('Phase 3B clearance regressions', () => {
   /** Hanging chain + basket parts of a cart (everything below the trolley). */
-  const HANGING = /^(cargo|slat|hanger|post|strap|retainer|produce|sack|crate)/;
-  /** The haul-rope grip is designed to engage the rope, so it is exempt. */
-  const GRIP = /^(grip|haul-grip)/;
+  const HANGING = /^(cargo|basket|slat|hanger|post|strap|retainer|produce|sack|crate)/;
+  /** The conceptual haul-rope clamp stations are designed to sit at the rope, so they are exempt. */
+  const GRIP = /^(grip|haul-grip|haul-clamp|haul-rope-attachment)/;
 
   interface Gap {
     gap: number;
