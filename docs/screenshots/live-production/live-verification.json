@@ -1,0 +1,162 @@
+{
+  "url": "https://mountain-agricultural-ropeway.vercel.app/?qa=1",
+  "checkedAt": "2026-12-23T08:14:06.301Z",
+  "liveAssets": [
+    "assets/index-LVtBslZ2.js",
+    "assets/index-DxqI1lyA.css"
+  ],
+  "localAssets": [
+    "assets/index-LVtBslZ2.js",
+    "assets/index-DxqI1lyA.css"
+  ],
+  "gates": [
+    {
+      "name": "http-200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "latest-bundle-live",
+      "ok": true,
+      "detail": "live=assets/index-LVtBslZ2.js,assets/index-DxqI1lyA.css local=assets/index-LVtBslZ2.js,assets/index-DxqI1lyA.css"
+    },
+    {
+      "name": "assets-200",
+      "ok": true,
+      "detail": "{\"assets/index-LVtBslZ2.js\":200,\"assets/index-DxqI1lyA.css\":200}"
+    },
+    {
+      "name": "viewer-rendered",
+      "ok": true,
+      "detail": "{\"calls\":4622,\"triangles\":469398,\"geometries\":2259,\"textures\":18}"
+    },
+    {
+      "name": "two-shared-carriers-with-hardware",
+      "ok": true,
+      "detail": "{\"A\":{\"name\":\"trolley\",\"meshes\":551,\"wheels\":4,\"clamps\":2,\"bogies\":2},\"B\":{\"name\":\"trolley-b\",\"meshes\":551,\"wheels\":4,\"clamps\":2,\"bogies\":2}}"
+    },
+    {
+      "name": "eight-guides-and-ropeway-components",
+      "ok": true,
+      "detail": "guides=8"
+    },
+    {
+      "name": "forward-transport-animates",
+      "ok": true,
+      "detail": "{\"forward\":{\"phase\":\"MOVING_UP\",\"s\":0.7200000000000005,\"sB\":9.337050108350109,\"v\":0.3,\"dir\":\"up\",\"wheelAngle\":-6.000000000000004,\"sw0\":0,\"sw1\":0.004831182918827192,\"trips\":0},\"forwardVisual\":{\"wheelRotation\":-6.250000000000004,\"wheelQuat\":[0,0,-0.016591892229345685,-0.9998623450816866],\"mapOffset\":0.5934073156120556}}"
+    },
+    {
+      "name": "reverse-transport-animates",
+      "ok": true,
+      "detail": "{\"before\":0.8100000000000006,\"after\":0,\"dir\":\"none\",\"v\":0,\"phase\":\"LOWER_ARRIVAL\"}"
+    },
+    {
+      "name": "camera-orbit-controls",
+      "ok": true,
+      "detail": "moved=[-14.199999999999998,6.899999999999995,21.999999999999993] -> [-20.86404027340399,10.179666080201116,15.333487587414263]"
+    },
+    {
+      "name": "preset-and-inspector",
+      "ok": true,
+      "detail": "{\"preset\":\"bull\",\"selected\":\"bull-wheel\",\"infoName\":\"Drive bull wheel — grooved rim & rope groove\",\"specRows\":16}"
+    },
+    {
+      "name": "engineering-bom",
+      "ok": true,
+      "detail": "{\"open\":true,\"cats\":10}"
+    },
+    {
+      "name": "dimensions-and-exploded-view",
+      "ok": true,
+      "detail": "{\"mode\":\"dimensions\",\"dimVisible\":true,\"explode\":0.6,\"restored\":0}"
+    },
+    {
+      "name": "mobile-responsive-layout",
+      "ok": true,
+      "detail": "{\"scrollW\":390,\"innerW\":390,\"overflowX\":\"hidden\",\"leftVisible\":true,\"leftControls\":18,\"mobileCart\":\"A 0.00 m | B 10.06 m\",\"estop\":true,\"rightVisible\":true,\"presets\":35}"
+    },
+    {
+      "name": "no-console-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-failed-assets-or-requests",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "boot": {
+    "title": "Mountain Agricultural Goods Ropeway — Interactive Prototype",
+    "canvas": [
+      1574,
+      751
+    ],
+    "render": {
+      "calls": 4622,
+      "triangles": 469398,
+      "geometries": 2259,
+      "textures": 18
+    },
+    "carriers": 2,
+    "carrierA": {
+      "name": "trolley",
+      "meshes": 551,
+      "wheels": 4,
+      "clamps": 2,
+      "bogies": 2
+    },
+    "carrierB": {
+      "name": "trolley-b",
+      "meshes": 551,
+      "wheels": 4,
+      "clamps": 2,
+      "bogies": 2
+    },
+    "guideRigs": 8,
+    "trackRopes": [
+      true,
+      true
+    ],
+    "haulRope": true,
+    "bullWheel": true,
+    "returnWheel": true,
+    "motor": true,
+    "state": {
+      "phase": "IDLE",
+      "s": 0
+    }
+  },
+  "forward": {
+    "phase": "MOVING_UP",
+    "s": 0.7200000000000005,
+    "sB": 9.337050108350109,
+    "v": 0.3,
+    "dir": "up",
+    "wheelAngle": -6.000000000000004,
+    "sw0": 0,
+    "sw1": 0.004831182918827192,
+    "trips": 0
+  },
+  "reverse": {
+    "before": 0.8100000000000006,
+    "after": 0,
+    "dir": "none",
+    "v": 0,
+    "phase": "LOWER_ARRIVAL"
+  },
+  "mobile": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": "hidden",
+    "leftVisible": true,
+    "leftControls": 18,
+    "mobileCart": "A 0.00 m | B 10.06 m",
+    "estop": true,
+    "rightVisible": true,
+    "presets": 35
+  },
+  "errors": [],
+  "failedRequests": [],
+  "out": "C:\\Hardware Project\\mountain-ropeway\\docs\\screenshots\\live-production"
+}
